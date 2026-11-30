@@ -40,7 +40,7 @@
 .draft-segmented input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .draft-segmented label > span {
   display: flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 38px; padding: 6px 12px; border-radius: 6px;
+  min-height: 44px; padding: 6px 12px; border-radius: 6px;
   color: var(--nxt5-text-secondary); font-size: .875rem; font-weight: 600; text-align: center;
   transition: background-color 160ms ease, color 160ms ease;
 }
@@ -64,7 +64,10 @@
 .draft-phase-legend li > span { width: 14px; height: 6px; border-radius: 3px; background: var(--nxt5-accent); }
 .draft-phase-legend [data-phase="2"] > span { background: var(--nxt5-accent-2); }
 
-.draft-intelligence-filters { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 16px; min-width: 0; }
+.draft-ranking-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: end; gap: 16px 32px; }
+.draft-ranking-tools > details[open] { grid-column: 1 / -1; }
+.draft-intelligence-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 16px; min-width: 0; }
+.draft-filter-summary { margin-inline-start: .75rem; color: var(--nxt5-accent); font-weight: 500; overflow-wrap: anywhere; }
 .draft-intelligence-filters > * { min-width: 0; }
 
 /* Ranked ban chart. */
@@ -223,7 +226,7 @@
   .draft-ban-detail { border-top: 0; border-left: 1px solid var(--nxt5-border); padding-top: 0; padding-left: 32px; }
 }
 @container draft-intelligence (max-width: 760px) {
-  .draft-intelligence-filters { grid-template-columns: minmax(0, 1fr); }
+  .draft-ranking-tools, .draft-intelligence-filters { grid-template-columns: minmax(0, 1fr); }
   .draft-pool-pressure > li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 @container draft-intelligence (max-width: 420px) {
