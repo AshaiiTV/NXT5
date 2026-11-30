@@ -351,7 +351,7 @@ function TrendsPage({ data, selectedTeamId }) {
 
   if (!matches.length && (trendPanel !== "comparison" || !baseMatches.length)) return renderAnalysis(<>
     {detailHeader}
-    {baseMatches.length > 0 && <div className="trends-filters"><div className="trends-filter-controls"><SelectInput label={t("Catégorie")} value={selectedCategoryId} onChange={setSelectedCategoryId}><option value="">{t("Toutes les parties")}</option>{matchCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</SelectInput><TrendPeriodFilter value={trendPeriod} onChange={setTrendPeriod} /></div></div>}
+    {baseMatches.length > 0 && <Surface className="trends-filters"><div className="trends-filter-controls"><SelectInput label={t("Catégorie")} value={selectedCategoryId} onChange={setSelectedCategoryId}><option value="">{t("Toutes les parties")}</option>{matchCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</SelectInput><TrendPeriodFilter value={trendPeriod} onChange={setTrendPeriod} /></div></Surface>}
     <Surface><EmptyState icon={Activity} title={baseMatches.length ? t("Aucune partie dans cette sélection") : t("Vos analyses commencent ici")} text={baseMatches.length ? t("Choisis une autre période ou catégorie pour retrouver les analyses de l’équipe.") : t("Importe tes premières parties pour suivre les résultats et repérer les points à travailler.")} /><div className="mt-4 flex justify-center"><Button type="button" icon={baseMatches.length ? RefreshCw : Upload} onClick={() => { if (baseMatches.length) { navigation.resetFilters(); } else openAppPath("/games?import=1"); }}>{baseMatches.length ? t("Voir toutes les parties") : t("Importer une partie")}</Button></div></Surface>
   </>);
 
@@ -1024,14 +1024,14 @@ function TrendsPage({ data, selectedTeamId }) {
     {detailHeader}
     {exportState === "error" && <p role="alert" className="trends-export-status">{t("L’export n’a pas abouti. Réessaie avec le bouton « Exporter la synthèse ».")}</p>}
     {exportState === "done" && <p role="status" className="trends-export-status">{t("La synthèse PNG a été téléchargée.")}</p>}
-    {trendPanel !== "comparison" && <div className="trends-filters">
+    {trendPanel !== "comparison" && <Surface className="trends-filters">
       <div className="trends-filter-controls">
         {trendPanel !== "statistics" && <SelectInput label={t("Catégorie")} value={selectedCategoryId} onChange={setSelectedCategoryId}><option value="">{t("Toutes les parties")}</option>{matchCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</SelectInput>}
         <TrendPeriodFilter value={trendPeriod} onChange={setTrendPeriod} />
       </div>
       <div className="trends-scope"><p aria-live="polite"><strong>{matches.length}{t(matches.length > 1 ? " parties" : " partie")}{t(matches.length > 1 ? " analysées" : " analysée")}</strong>{t(" sur ")}{categoryMatches.length} · {activeTrendCategory?.name || t("Tous les contextes")}</p>{(selectedCategoryId || trendPeriod !== "all") && <button type="button" className="trends-text-action" onClick={() => { navigation.resetFilters(); }}><RefreshCw aria-hidden="true" />{t(" Réinitialiser les filtres")}</button>}</div>
       <p className="trends-results-context">{t(resultLabel(results))}{t(" · Taux de victoire : ")}{t(winrateLabel(winrate))}{t(" sur ")}{results.known}{t(results.known > 1 ? " résultats" : " résultat")}{t(results.known > 1 ? " connus" : " connu")}.</p>
-    </div>}
+    </Surface>}
     {trendPanel !== "comparison" && matches.length < 5 && <p className="trends-sample-note"><AlertTriangle aria-hidden="true" /><span>{t("Peu de parties : les répétitions restent à confirmer. Ces observations portent sur ")}{matches.length}{t(matches.length > 1 ? " parties" : " partie")}.</span></p>}
     {detailSection ? <DraftTrendDetails key={draftDetail} sectionId={draftDetail} model={draftTrendModel} onOpenSources={openTrendSources} sourceGamesForMatches={sourceGamesForMatches} /> : <>
       {trendPanel === "coach" && <TrendsOverview subsection={subsection} objective={teamAiObjective} plan={primaryTeamModelCard} roles={roleSystemRows} briefs={coachBriefs} alerts={staffAlerts} onOpenSources={openTrendSources} onPlaystyle={showPlaystyle} />}
