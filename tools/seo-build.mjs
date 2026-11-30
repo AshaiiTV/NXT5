@@ -40,6 +40,7 @@ export const RETIRED_BRAND_ASSETS = [
     .map(file => [`${BRAND}/${file}`, `${BRAND}/nxt5-soude-interface-640.png`]),
   // Signature précédente, encore demandée par un onglet resté ouvert pendant un déploiement.
   [`${BRAND}/nxt5-neon-source.png`, `${BRAND}/nxt5-soude-source.png`],
+  ...[960, 1920].map(width => [`${BRAND}/monolithe-signature-3d-${width}.webp`, `${BRAND}/monolithe-cristal-${width}.webp`]),
   ...[320, 640, 1280].map(width => [`${BRAND}/nxt5-neon-${width}.webp`, `${BRAND}/nxt5-soude-${width}.webp`]),
   ...[320, 640].map(width => [`${BRAND}/nxt5-neon-interface-${width}.webp`, `${BRAND}/nxt5-soude-interface-${width}.webp`]),
   // Icônes d'applications installées et alias cités par des liens externes.

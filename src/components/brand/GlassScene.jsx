@@ -14,9 +14,9 @@ const CLASSIC_FIVE = {
 
 const SIGNATURE = {
   load: () => import("../../pages/home/wordmark-scene.js").then(module => module.createWordmarkScene),
-  poster: "/assets/brand/prisme/monolithe-signature-3d-960.webp",
-  srcSet: "/assets/brand/prisme/monolithe-signature-3d-960.webp 960w, /assets/brand/prisme/monolithe-signature-3d-1920.webp 1920w",
-  sizes: "(max-width: 700px) 96vw, (max-width: 1720px) 57vw, 960px",
+  poster: "/assets/brand/prisme/monolithe-cristal-960.webp",
+  srcSet: "/assets/brand/prisme/monolithe-cristal-960.webp 960w, /assets/brand/prisme/monolithe-cristal-1920.webp 1920w",
+  sizes: "(max-width: 700px) 96vw, (max-width: 1050px) and (orientation: portrait) min(96vw, 840px), (max-width: 1720px) 54vw, 960px",
   width: 960,
   height: 360,
 };

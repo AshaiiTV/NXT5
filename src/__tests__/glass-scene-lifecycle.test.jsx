@@ -93,7 +93,7 @@ describe("shared glass scene lifecycle", () => {
     expect(engine.createWordmarkScene).toHaveBeenCalledOnce();
     expect(createGlassScene).not.toHaveBeenCalled();
     const poster = renderer.root.findByType("img");
-    expect(poster.props.src).toBe("/assets/brand/prisme/monolithe-signature-3d-960.webp");
+    expect(poster.props.src).toBe("/assets/brand/prisme/monolithe-cristal-960.webp");
     expect(isReady()).toBe(false);
     const { onReady, onError } = engine.createWordmarkScene.mock.calls[0][0];
     act(onReady);

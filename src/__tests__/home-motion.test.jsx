@@ -54,7 +54,7 @@ describe("published immersive home", () => {
     const html = renderToStaticMarkup(<HomeScreen />);
     expect(html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
     expect(html).toContain("Comprends tes parties.");
-    expect(html).toContain("/assets/brand/prisme/monolithe-signature-3d-960.webp");
+    expect(html).toContain("/assets/brand/prisme/monolithe-cristal-960.webp");
     // The closing invitation still uses the standalone crystal.
     expect(html).toContain("/assets/brand/prisme/classic-poster.webp");
     expect(html).toContain("<canvas");
