@@ -43,7 +43,7 @@ export default async function handler(request: Request, context: Context): Promi
     const config = requireSocialConfig(provider);
     if (new URL(request.url).pathname !== new URL(config.redirectUri).pathname) return socialNotice(flow, 'failed', provider);
     if (params.has('iss')) {
-      const issuer = { riot: 'https://auth.riotgames.com', google: 'https://accounts.google.com', apple: 'https://appleid.apple.com', discord: null }[provider];
+      const issuer = { riot: 'https://auth.riotgames.com', google: 'https://accounts.google.com', apple: 'https://appleid.apple.com', discord: 'https://discord.com' }[provider];
       if (params.getAll('iss').length !== 1 || params.get('iss') !== issuer) return socialNotice(flow, 'failed', provider);
     }
     if (params.has('error')) return socialNotice(flow, params.get('error') === 'access_denied' ? 'cancelled' : 'failed', provider);

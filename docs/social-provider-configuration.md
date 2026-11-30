@@ -49,6 +49,8 @@ Créer un client OAuth de type application Web dans Google Cloud, configurer le 
 
 ## Discord
 
+Le retour OAuth inclut `iss=https://discord.com`, conformément à l’identification de l’émetteur décrite dans la [documentation Discord](https://docs.discord.com/developers/topics/oauth2#issuer-identification). NXT5 compare cette valeur exacte au fournisseur de la transaction avant tout échange du code ; une valeur différente ou répétée est refusée. Correctif du 30 novembre 2026 : l’ancienne valeur attendue `null` rejetait les retours Discord légitimes et renvoyait à la connexion avec `social=failed`.
+
 Créer/configurer une application dans le portail développeur Discord, enregistrer l’URL de retour OAuth2 puis renseigner `DISCORD_AUTH_CLIENT_ID` et `DISCORD_AUTH_CLIENT_SECRET`. Activer `DISCORD_AUTH_ENABLED=true` lorsque cette configuration est prête. Ces identifiants servent à la connexion utilisateur ; le jeton du bot de publication n’intervient pas.
 
 Le flux demande uniquement `identify email`, échange le code côté serveur et lit `/users/@me`. L’identifiant Discord stable sert de référence ; le booléen `verified` détermine si l’adresse est vérifiée. La connexion ne rejoint aucun serveur et n’accorde aucune permission au bot. Le flux OAuth confidentiel documenté n’annonce pas PKCE ; la transaction est liée au navigateur par un état à usage unique. [OAuth2 Discord](https://docs.discord.com/developers/topics/oauth2), [profil utilisateur Discord](https://docs.discord.com/developers/resources/user).
