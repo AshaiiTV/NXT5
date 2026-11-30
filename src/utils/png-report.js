@@ -369,6 +369,9 @@ function pngChunk(type, data = new Uint8Array()) {
 // Stack every section at its original resolution in ONE PNG. Encode small
 // strips into one zlib stream instead of allocating a report-sized canvas:
 // long histories can exceed the browser's canvas height or pixel limits.
+// A section may also declare { width, height, renderCanvas }. Its canvas is
+// created only when encoding reaches it and released as soon as it is read.
+// Canvases supplied directly remain owned by the caller.
 export async function pngPagesBlob(canvases) {
   if (!canvases.length) throw new Error("Aucune page à exporter.");
   let width = 0;
@@ -381,7 +384,13 @@ export async function pngPagesBlob(canvases) {
     height += canvas.height;
   }
   if (width > 0x7fffffff || height > 0x7fffffff) throw new Error("L’export PNG est trop grand. Réduis la sélection.");
-  if (canvases.length === 1) return pngBlob(canvases[0]);
+  if (canvases.length === 1) {
+    const page = canvases[0];
+    if (!page.renderCanvas) return pngBlob(page);
+    const source = page.renderCanvas();
+    try { return await pngBlob(source); }
+    finally { source.width = 0; source.height = 0; }
+  }
   if (typeof CompressionStream === "undefined") throw new Error("Cet export PNG nécessite un navigateur à jour.");
 
   const header = new Uint8Array(13);
@@ -395,10 +404,19 @@ export async function pngPagesBlob(canvases) {
   const { canvas: strip, ctx } = pngCreateCanvas(width, stripHeight);
   let pageIndex = 0;
   let sourceY = 0;
+  let source = null;
+  function releasePage() {
+    if (source && canvases[pageIndex]?.renderCanvas) {
+      source.width = 0;
+      source.height = 0;
+    }
+    source = null;
+  }
   const pixels = new ReadableStream({
     pull(controller) {
       if (pageIndex === canvases.length) { controller.close(); return; }
-      const source = canvases[pageIndex];
+      const page = canvases[pageIndex];
+      source ??= page.renderCanvas ? page.renderCanvas() : page;
       const rows = Math.min(stripHeight, source.height - sourceY);
       ctx.fillStyle = PNG_THEME.bg;
       ctx.fillRect(0, 0, width, rows);
@@ -412,7 +430,7 @@ export async function pngPagesBlob(canvases) {
       }
       controller.enqueue(scanlines);
       sourceY += rows;
-      if (sourceY === source.height) { pageIndex++; sourceY = 0; }
+      if (sourceY === source.height) { releasePage(); pageIndex++; sourceY = 0; }
     },
   });
   const reader = pixels.pipeThrough(new CompressionStream("deflate")).getReader();
@@ -427,6 +445,7 @@ export async function pngPagesBlob(canvases) {
   } finally {
     await reader.cancel().catch(() => {});
     reader.releaseLock();
+    releasePage();
     strip.width = 0;
     strip.height = 0;
   }

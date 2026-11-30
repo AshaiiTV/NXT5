@@ -6,13 +6,14 @@ import { Swords, Crown, Sparkles, Download, Search, Users, Trash2, BookOpen, Che
 import { DRAFT_VIEW_ROUTES } from "../../app/constants.jsx";
 import { draftPathFromView, draftViewFromPath, openAppPath } from "../../app/routing.js";
 import { TabNav, Badge, Button, EmptyState, PageHeader, SelectInput, Surface, TextAreaInput, TextInput } from "../../components/ui/Core.jsx";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "../../api/client.js";
 import { RoleIcon } from "../../components/brand/BrandAssets.jsx";
 import { cx } from "../../app/helpers.js";
 import { compositionSlots, emptyCompositionSlots, jsonList, resolveCompositionPick } from "../../utils/planning.js";
 import { CHAMPION_IDS, knownChampionId } from "../../../shared/champion-catalog.js";
 import { POOL_TIER_LABELS, championKey, championAssetId, championDisplayName, championPoolRowsByTier, exportChampionTierListPng, canStaffManage, isGameplayRole, championPoolStatus, CHAMPION_TIERS, championTierColumnFrame, championTierColumnGlow, ChampionTierMark, championMatchesLane, ALL_CHAMPION_STYLE_TAGS, championPoolStatusLabel, ChampionPortrait, compositionIdentity, championStyleTone, tagLabel, COMP_ROLES, championPoolStatusTone, championStyleTags } from "./workspace-shared.jsx";
+import { exportTeamChampionPoolsPng } from "./team-champion-pools-png.js";
 import { roleLabel } from "./shell-shared.jsx";
 import { DraftRoomWorkspace } from "../../components/draft/LiveDraftRoom.jsx";
 import DraftAssistance from "../../components/draft/DraftAssistance.jsx";
@@ -202,11 +203,45 @@ function ChampionPoolPlayer({ player, selected, count, userId, showStatus = fals
   </button>;
 }
 
+function declaredPoolsByPlayer(players, rows, teamId) {
+  const picksById = new Map(players.map((player) => [String(player.id), new Map()]));
+  const playersByName = new Map();
+  for (const player of players) {
+    const matches = playersByName.get(player.name) || [];
+    matches.push(player);
+    playersByName.set(player.name, matches);
+  }
+  for (const row of rows) {
+    if (!teamId || String(row.team_id) !== String(teamId) || !["manual", "riot_manual"].includes(row.source)) continue;
+    let playerId = row.player_id;
+    if (!playerId) {
+      const namesakes = playersByName.get(row.player_name) || [];
+      const matches = namesakes.length > 1 ? namesakes.filter((player) => player.role === row.role) : namesakes;
+      if (matches.length !== 1) continue;
+      playerId = matches[0].id;
+    }
+    const picks = picksById.get(String(playerId));
+    const key = championKey(championAssetId(row.champion));
+    if (!picks || !key) continue;
+    const existing = picks.get(key);
+    // A declaration linked to the profile takes precedence over a legacy name match.
+    if (!existing || (!existing.player_id && row.player_id)) picks.set(key, row);
+  }
+  return new Map(players.map((player) => {
+    const picks = [...picksById.get(String(player.id)).values()]
+      .map((row) => ({ ...row, role: row.role || player.role, status: championPoolStatus(row) }))
+      .sort((a, b) => championDisplayName(a.champion).localeCompare(championDisplayName(b.champion)));
+    return [player.id, picks];
+  }));
+}
+
 function Champions({ data, setData, selectedTeamId, pushToast, currentMember, user }) {
   useLanguage();
   const activeTeamId = selectedTeamId || data.teams[0]?.id || null;
   const canManageTeamPool = canStaffManage(currentMember?.role);
-  const players = (data.players || []).filter((player) => String(player.team_id || "") === String(activeTeamId || "") && isGameplayRole(player.role));
+  const players = useMemo(() => (data.players || []).filter((player) =>
+    activeTeamId && String(player.team_id) === String(activeTeamId) && isGameplayRole(player.role)
+  ), [data.players, activeTeamId]);
   const mainPlayers = COMP_ROLES.map((role) => players.find((player) => player.role === role && playerRosterStatus(player) === "MAIN")).filter(Boolean);
   const mainPlayerIds = new Set(mainPlayers.map((player) => player.id));
   const otherPlayers = players.filter((player) => !mainPlayerIds.has(player.id));
@@ -218,28 +253,17 @@ function Champions({ data, setData, selectedTeamId, pushToast, currentMember, us
   const [laneFilter, setLaneFilter] = useState("ALL");
   const [saving, setSaving] = useState(false);
   const [localPool, setLocalPool] = useState(data.championPool || []);
+  const [exportingTeam, setExportingTeam] = useState(false);
+  const teamExportInProgress = useRef(false);
   const libraryRef = useRef(null);
   const otherPlayersRef = useRef(null);
   const selectedPlayer = players.find((player) => player.id === selectedPlayerId) || fallbackPlayer;
   const selectedOtherPlayer = otherPlayers.find((player) => player.id === selectedPlayer?.id);
   const canManageSelectedPool = canManageTeamPool || String(selectedPlayer?.user_id || "") === String(user?.id || "");
-  const selectedPlayerRows = (localPool || [])
-    .filter((row) => String(row.team_id || "") === String(activeTeamId || "") && selectedPlayer && (String(row.player_id || "") === String(selectedPlayer.id || "") || row.player_name === selectedPlayer.name))
-    .filter((row) => ["manual", "riot_manual"].includes(String(row.source || "")))
-    .map((row) => ({ ...row, role: row.role || selectedPlayer?.role || "UNK", status: championPoolStatus(row) }));
-  const selectedRows = selectedPlayerRows
-    .sort((a, b) => championDisplayName(a.champion).localeCompare(championDisplayName(b.champion)));
-  const selectedChampionByKey = new Map();
-  selectedPlayerRows.forEach((row) => {
-    const key = championAssetId(row.champion) || championKey(row.champion);
-    if (!key || selectedChampionByKey.has(key)) return;
-    selectedChampionByKey.set(key, row);
-  });
-  selectedRows.forEach((row) => {
-    const key = championAssetId(row.champion) || championKey(row.champion);
-    if (key) selectedChampionByKey.set(key, row);
-  });
-  const pickedChampionKeys = new Set(selectedRows.map((row) => championAssetId(row.champion) || championKey(row.champion)));
+  const poolsByPlayer = useMemo(() => declaredPoolsByPlayer(players, localPool, activeTeamId), [players, localPool, activeTeamId]);
+  const selectedRows = poolsByPlayer.get(selectedPlayer?.id) || [];
+  const selectedChampionByKey = new Map(selectedRows.map((row) => [championKey(championAssetId(row.champion)), row]));
+  const hasTeamPicks = players.some((player) => poolsByPlayer.get(player.id).length > 0);
   const visibleChampions = championOptions()
     .filter((champion) => championDisplayName(champion).toLowerCase().includes(query.toLowerCase()))
     .filter((champion) => championMatchesLane(champion, laneFilter));
@@ -266,12 +290,22 @@ function Champions({ data, setData, selectedTeamId, pushToast, currentMember, us
     return selectedRows.filter((row) => row.status === status);
   }
 
-  function championCountForPlayer(player) {
-    return localPool.filter((row) => String(row.team_id || "") === String(activeTeamId || "") && ["manual", "riot_manual"].includes(String(row.source || "")) && (String(row.player_id || "") === String(player.id) || row.player_name === player.name)).length;
-  }
-
   function exportSelectedTierList() {
     exportChampionTierListPng({ player: selectedPlayer, rowsByTier: championPoolRowsByTier(selectedRows), pushToast });
+  }
+
+  async function exportTeamPools() {
+    if (teamExportInProgress.current || saving || !hasTeamPicks) return;
+    teamExportInProgress.current = true;
+    setExportingTeam(true);
+    try {
+      const team = data.teams.find((item) => String(item.id) === String(activeTeamId));
+      const pools = [...mainPlayers, ...otherPlayers].map((player) => ({ player, rows: poolsByPlayer.get(player.id) }));
+      await exportTeamChampionPoolsPng({ teamName: team?.name, pools, pushToast });
+    } finally {
+      teamExportInProgress.current = false;
+      setExportingTeam(false);
+    }
   }
 
   function dragPayload(event) {
@@ -295,7 +329,9 @@ function Champions({ data, setData, selectedTeamId, pushToast, currentMember, us
     if (!canManageSelectedPool || !selectedPlayer || !champion) return;
     const championName = championAssetId(champion) || championDisplayName(champion);
     const championId = championAssetId(champion);
-    const existing = (localPool || []).find((row) => String(row.team_id || "") === String(activeTeamId || "") && ["manual", "riot_manual"].includes(String(row.source || "")) && (poolId ? String(row.id || "") === String(poolId) : (String(row.player_id || "") === String(selectedPlayer.id || "") || row.player_name === selectedPlayer.name) && championAssetId(row.champion) === championId));
+    const existing = poolId
+      ? selectedRows.find((row) => String(row.id) === String(poolId))
+      : selectedChampionByKey.get(championKey(championId));
     const keepStats = Boolean(existing);
     const optimistic = {
       ...(existing || {}),
@@ -373,12 +409,12 @@ function Champions({ data, setData, selectedTeamId, pushToast, currentMember, us
     <div className="nxt5-pool-page">
       <PageHeader eyebrow={t("Draft · Choisir les champions")} title={t("Champions des joueurs")} subtitle={t("Choisis un joueur et classe ses champions par maîtrise.")}>
         {selectedPlayer && canManageSelectedPool && <Button type="button" icon={Plus} onClick={() => libraryRef.current?.querySelector("input")?.focus()}>{t("Ajouter un champion")}</Button>}
-        <Button type="button" variant="secondary" icon={Download} onClick={exportSelectedTierList} disabled={!selectedPlayer || !selectedRows.length}>{t("Exporter la liste en PNG")}</Button>
+        <Button type="button" variant="secondary" icon={Download} onClick={exportTeamPools} loading={exportingTeam} disabled={saving || !hasTeamPicks}>{t("Exporter tous les pools en PNG")}</Button>
       </PageHeader>
       {players.length ? (<>
           <div className="nxt5-pool-player-picker">
             {mainPlayers.length > 0 && <div className="nxt5-pool-roster" role="group" aria-label={t("Choisir un joueur")}>
-              {mainPlayers.map((player) => <ChampionPoolPlayer key={player.id} player={player} selected={selectedPlayer?.id === player.id} count={championCountForPlayer(player)} userId={user?.id} onSelect={setSelectedPlayerId} />)}
+              {mainPlayers.map((player) => <ChampionPoolPlayer key={player.id} player={player} selected={selectedPlayer?.id === player.id} count={poolsByPlayer.get(player.id).length} userId={user?.id} onSelect={setSelectedPlayerId} />)}
             </div>}
             {otherPlayers.length > 0 && <details key={activeTeamId} ref={otherPlayersRef} className="nxt5-pool-other-players">
               <summary>
@@ -386,7 +422,7 @@ function Champions({ data, setData, selectedTeamId, pushToast, currentMember, us
                 <span>{t("Remplaçants et autres joueurs")} <span className="nxt5-pool-other-count">({otherPlayers.length})</span>{selectedOtherPlayer && <span className="nxt5-pool-other-selected"> · {selectedOtherPlayer.name}</span>}</span>
               </summary>
               <div className="nxt5-pool-other-grid" role="group" aria-label={t("Remplaçants et autres joueurs")}>
-                {otherPlayers.map((player) => <ChampionPoolPlayer key={player.id} player={player} selected={selectedPlayer?.id === player.id} count={championCountForPlayer(player)} userId={user?.id} showStatus onSelect={setSelectedPlayerId} />)}
+                {otherPlayers.map((player) => <ChampionPoolPlayer key={player.id} player={player} selected={selectedPlayer?.id === player.id} count={poolsByPlayer.get(player.id).length} userId={user?.id} showStatus onSelect={setSelectedPlayerId} />)}
               </div>
             </details>}
           </div>
@@ -398,6 +434,7 @@ function Champions({ data, setData, selectedTeamId, pushToast, currentMember, us
                   <h3>{t("Champions de ")}{selectedPlayer.name}</h3>
                   <p>{selectedRows.length}{t(selectedRows.length > 1 ? " champions" : " champion")} · {selectedRows.filter((row) => ["lock", "pocket"].includes(row.status)).length}{t(" de confiance ou situationnels")}</p>
                 </div>
+                <Button type="button" variant="ghost" icon={Download} onClick={exportSelectedTierList} disabled={saving || !selectedRows.length}>{t("Exporter la liste en PNG")}</Button>
                 {!canManageSelectedPool && <Badge tone="neutral">{t("Lecture seule")}</Badge>}
                 <span role="status" aria-live="polite" className="text-xs text-slate-400">{saving ? t("Enregistrement…") : ""}</span>
               </div>
@@ -426,8 +463,8 @@ function Champions({ data, setData, selectedTeamId, pushToast, currentMember, us
               <p className="nxt5-pool-library-help">{canManageSelectedPool ? t("Utilise « Ajouter à… » pour classer un champion. Les changements s’enregistrent automatiquement.") : t("Le joueur concerné et le staff autorisé peuvent modifier cette liste.")}</p>
               <div className="nxt5-pool-catalogue" key={selectedPlayer.id}>
                 {visibleChampions.length ? visibleChampions.map((champion) => {
-                  const key = championAssetId(champion) || championKey(champion);
-                  return <ChampionSearchTile key={champion} champion={champion} active={pickedChampionKeys.has(key)} existingRow={selectedChampionByKey.get(key)} canManage={canManageSelectedPool} saving={saving} onDragStart={onDragStart} onQuickPick={saveChampion} />;
+                  const key = championKey(championAssetId(champion));
+                  return <ChampionSearchTile key={champion} champion={champion} active={selectedChampionByKey.has(key)} existingRow={selectedChampionByKey.get(key)} canManage={canManageSelectedPool} saving={saving} onDragStart={onDragStart} onQuickPick={saveChampion} />;
                 }) : <div className="nxt5-pool-no-results"><Search className="h-5 w-5" aria-hidden="true" /><p>{t("Aucun champion trouvé.")}</p><button type="button" onClick={() => { setQuery(""); setLaneFilter("ALL"); }}>{t("Réinitialiser les filtres")}</button></div>}
               </div>
               {canManageSelectedPool && <div className="nxt5-pool-remove-zone" onDragOver={(event) => !saving && event.preventDefault()} onDrop={(event) => !saving && dropOnChampionBase(event)}><Trash2 className="h-3.5 w-3.5" aria-hidden="true" /><span>{t("Glisse un champion ici pour le retirer")}</span></div>}

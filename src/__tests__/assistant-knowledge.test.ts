@@ -24,6 +24,17 @@ describe('assistant knowledge', () => {
     expect(safeAssistantRoute('/guide?section=imports-and-games&match=private')).toBe('/guide?section=imports-and-games');
     expect(safeAssistantRoute('/guide?section=unknown')).toBe('/guide');
   });
+  it.each([
+    ['fr', 'Comment exporter tous les pools de champions en PNG ?', 'Exporter tous les pools en PNG'],
+    ['en', 'How do I export all champion pools as a PNG?', 'Export all pools as PNG'],
+    ['es', '¿Cómo exporto todos los repertorios de campeones en PNG?', 'Exportar todos los repertorios en PNG'],
+  ] as const)('finds the team pool export in %s', (language, question, action) => {
+    const matches = retrieveAssistantKnowledge(question, '/guide', 4, language);
+    const result = buildFallbackAssistantResponse(question, matches, language);
+    expect(result.answer).toContain(action);
+    expect(result.actions[0].path).toBe('/draft/pool');
+  });
+
   it('accepts only documented help topics, including the player champions alias', () => {
     expect(normalizeAssistantSection('champion-analysis')).toBe('champion-analysis');
     for (const section of ['opponents', 'match-drafter', 'drafter-analysis', 'nexus-rising']) {

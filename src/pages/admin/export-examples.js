@@ -28,6 +28,11 @@ export const EXPORT_TEMPLATES = Object.freeze([
     uses: ["Picks de confiance", "Picks situationnels", "Picks en validation et en entraînement"],
   },
   {
+    id: "team-pools", category: "site", title: "Pools de champions de l’équipe", source: "Draft & Pool · Champions des joueurs", format: "PNG",
+    description: "Les champions déclarés par tous les joueurs de l’effectif, réunis dans une image.",
+    uses: ["Joueurs et rôles", "Niveaux de maîtrise déclarés", "Joueurs sans champion déclaré"],
+  },
+  {
     id: "audience", category: "site", title: "Fréquentation du site", source: "Administration · Fréquentation", format: "CSV",
     description: "Le fichier de données du tableau de bord d’audience, prêt à ouvrir dans un tableur.",
     uses: ["Période, comparaison et filtres", "Pages, acquisition et campagnes UTM", "Appareils, navigateurs, pays et objectifs", "Évolution quotidienne, activité horaire et temps réel"],
@@ -182,6 +187,20 @@ export async function createExportExample(id) {
     const { renderPlayerProfilePng } = await import("../workspace/PlayerUltimateProfile.jsx");
     const rows = matches.flatMap((match) => match.participants.filter((row) => row.player_id === PLAYER.id).map((row) => ({ ...row, match })));
     canvases = [await renderPlayerProfilePng({ player: PLAYER, rows, category: CATEGORY.name, teamName: TEAM.name, selectedMatches: matches })];
+  } else if (id === "team-pools") {
+    const { renderTeamChampionPoolsPng } = await import("../workspace/team-champion-pools-png.js");
+    const declarations = [
+      [["Ornn", "lock"], ["Renekton", "pocket"]],
+      [["Vi", "lock"], ["Sejuani", "work"]],
+      [["Ahri", "lock"], ["Taliyah", "danger"]],
+      [["Jinx", "lock"]],
+      [],
+    ];
+    const pools = ROLES.map((role, index) => ({
+      player: { id: `export-demo-player-${role}`, name: `Demo ${role}`, role },
+      rows: declarations[index].map(([champion, status]) => ({ champion, role, status })),
+    }));
+    canvases = await renderTeamChampionPoolsPng({ teamName: TEAM.name, pools });
   } else {
     const { renderChampionTierListPng } = await import("../workspace/workspace-shared.jsx");
     const rows = [["Ahri", "lock"], ["Orianna", "lock"], ["Syndra", "pocket"], ["Viktor", "work"], ["Taliyah", "work"], ["Azir", "danger"]].map(([champion, status]) => {
