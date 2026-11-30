@@ -134,9 +134,9 @@ describe("opponent game dossiers", () => {
     expect(renderedText()).not.toContain("Importer depuis Drafter");
     expect(renderer.root.findAllByType("input").some((item) => item.props.type === "url")).toBe(false);
     expect(button("Lire la draft")).toBeUndefined(); expect(button("Enregistrer la draft")).toBeUndefined();
-    expect(renderedText()).toContain("Aucune partie rattachée");
+    expect(renderedText()).toContain("Aucune partie liée");
     await selectTab("Drafts");
-    expect(renderedText()).toContain("Aucune draft liée pour le moment");
+    expect(renderedText()).toContain("Aucune draft liée");
     expect(renderer.root.findAllByType(DraftBoard)).toHaveLength(0);
     expect(actions("preview")).toHaveLength(0); expect(actions("save-draft")).toHaveLength(0);
   });
@@ -160,7 +160,7 @@ describe("opponent game dossiers", () => {
     await click("OPIF");
     expect(button("Ajouter un adversaire")).toBeUndefined();
     expect(text(tab("Parties"))).toBe("Parties1"); expect(renderedText()).toContain("Scrim OPIF");
-    expect(renderedText()).toContain("Jinx1 / 1"); expect(text(metric("Notre bilan contre eux"))).toContain("1 victoire");
+    expect(renderedText()).toContain("Jinx1 / 1"); expect(text(metric("Notre bilan"))).toContain("1 victoire");
     expect(text(renderer.root.findByProps({ "data-result": "win" }))).toBe("Victoire");
     expect(renderer.root.findAllByType("a").some((item) => item.props.href === "/games?match=match-1")).toBe(true);
     expect(renderer.root.findAllByType("time").some((item) => item.props.dateTime === played.date.replace("Z", ".000Z"))).toBe(true);
@@ -170,16 +170,39 @@ describe("opponent game dossiers", () => {
     const unlinked = { ...storedDraft, id: "unlinked", matchId: null, snapshot: { ...snapshot, redBans: ["Lux", "Ahri", "Zed", "Shen", "Sion"] } };
     mockApi({ list: { ...list, opponentMatches: [played], drafts: [storedDraft, unlinked] } }); await mount(); await click("OPIF");
     expect(renderedText()).toContain("Jinx1 / 1"); expect(renderedText()).not.toContain("Yunara"); expect(renderedText()).not.toContain("Lux");
-    expect(renderedText()).not.toContain("Picks de draft en complément");
-    const bans = renderer.root.findAllByType("section").find((node) => node.props.className === "opponents-frequency" && text(node).startsWith("Leurs bans contre nous"));
+    expect(renderedText()).not.toContain("Picks de draft");
+    const bans = renderer.root.findAllByType("section").find((node) => node.props.className === "opponents-frequency" && text(node).startsWith("Bans adverses"));
     expect(text(bans)).toContain("Aucun relevé de bans complet."); expect(text(bans)).not.toContain("Diana");
   });
 
   it("labels linked draft fallback as picks, not confirmed played champions", async () => {
     mockApi({ list: { ...list, opponentMatches: [{ ...played, enemyPicks: ["Jinx"], enemyPicksComplete: false }], drafts: [storedDraft] } });
     await mount(); await click("OPIF");
-    expect(renderedText()).toContain("Picks de draft en complément"); expect(renderedText()).toContain("Choix de draft non confirmés en partie");
+    expect(renderedText()).toContain("Picks de draft"); expect(renderedText()).toContain("Picks non confirmés");
     expect(renderedText()).toContain("Yunara1 / 1"); expect(renderedText()).not.toContain("Jinx1 / 1");
+  });
+
+  it("previews confirmed opponents in matches and the recorded enemy side in drafts", async () => {
+    const draftOnly = { ...played, id: "second-match", gameId: "EUW1_43", label: "Draft seule", enemyPicksComplete: false, enemyPicks: [] };
+    const partial = { ...draftOnly, id: "third-match", gameId: "EUW1_44", label: "Draft partielle" };
+    const redSide = { ...storedDraft, id: "second-draft", matchId: draftOnly.id, allySide: "red" };
+    const partialDraft = { ...redSide, id: "third-draft", matchId: partial.id, snapshot: { ...snapshot, bluePicks: ["Aatrox", null, "Braum", "DrMundo", "Ahri"] } };
+    mockApi({ list: { ...list, opponentMatches: [played, draftOnly, partial], drafts: [storedDraft, redSide, partialDraft] } });
+    await mount({ opponentId: opponent.id });
+    await selectTab("Parties");
+
+    const confirmed = renderer.root.findAllByProps({ className: "opponent-history-lineup" });
+    expect(confirmed).toHaveLength(1);
+    expect(confirmed[0].findAllByType("img").map((image) => image.props.alt)).toEqual(played.enemyPicks);
+    expect(confirmed[0].props["aria-label"]).toContain(played.enemyPicks.join(", "));
+    expect(renderer.root.findAllByType("summary").some((item) => item.props["aria-describedby"] === confirmed[0].props.id)).toBe(true);
+
+    await selectTab("Drafts");
+    const draftPicks = (name) => button(`Revoir la draft de ${name}`).findAllByType("img").map((image) => image.props.alt);
+    expect(draftPicks(played.label)).toEqual(snapshot.redPicks);
+    expect(draftPicks(draftOnly.label)).toEqual(snapshot.bluePicks);
+    expect(draftPicks(partial.label)).toEqual([]);
+    expect(button("Revoir la draft de Draft partielle").props["aria-describedby"]).toBeUndefined();
   });
 
   it("deduplicates a game and preserves the dossier when refreshing new associations", async () => {
@@ -428,7 +451,7 @@ describe("opponent game dossiers", () => {
     expect(tab("Drafts").props.tabIndex).toBe(0); expect(tab("Parties").props.tabIndex).toBe(-1);
     panel = renderer.root.findByProps({ role: "tabpanel" });
     expect(panel.props["aria-labelledby"]).toBe(tab("Drafts").props.id);
-    expect(renderedText()).toContain("Aucune draft liée pour le moment");
+    expect(renderedText()).toContain("Aucune draft liée");
     expect(renderedText()).not.toContain("Rencontre 4");
   });
 
@@ -462,9 +485,12 @@ describe("opponent game dossiers", () => {
       { ...played, id: "unknown", gameId: "EUW1_44", label: "Partie sans résultat", result: null },
     ] } });
     await mount(); await click("OPIF");
-    const record = metric("Notre bilan contre eux");
+    const record = metric("Notre bilan");
     expect(record.findByType("dd").findAllByType("span").map(text)).toEqual(["1 victoire", "1 défaite"]);
     expect(text(record)).toContain("1 résultat inconnu");
+    const bar = record.findByType("svg");
+    expect(bar.props.viewBox).toBe("0 0 3 8");
+    expect(bar.findAllByType("rect").map(({ props }) => [props.x ?? 0, props.width])).toEqual([[0, 1], [1, 1], [2, 1]]);
     await selectTab("Parties");
     change("Résultat de notre équipe", "0");
     expect(renderedText()).toContain("Partie perdue"); expect(renderedText()).not.toContain("Partie sans résultat");
@@ -477,9 +503,10 @@ describe("opponent game dossiers", () => {
 
   it("leaves the record unavailable when every game result is unknown", async () => {
     mockApi({ list: { ...list, opponentMatches: [{ ...played, result: "" }] } }); await mount(); await click("OPIF");
-    const record = metric("Notre bilan contre eux");
+    const record = metric("Notre bilan");
     expect(record.findByType("dd").children).toContain("—");
     expect(text(record)).toContain("1 résultat inconnu");
+    expect(record.findAllByType("rect").map(({ props }) => props.width)).toEqual([0, 0, 1]);
     expect(renderer.root.findAllByProps({ "data-result": "win" })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ "data-result": "loss" })).toHaveLength(0);
   });

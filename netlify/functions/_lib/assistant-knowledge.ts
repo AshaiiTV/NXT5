@@ -224,7 +224,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
     title: 'Préparer les équipes adversaires',
     path: '/games?view=teams',
     actionLabel: 'Ouvrir les équipes adversaires',
-    summary: 'Dans Parties → Équipes, choisis un adversaire pour lire notre bilan contre lui, la dernière partie référencée et les champions joués ou bannis à plusieurs reprises. La fiche donne accès aux notes du staff, aux parties, aux groupes et aux drafts liées.',
+    summary: 'Dans Parties → Équipes, choisis un adversaire pour lire notre bilan contre lui, la dernière partie et les champions joués ou bannis à plusieurs reprises. La fiche donne accès aux notes du staff, aux parties, aux groupes et aux drafts liées.',
     keywords: ['équipe adverse', 'équipes adversaires', 'fiche adversaire', 'fiches adversaires', 'dossier adversaire', 'rattacher une partie', 'associer un adversaire', 'enregistrer l’adversaire', 'équipe adverse du groupe', 'lien du groupe', 'sans drafter', 'scouting'],
     steps: [
       'Sélectionne ton équipe, puis ouvre Parties → Équipes. Le staff peut ajouter une fiche avec un nom et des notes facultatives.',
@@ -247,7 +247,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Que comptent les fréquences d’une fiche adversaire ?',
         triggers: ['fréquences d’une fiche adversaire', 'champions observés', 'bans des drafts liées', 'viennent les champions d’une fiche adverse'],
-        answer: 'Dans Parties → Équipes, chaque partie rattachée compte une fois, même dans plusieurs groupes. Les champions joués viennent des participants ; Choix de draft non confirmés en partie présente séparément les picks d’une draft liée quand les données de champions sont incomplètes. Les fréquences de bans utilisent les drafts liées à ces parties avec leurs cinq bans renseignés ou explicitement non utilisés. Les données manquantes restent exclues du calcul concerné : ouvre Comprendre ces chiffres et les parties sources.'
+        answer: 'Chaque partie liée compte une fois. Les champions joués viennent des participants. « Picks non confirmés » regroupe les picks de draft quand la composition jouée est incomplète. Les bans comptent si les cinq emplacements sont renseignés ou passés. Ouvre Sources pour le détail du calcul.'
       },
       {
         question: 'Comment associer une équipe adverse à un groupe ?',
@@ -262,7 +262,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment parcourir le dossier d’une équipe adverse ?',
         triggers: ['parcourir le dossier', 'onglets fiche adverse', 'résultats contre un adversaire', 'drafts du dossier'],
-        answer: 'Dans Parties → Équipes, choisis un adversaire dans l’annuaire. Synthèse réunit le bilan de notre équipe, la dernière partie référencée et les champions joués ou bannis dans au moins deux parties documentées. Les classements complets incluent les apparitions uniques et indiquent la couverture de chaque fréquence. Ouvre Parties pour filtrer les résultats ou retrouver un groupe, et Drafts pour consulter les tableaux et leur source.'
+        answer: 'Dans Parties → Équipes, choisis un adversaire dans l’annuaire. Synthèse réunit le bilan de notre équipe, la dernière partie et les champions joués ou bannis dans au moins deux parties documentées. Les classements complets incluent les apparitions uniques et indiquent la couverture de chaque fréquence. Ouvre Parties pour filtrer les résultats ou retrouver un groupe, et Drafts pour consulter les tableaux et leur source.'
       }
     ]
   },
