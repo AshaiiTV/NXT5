@@ -205,6 +205,45 @@ describe('provider discovery and request initiation', () => {
 });
 
 describe('callback correlation and first-party finalization', () => {
+  it('accepts the Discord issuer and completes an existing account login exactly once', async () => {
+    identity.provider = 'discord'; enabled('discord');
+    await seedUser(); await seedIdentity();
+    const target = browser();
+    const value = await begin(target, { next: '/draft/salle' });
+    const request = callbackRequest(value, 'discord', { iss: 'https://discord.com' });
+    expect((await callbackHandler(request, target.context)).headers.get('location')).toBe('/.netlify/functions/auth-social-finish');
+    expect(state.exchange).toHaveBeenCalledTimes(1);
+    const replay = copyBrowser(target);
+    expect((await finishHandler(get('finish'), target.context)).headers.get('location')).toBe('/draft/salle');
+    expect(await rows('select user_id from sessions')).toEqual([{ user_id: userId }]);
+    expect(target.jar.has(COOKIE_NAME)).toBe(true);
+    expect((await finishHandler(get('finish'), replay.context)).headers.get('location')).toBe('/connexion?social=expired');
+    expect((await callbackHandler(callbackRequest(value, 'discord', { iss: 'https://discord.com' }), target.context)).headers.get('location')).toBe('/connexion?social=expired');
+    expect(state.exchange).toHaveBeenCalledTimes(1);
+    expect(await rows('select * from sessions')).toHaveLength(1);
+  });
+
+  it.each(['https://accounts.google.com', 'https://discord.com.attacker.example', 'https://discord.com/', ''])('rejects a Discord callback with issuer %j before exchanging the code', async issuer => {
+    identity.provider = 'discord'; enabled('discord');
+    const target = browser();
+    const value = await begin(target);
+    const response = await callbackHandler(callbackRequest(value, 'discord', { iss: issuer }), target.context);
+    expect(response.headers.get('location')).toBe('/connexion?social=failed&provider=discord');
+    expect(state.exchange).not.toHaveBeenCalled();
+    expect(await rows('select * from social_auth_flows')).toHaveLength(0);
+    expect(await rows('select * from social_auth_tickets')).toHaveLength(0);
+  });
+
+  it('rejects duplicate Discord issuer parameters before exchanging the code', async () => {
+    identity.provider = 'discord'; enabled('discord');
+    const target = browser();
+    const value = await begin(target);
+    const request = callbackRequest(value, 'discord', { iss: 'https://discord.com' });
+    expect((await callbackHandler(new Request(`${request.url}&iss=https%3A%2F%2Fdiscord.com`), target.context)).headers.get('location')).toBe('/connexion?social=failed&provider=discord');
+    expect(state.exchange).not.toHaveBeenCalled();
+    expect(await rows('select * from social_auth_tickets')).toHaveLength(0);
+  });
+
   it('binds the flow to the browser and consumes it before any provider exchange', async () => {
     enabled();
     const target = browser();
