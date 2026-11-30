@@ -1,3 +1,8 @@
+# NXT5 Importer 0.5.3 — Identité Cristal
+
+- La fenêtre d’export et la navigation utilisent la signature Cristal du site, embarquée pour le fonctionnement hors ligne.
+- Sur Windows et macOS, l’icône de l’application reprend le 5 indigo de cette même sculpture.
+
 # NXT5 Importer 0.5.1 — Charte Prisme 4.0
 
 - Les reflets de Monolithe accompagnent la signature NXT5 dans la navigation. Les quatre espaces de travail adoptent des titres plus lisibles et des panneaux bleu nuit opaques.
