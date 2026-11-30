@@ -282,7 +282,7 @@ describe('multi-server announcements: real SQL, simulated Discord only', () => {
     expect(new Set(mutations().map(([, options]) => options.body.nonce)).size).toBe(2);
     for (const [path, options] of mutations()) {
       const sent = options.body;
-      expect(sent.embeds).toEqual([{ description: content, color: 0x67e8f9, footer: { text: 'NXT5 · ' + reference } }]);
+      expect(sent.embeds).toEqual([{ description: content, color: 0x67e8f9, footer: { text: 'NXT5 · ' + reference, icon_url: 'https://nxt5.test/assets/brand/prisme/cristal-icon-128.png' } }]);
       expect(sent.allowed_mentions).toEqual({ parse: [], users: [], roles: [], replied_user: false });
       expect(sent.nonce).toMatch(/^[a-f0-9]{24}$/); expect(sent.enforce_nonce).toBe(true);
       expect(first.body.results).toContainEqual(expect.objectContaining({ channelId: channelFromPath(path), status: 'sent', verified: true }));

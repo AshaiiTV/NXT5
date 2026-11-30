@@ -1,3 +1,4 @@
+import { discordBrandFooter } from '../../../shared/brand-assets.js';
 import type { BotContext } from './discord-bot-common';
 import { sql } from './db';
 import { discordError, uuid } from './discord-access';
@@ -59,7 +60,7 @@ function message(ctx: BotContext, title: string, description: string, fields: Fi
   }
   return { flags: 64, allowed_mentions: { parse: [], users: [], roles: [], replied_user: false },
     embeds: [{ title: title.slice(0, 200), description: trimmed, color: 0x67e8f9,
-      fields: kept, footer: { text: `${text(ctx.teamName, 100)} · NXT5 · Consultation privée${shortened ? ' · Aperçu abrégé, suite sur NXT5' : ''}` } }],
+      fields: kept, footer: discordBrandFooter(`${text(ctx.teamName, 100)} · NXT5 · Consultation privée${shortened ? ' · Aperçu abrégé, suite sur NXT5' : ''}`, getDiscordConfig().siteUrl) }],
     components: [{ type: 1, components: [{ type: 2, style: 5, label: 'Voir sur NXT5', url: link(ctx, path, params) }] }] };
 }
 function period(value: unknown, defaultDays = 7): Period {

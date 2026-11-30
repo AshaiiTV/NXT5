@@ -85,7 +85,7 @@ describe("shared glass scene lifecycle", () => {
     await mount({ motionEnabled: mode !== "paused" });
     expect(createGlassScene).not.toHaveBeenCalled();
     expect(isReady()).toBe(false);
-    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/classic-poster.webp");
+    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/cristal-cinq-729.webp");
   });
 
   it("draws the complete hero wordmark only after its first frame and restores its poster on failure", async () => {
@@ -93,7 +93,7 @@ describe("shared glass scene lifecycle", () => {
     expect(engine.createWordmarkScene).toHaveBeenCalledOnce();
     expect(createGlassScene).not.toHaveBeenCalled();
     const poster = renderer.root.findByType("img");
-    expect(poster.props.src).toBe("/assets/brand/prisme/monolithe-signature-3d-960.webp");
+    expect(poster.props.src).toBe("/assets/brand/prisme/monolithe-cristal-960.webp");
     expect(isReady()).toBe(false);
     const { onReady, onError } = engine.createWordmarkScene.mock.calls[0][0];
     act(onReady);
@@ -265,7 +265,7 @@ describe("deferred three.js engine", () => {
     expect(engine.imports).toBe(0);
     expect(createGlassScene).not.toHaveBeenCalled();
     expect(isReady()).toBe(false);
-    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/classic-poster.webp");
+    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/cristal-cinq-729.webp");
   });
 
   it("starts once the network stops being constrained", async () => {

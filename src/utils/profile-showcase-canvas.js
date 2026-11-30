@@ -1,3 +1,4 @@
+import { BRAND_WORDMARK_PNG, BRAND_FIVE_WEBP } from "../../shared/brand-assets.js";
 import { t } from "../i18n/translate.js";
 import { championDisplayName } from "../../shared/champions.js";
 import { loadProfileChampionArt, drawProfileChampionArt } from "./profile-showcase-art.js";
@@ -15,8 +16,8 @@ const C = { ...PNG_THEME, secondary: PNG_THEME.muted, violet: "#C4B5FD" };
 export async function loadProfileShowcaseAssets(champion = "") {
   const [championArt, logo, mark] = await Promise.all([
     loadProfileChampionArt(champion),
-    pngLoadImage("/assets/brand/prisme/nxt5-soude-interface-640.png"),
-    pngLoadImage("/assets/brand/prisme/nxt5-unified-5-256.webp"),
+    pngLoadImage(BRAND_WORDMARK_PNG),
+    pngLoadImage(BRAND_FIVE_WEBP),
   ]);
   return { ...championArt, logo, mark };
 }

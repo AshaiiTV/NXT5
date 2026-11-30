@@ -3,15 +3,15 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promi
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { publicPaths, privatePaths, dynamicPaths, render } from "../seo/render.jsx";
+import { publicPaths, privatePaths, dynamicPaths, isAppPath, render, renderWorkspaceLoading } from "../seo/render.jsx";
 import { escapeHtml, getMetadata } from "../seo/metadata.js";
-import { redirectRules, resolveSeoConfig, robotsHeaders, robotsTxt, shellFiles, sitemapXml, withMetadata } from "../../tools/seo-build.mjs";
+import { WORKSPACE_SHELL, redirectRules, resolveSeoConfig, robotsHeaders, robotsTxt, shellFiles, sitemapXml, withMetadata } from "../../tools/seo-build.mjs";
 import { verifySeoArtifacts } from "../../tools/verify-seo.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const temporaryRoot = resolve(tmpdir());
 const config = resolveSeoConfig({ CONTEXT: "production" });
-const options = { config, publicPaths, privatePaths, dynamicPaths };
+const options = { config, publicPaths, privatePaths, dynamicPaths, isAppPath };
 const originals = new Map();
 const changed = new Set();
 let directory;
@@ -46,10 +46,13 @@ beforeAll(async () => {
     else await copyFile(join(root, "public", asset), target);
   }
   await copyFile(join(root, "public/og-nxt5.png"), join(directory, "og-nxt5.png"));
-  for (const [file, path] of shellFiles()) await save(file, withMetadata(template, path, config));
+  for (const [file, path] of shellFiles()) {
+    const body = file === WORKSPACE_SHELL ? renderWorkspaceLoading() : "";
+    await save(file, withMetadata(template, path, config).replace('<div id="root"></div>', () => `<div id="root">${body}</div>`));
+  }
   await save("sitemap.xml", sitemapXml(config));
   await save("robots.txt", robotsTxt(config));
-  await save("_redirects", redirectRules(privatePaths, dynamicPaths));
+  await save("_redirects", redirectRules(privatePaths, dynamicPaths, isAppPath));
   await save("_headers", robotsHeaders(config, privatePaths, dynamicPaths));
 });
 afterEach(async () => {
@@ -84,6 +87,14 @@ describe("SEO checks against generated HTML artifacts", () => {
     await expect(verify()).rejects.toThrow(message);
   });
 
+  it("rejects a blank workspace or a workspace screen served to signed-out public visitors", async () => {
+    await mutate(WORKSPACE_SHELL, html => html.replace('data-phase="app"', 'data-phase="missing"'));
+    await expect(verify()).rejects.toThrow("workspace opening screen");
+    await mutate(WORKSPACE_SHELL, () => originals.get(WORKSPACE_SHELL));
+    await mutate("app-shell.html", html => html.replace('<div id="root"></div>', () => renderWorkspaceLoading()));
+    await expect(verify()).rejects.toThrow("workspace opening screen");
+  });
+
   it("rejects the audit reproduction that replaces every title and removes every description", async () => {
     for (const file of [...originals.keys()].filter(file => file.endsWith(".html"))) {
       await mutate(file, html => html.replace(/<title>[\s\S]*?<\/title>/, "<title>SAME WRONG TITLE</title>").replace(descriptionTag, ""));
@@ -99,7 +110,7 @@ describe("SEO checks against generated HTML artifacts", () => {
     await expect(verify()).rejects.toThrow("/fonctionnalites: title matches expected metadata");
   });
 
-  it.each(["app-shell.html", "app-shell-register.html", "404.html"])("checks titles and descriptions in %s too", async file => {
+  it.each(["app-shell.html", WORKSPACE_SHELL, "app-shell-register.html", "404.html"])("checks titles and descriptions in %s too", async file => {
     await mutate(file, html => html.replace(descriptionTag, ""));
     await expect(verify()).rejects.toThrow(`${file}: exactly one meta description`);
   });

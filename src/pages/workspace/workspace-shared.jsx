@@ -1,3 +1,4 @@
+import { BRAND_WORDMARK_PNG } from "../../../shared/brand-assets.js";
 // Helpers shared by the team workspace pages: roles and staff access, champion
 // assets and pools (tier list and its PNG export), participant/match readers
 // (items, spells, timeline, objectives) and a few small UI pieces. Everything is
@@ -150,7 +151,7 @@ async function renderChampionTierListPng({ player, rows = [], rowsByTier, catego
   const { canvas, ctx } = pngCreateCanvas(W, H);
   const fit = (text, x, y, maxWidth, options = {}) => pngFitText(ctx, text, x, y, maxWidth, { font: "500 22px Inter, Arial, sans-serif", min: 20, ...options });
   const images = new Map();
-  const logoPromise = pngLoadImage("/assets/brand/prisme/nxt5-soude-interface-640.png");
+  const logoPromise = pngLoadImage(BRAND_WORDMARK_PNG);
   await Promise.all(entries.map(async ({ row }) => {
     images.set(championAssetId(row.champion), await loadPoolPortrait(row));
   }));

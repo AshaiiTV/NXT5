@@ -1,3 +1,4 @@
+import { BRAND_WORDMARK_PNG } from '../brand-assets.js';
 import { renderGamePublicationCanvas } from './game-publication-canvas.js';
 import { loadGamePublicationAssets } from './game-publication-assets.js';
 import { assetProxyUrl } from '../../src/utils/matches.js';
@@ -21,7 +22,7 @@ export async function renderGamePublicationPng(snapshot, { loadAssets = (data) =
   await prepareFonts();
   const { canvas } = await renderGamePublicationCanvas(snapshot, {
     createCanvas(width, height) { const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; return canvas; },
-    loadLogo: () => pngLoadImage('/assets/brand/prisme/nxt5-soude-interface-640.png'),
+    loadLogo: () => pngLoadImage(BRAND_WORDMARK_PNG),
     loadAssets,
   });
   return canvas;

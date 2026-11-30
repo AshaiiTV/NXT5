@@ -1,3 +1,4 @@
+import { BRAND_WORDMARK_PNG } from "../../../shared/brand-assets.js";
 import { t } from "../../i18n/translate.js";
 import { getLocale } from "../../i18n/locale.js";
 import { rosterStatusMeta } from "../../utils/roster.js";
@@ -119,7 +120,7 @@ function poolBlocks(ctx, { teamName, pools, logo, images }) {
 
 async function prepareTeamPoolPages({ teamName, pools = [] }) {
   await document.fonts?.ready;
-  const [logo, images] = await Promise.all([pngLoadImage("/assets/brand/prisme/nxt5-soude-interface-640.png"), loadPortraits(pools)]);
+  const [logo, images] = await Promise.all([pngLoadImage(BRAND_WORDMARK_PNG), loadPortraits(pools)]);
   const { ctx: measure } = pngCreateCanvas(1, 1);
   const blocks = poolBlocks(measure, { teamName, pools, logo, images });
   const height = blocks.reduce((sum, block) => sum + block.height, 0);

@@ -1,3 +1,4 @@
+import { BRAND_WORDMARK_PNG } from "../../../shared/brand-assets.js";
 import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
 import { importedGameSide } from "../../utils/imported-games.js";
@@ -130,7 +131,7 @@ export async function renderTrendsPng({ matches = [], teamName = "Notre équipe"
   const coverage = (count, games = report.games) => `${pngNumber(count)} / ${pngNumber(games)} games`;
   const signedGold = report.gold.value === null ? "—" : `${report.gold.value > 0 ? "+" : ""}${pngNumber(report.gold.value)}`;
   const imageCache = new Map();
-  const imageUrls = new Set(["/assets/brand/prisme/nxt5-soude-interface-640.png"]);
+  const imageUrls = new Set([BRAND_WORDMARK_PNG]);
   const roleAssets = { TOP: "top", JGL: "jungle", MID: "middle", ADC: "bottom", SUP: "utility" };
   report.roles.forEach(({ role }) => { if (roleAssets[role]) imageUrls.add(`/assets/roles/position-${roleAssets[role]}.svg`); });
   champions.forEach((entry) => championPortraitSources(entry.champion, entry.champion).forEach((url) => imageUrls.add(url)));
@@ -142,7 +143,7 @@ export async function renderTrendsPng({ matches = [], teamName = "Notre équipe"
     title: teamName,
     subtitle: `${categoryName} · ${periodLabel} · ${pngDateRange(matches)}`,
     eyebrow: "Tendances d’équipe",
-    logo: imageCache.get("/assets/brand/prisme/nxt5-soude-interface-640.png"),
+    logo: imageCache.get(BRAND_WORDMARK_PNG),
     meta: `${pngNumber(report.games)} games`,
   });
   pngMetricStrip(ctx, { x: margin, y: 200, width: contentWidth, items: [

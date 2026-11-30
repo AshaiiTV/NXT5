@@ -1,3 +1,4 @@
+import { discordBrandFooter } from '../../../shared/brand-assets.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { sql } from './db';
 import { discordError, uuid, discordTeamWriteQueries, assertCurrentDiscordTeamWriteAccess } from './discord-access';
@@ -115,7 +116,7 @@ function buildGroupMessage(snapshot: any, referenceId: string, image: Awaited<Re
   const result = `${facts.games} game${facts.games > 1 ? 's' : ''} · ${facts.wins} victoire${facts.wins > 1 ? 's' : ''} · ${facts.losses} défaite${facts.losses > 1 ? 's' : ''}`;
   const fields: any[] = facts.unknown ? [{ name: 'Résultats indisponibles', value: String(facts.unknown), inline: true }] : [];
   if (!image) fields.push({ name: 'Visuel', value: 'Ce groupe est trop volumineux pour joindre son PNG. Le bilan complet reste accessible sur NXT5.', inline: false });
-  const embed: any = { title, description: result, color: 0x67e8f9, fields, url: url.toString(), footer: { text: 'NXT5 · ' + referenceId },
+  const embed: any = { title, description: result, color: 0x67e8f9, fields, url: url.toString(), footer: discordBrandFooter('NXT5 · ' + referenceId, url.origin),
     ...(image ? { image: { url: 'attachment://' + image.filename } } : {}) };
   return { content: '', embeds: [embed], allowed_mentions: { parse: [], roles: [], users: [], replied_user: false },
     nonce: hash(referenceId).slice(0, 24), enforce_nonce: true,

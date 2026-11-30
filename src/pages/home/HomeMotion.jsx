@@ -288,7 +288,9 @@ export default function HomeMotion({ navigate }) {
       <main>
         <section id="accueil" className="hm-journey" aria-labelledby="home-title">
           <div className="hm-sticky">
-            <div className="hm-atmosphere" aria-hidden="true" />
+            <div className="hm-landscape" aria-hidden="true">
+              <div className="hm-atmosphere" />
+            </div>
             <div className="hm-horizon" aria-hidden="true" />
             <div className="hm-signature-stage" aria-hidden="true">
               <GlassScene variant="wordmark" className="hm-wordmark-scene" motionEnabled={!reduced} priority />
@@ -298,12 +300,12 @@ export default function HomeMotion({ navigate }) {
             <div className="hm-cinematic-shade" aria-hidden="true" />
             <div className="hm-intro">
               <div>
-                <p className="hm-audience">{t("Pour les équipes League of Legends.")}</p>
                 <h1 id="home-title">
                   {t("Comprends tes parties.")}
                   <br />
                   {t("Prépare la suite.")}
                 </h1>
+                <p className="hm-audience">{t("Pour les équipes League of Legends.")}</p>
               </div>
               <div className="hm-intro-actions">
                 <PublicTextLink className="hm-primary" href="/creer-un-compte" navigate={navigate}>

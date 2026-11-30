@@ -1,3 +1,4 @@
+import { discordBrandFooter } from '../../../shared/brand-assets.js';
 import { createHash } from 'node:crypto';
 import { getDiscordConfig, isDiscordId } from './discord-config';
 
@@ -204,7 +205,7 @@ export function buildDiscordMessage(snapshot: any, options: {
   if (!/^[a-zA-Z0-9_.-]{1,128}\.png$/.test(filename) || !options.reference || options.reference.length > 160) throw new DiscordApiError(400, 'DISCORD_INVALID_REQUEST');
   const roleId = isDiscordId(options.mentionRoleId) ? options.mentionRoleId : null;
   const embed: any = { title: title.slice(0, 256), description, color: 0x67e8f9, url: game.toString(), fields,
-    footer: { text: 'NXT5 · ' + options.reference }, ...(options.hasImage ? { image: { url: 'attachment://' + filename } } : {}) };
+    footer: discordBrandFooter('NXT5 · ' + options.reference, options.siteUrl), ...(options.hasImage ? { image: { url: 'attachment://' + filename } } : {}) };
   return {
     content: roleId ? '<@&' + roleId + '>' : '',
     embeds: [embed],

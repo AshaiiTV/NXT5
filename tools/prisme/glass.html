@@ -1,4 +1,30 @@
-<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><!--seo:start--><!--seo:end--><style>html,body{margin:0;background:transparent}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas aria-label="Banc de rendu du 5 Prisme"></canvas><script type="module">
-import {createGlassScene} from '/src/pages/home/glass-scene.js';
-window.glassController = await createGlassScene({glyph:new URLSearchParams(location.search).get('glyph') || '5',canvas:document.querySelector('canvas'),onReady:()=>document.body.dataset.ready='true',onError:()=>document.body.dataset.error='true'});
-</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sculpture Cristal NXT5</title>
+  <style>
+    html, body { margin: 0; background: transparent; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+  </style>
+</head>
+<body>
+  <canvas aria-label="Sculpture Cristal NXT5"></canvas>
+  <script type="module">
+    import { createWordmarkScene } from '/src/pages/home/wordmark-scene.js';
+    const settings = new URLSearchParams(location.search);
+    const variant = settings.get('variant') === 'wordmark' ? 'wordmark' : 'five';
+    const controller = createWordmarkScene({
+      canvas: document.querySelector('canvas'),
+      variant,
+      water: settings.has('water'),
+      onReady: () => { document.body.dataset.ready = 'true'; },
+      onError: () => { document.body.dataset.error = 'true'; },
+    });
+    controller.setActive(true);
+    window.glassController = controller;
+    window.addEventListener('pagehide', () => controller.dispose(), { once: true });
+  </script>
+</body>
+</html>

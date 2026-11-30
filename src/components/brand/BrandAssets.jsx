@@ -1,3 +1,4 @@
+import { BRAND_WORDMARK_PNG } from "../../../shared/brand-assets.js";
 import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
 import React, { useEffect, useState } from "react";
@@ -16,11 +17,11 @@ export function ResponsiveImage({ src, sources = [], alt, className = "", fetchP
   );
 }
 
-const LOGO = { src: "/assets/brand/prisme/nxt5-soude-source.png", srcSet: "/assets/brand/prisme/nxt5-soude-640.webp 640w, /assets/brand/prisme/nxt5-soude-320.webp 320w", width: "1600", height: "600" };
-const COMPACT_LOGO = { src: "/assets/brand/prisme/nxt5-soude-interface-640.png", srcSet: "/assets/brand/prisme/nxt5-soude-interface-320.webp 320w, /assets/brand/prisme/nxt5-soude-interface-640.webp 640w" };
+const LOGO = { src: "/assets/brand/prisme/nxt5-cristal-source.png", srcSet: "/assets/brand/prisme/nxt5-cristal-640.webp 640w, /assets/brand/prisme/nxt5-cristal-320.webp 320w", width: "1600", height: "600" };
+const COMPACT_LOGO = { src: BRAND_WORDMARK_PNG, srcSet: "/assets/brand/prisme/nxt5-cristal-interface-320.webp 320w, /assets/brand/prisme/nxt5-cristal-interface-640.webp 640w" };
 // The symbol is displayed between 32 and 112 CSS px: let the browser pick the
 // smallest existing PNG export instead of always downloading the 512 px one.
-const ICON = { src: "/assets/brand/prisme/soude-icon-512.png", srcSet: "/assets/brand/prisme/soude-icon-64.png 64w, /assets/brand/prisme/soude-icon-128.png 128w, /assets/brand/prisme/soude-icon-256.png 256w, /assets/brand/prisme/soude-icon-512.png 512w", width: "512", height: "512" };
+const ICON = { src: "/assets/brand/prisme/cristal-icon-512.png", srcSet: "/assets/brand/prisme/cristal-icon-64.png 64w, /assets/brand/prisme/cristal-icon-128.png 128w, /assets/brand/prisme/cristal-icon-256.png 256w, /assets/brand/prisme/cristal-icon-512.png 512w", width: "512", height: "512" };
 
 export function BrandLogo({ compact = false, className = "" }) {
   useLanguage();
@@ -51,8 +52,8 @@ export function Nxt5Wordmark({ className = "", sizes = "(max-width: 700px) 112px
 
 export function MonolithePicture({ sizes, loading = "lazy", className }) {
   return <ResponsiveImage
-    src="/assets/brand/prisme/monolithe-768.webp"
-    srcSet="/assets/brand/prisme/monolithe-768.webp 768w, /assets/brand/prisme/monolithe-1600.webp 1600w"
+    src="/assets/brand/prisme/monolithe-cristal-campagne-768.webp"
+    srcSet="/assets/brand/prisme/monolithe-cristal-campagne-768.webp 768w, /assets/brand/prisme/monolithe-cristal-campagne-1600.webp 1600w"
     sizes={sizes}
     width={1600}
     height={900}

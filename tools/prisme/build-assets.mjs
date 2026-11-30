@@ -1,43 +1,198 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-const root=path.resolve('public/assets/brand/prisme');
-const iconSvg=await fs.readFile(path.join(root,'favicon.svg'),'utf8');
-async function icon(size){
-  const canvas=createCanvas(size,size),ctx=canvas.getContext('2d');
-  // Le verre du 5 est indigo, comme la sculpture 3D : sous 48 px, son arête lumineuse est renforcée
-  // pour qu'il se détache de la tuile nuit.
-  const source=(size<48?iconSvg.replace(/(<path id="arete"[^>]*stroke-width=")([\d.]+)/,(_,head,width)=>head+(Number(width)*(size<24?2.1:1.6)).toFixed(1)):iconSvg).replace('<svg ','<svg width="'+size+'" height="'+size+'" ');
-  ctx.drawImage(await loadImage(Buffer.from(source)),0,0,size,size);
-  return canvas.toBuffer('image/png');
-}
-const icoEntries=[];
-for(const size of [16,32,48,64,128,180,192,256,512,1024]){
-  const png=await icon(size);
-  await fs.writeFile(path.join(root,`soude-icon-${size}.png`),png);
-  if([16,32,48,64,128,256].includes(size))icoEntries.push({size,png});
-}
-const icoHeader=Buffer.alloc(6+16*icoEntries.length);icoHeader.writeUInt16LE(1,2);icoHeader.writeUInt16LE(icoEntries.length,4);
-let offset=icoHeader.length;
-icoEntries.forEach(({size,png},i)=>{const n=6+i*16;icoHeader[n]=size===256?0:size;icoHeader[n+1]=size===256?0:size;icoHeader.writeUInt16LE(1,n+4);icoHeader.writeUInt16LE(32,n+6);icoHeader.writeUInt32LE(png.length,n+8);icoHeader.writeUInt32LE(offset,n+12);offset+=png.length;});
-const ico=Buffer.concat([icoHeader,...icoEntries.map(e=>e.png)]);
-await fs.writeFile('public/favicon.ico',ico);await fs.writeFile('importer-app/assets/icon.ico',ico);
-const chunks=[];
-for(const [type,size] of [['icp4',16],['icp5',32],['icp6',64],['ic07',128],['ic08',256],['ic09',512],['ic10',1024]]){
- const png=await icon(size),header=Buffer.alloc(8);header.write(type);header.writeUInt32BE(png.length+8,4);chunks.push(header,png);
-}
-const icns=Buffer.alloc(8);icns.write('icns');icns.writeUInt32BE(8+chunks.reduce((n,b)=>n+b.length,0),4);await fs.writeFile('importer-app/assets/icon.icns',Buffer.concat([icns,...chunks]));
-for(const [from,to] of [[16,'favicon-16x16.png'],[32,'favicon-32x32.png'],[180,'apple-touch-icon.png']])await fs.copyFile(path.join(root,`soude-icon-${from}.png`),`public/${to}`);
-await fs.copyFile(path.join(root,'favicon.svg'),'public/favicon.svg');
-await fs.copyFile(path.join(root,'soude-icon-512.png'),'importer-app/assets/prisme/soude-icon-512.png');
-const five=await loadImage(path.join(root,'nxt5-unified-5-2048.png')),canvas=createCanvas(512,512);canvas.getContext('2d').drawImage(five,0,0,512,512);await fs.writeFile(path.join(root,'nxt5-unified-5-512.webp'),canvas.toBuffer('image/webp',94));
-console.log('Prisme: favicons, PWA, Windows ICO, macOS ICNS and the 3D five sign generated.');
+import { SOUDE_CANVAS, SOUDE_CONTOUR, SOUDE_FIVE } from './soude-geometry.mjs';
 
-for (const size of [192,512]) await fs.copyFile(path.join(root,`soude-icon-${size}.png`),`public/android-chrome-${size}x${size}.png`);
-// The maskable 5 sits within the central 80% safe zone.
-const maskable=createCanvas(512,512),maskCtx=maskable.getContext('2d'); maskCtx.fillStyle='#070a14';maskCtx.fillRect(0,0,512,512);maskCtx.drawImage(await loadImage(await icon(512)),52,52,408,408);await fs.writeFile('public/android-chrome-maskable-512x512.png',maskable.toBuffer('image/png'));
+const publicDirectory = new URL('../../public/', import.meta.url);
+const brand = new URL('assets/brand/prisme/', publicDirectory);
+const importer = new URL('../../importer-app/assets/', import.meta.url);
+const loadMaster = async name => loadImage(await fs.readFile(new URL(name, brand)));
+const writeBrand = (name, bytes) => fs.writeFile(new URL(name, brand), bytes);
+const night = '#070A14';
 
-await fs.copyFile('public/android-chrome-maskable-512x512.png',path.join(root,'soude-icon-maskable-512.png'));
+function resize(image, width, height) {
+  const canvas = createCanvas(width, height);
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, 0, 0, width, height);
+  return canvas;
+}
 
-// Apple touch icons use an opaque square; iOS applies its own corner mask.
-const apple=createCanvas(180,180),appleCtx=apple.getContext('2d');appleCtx.fillStyle='#070a14';appleCtx.fillRect(0,0,180,180);appleCtx.drawImage(await loadImage(await icon(180)),0,0);await fs.writeFile('public/apple-touch-icon.png',apple.toBuffer('image/png'));
+// Carry existing coloured highlights inward. The alpha and every opening of
+// the master stay intact; only the neighbouring glass receives more rim light.
+function opticalRim(canvas, radius) {
+  const { width, height } = canvas;
+  const context = canvas.getContext('2d');
+  const image = context.getImageData(0, 0, width, height);
+  const source = image.data;
+  const output = context.createImageData(width, height);
+  output.data.set(source);
+  const strongest = new Float32Array(width * height);
+  const luminance = i => source[i] * .2126 + source[i + 1] * .7152 + source[i + 2] * .0722;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const start = 4 * (y * width + x);
+      const light = luminance(start);
+      if (source[start + 3] < 180 || light < 165) continue;
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          const distance = Math.hypot(dx, dy);
+          const tx = x + dx, ty = y + dy;
+          if (distance > radius || tx < 0 || tx >= width || ty < 0 || ty >= height) continue;
+          const pixel = ty * width + tx;
+          const target = 4 * pixel;
+          if (source[target + 3] < 64) continue;
+          const amount = .93 * (1 - distance / (radius + 1));
+          const gain = (light - luminance(target)) * amount;
+          if (gain <= strongest[pixel]) continue;
+          strongest[pixel] = gain;
+          for (let channel = 0; channel < 3; channel++) {
+            output.data[target + channel] = source[target + channel]
+              + amount * (source[start + channel] - source[target + channel]);
+          }
+        }
+      }
+    }
+  }
+  context.putImageData(output, 0, 0);
+  return canvas;
+}
+
+function artworkSvg(bytes, width, height, options = {}) {
+  // Self-contained SVGs also work when detached from the kit, in email, and
+  // in renderers that disable external image references.
+  const data = 'data:image/png;base64,' + bytes.toString('base64');
+  const keyline = options.onLight
+    ? '<defs><filter id="lisere" x="-3%" y="-5%" width="106%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="expanded"/><feFlood flood-color="#192037" result="colour"/><feComposite in="colour" in2="expanded" operator="in" result="outline"/><feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+    : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>NXT5</title>${keyline}<image width="${width}" height="${height}" xlink:href="${data}"${options.onLight ? ' filter="url(#lisere)"' : ''}/></svg>\n`;
+}
+
+function monoSvg(color) {
+  const { width, height } = SOUDE_CANVAS;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>NXT5</title><path d="${SOUDE_FIVE}" fill="${color}"/><path d="${SOUDE_CONTOUR}" fill="none" stroke="${color}" stroke-width="16" stroke-linejoin="miter"/></svg>\n`;
+}
+
+function artworkBounds(canvas) {
+  const { width, height } = canvas;
+  const pixels = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+  let left = width, top = height, right = -1, bottom = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (pixels[(y * width + x) * 4 + 3] < 12) continue;
+      left = Math.min(left, x); right = Math.max(right, x);
+      top = Math.min(top, y); bottom = Math.max(bottom, y);
+    }
+  }
+  if (right < left) throw new Error('La capture du 5 est vide.');
+  const centerX = (left + right + 1) / 2, centerY = (top + bottom + 1) / 2;
+  let radius = 0;
+  for (let y = top; y <= bottom; y++) {
+    for (let x = left; x <= right; x++) {
+      if (pixels[(y * width + x) * 4 + 3] >= 12) {
+        radius = Math.max(radius, Math.hypot(x + .5 - centerX, y + .5 - centerY));
+      }
+    }
+  }
+  return { width: right - left + 1, height: bottom - top + 1, centerX, centerY, radius };
+}
+
+function tile(artwork, bounds, size, { maskable = false, opaque = false } = {}) {
+  const result = createCanvas(size, size);
+  const context = result.getContext('2d');
+  context.fillStyle = night;
+  if (maskable || opaque) context.fillRect(0, 0, size, size);
+  else {
+    context.beginPath();
+    context.roundRect(0, 0, size, size, size * .185);
+    context.fill();
+  }
+  const scale = maskable ? size * .386 / bounds.radius
+    : size * (size <= 64 ? .88 : .82) / Math.max(bounds.width, bounds.height);
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(artwork, size / 2 - bounds.centerX * scale, size / 2 - bounds.centerY * scale,
+    artwork.width * scale, artwork.height * scale);
+  return result;
+}
+
+function windowsIcon(entries) {
+  const header = Buffer.alloc(6 + entries.length * 16);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(entries.length, 4);
+  let offset = header.length;
+  entries.forEach(({ size, png }, i) => {
+    const entry = 6 + i * 16;
+    header[entry] = header[entry + 1] = size === 256 ? 0 : size;
+    header.writeUInt16LE(1, entry + 4);
+    header.writeUInt16LE(32, entry + 6);
+    header.writeUInt32LE(png.length, entry + 8);
+    header.writeUInt32LE(offset, entry + 12);
+    offset += png.length;
+  });
+  return Buffer.concat([header, ...entries.map(entry => entry.png)]);
+}
+
+function macIcon(icons) {
+  const chunks = [];
+  for (const [code, size] of [['icp4', 16], ['icp5', 32], ['icp6', 64], ['ic07', 128], ['ic08', 256], ['ic09', 512], ['ic10', 1024]]) {
+    const png = icons.get(size);
+    const header = Buffer.alloc(8);
+    header.write(code);
+    header.writeUInt32BE(png.length + header.length, 4);
+    chunks.push(header, png);
+  }
+  const header = Buffer.alloc(8);
+  header.write('icns');
+  header.writeUInt32BE(8 + chunks.reduce((sum, buffer) => sum + buffer.length, 0), 4);
+  return Buffer.concat([header, ...chunks]);
+}
+
+const signature = await loadMaster('nxt5-cristal-source.png');
+const five = await loadMaster('cristal-cinq-2048.png');
+const fullPng = await fs.readFile(new URL('nxt5-cristal-source.png', brand));
+await writeBrand('nxt5-cristal.svg', artworkSvg(fullPng, signature.width, signature.height));
+for (const width of [320, 640, 1280]) {
+  const canvas = resize(signature, width, width * 3 / 8);
+  await writeBrand(`nxt5-cristal-${width}.webp`, await canvas.encode('webp', 92));
+}
+const compact = opticalRim(resize(signature, 640, 240), 5);
+const compactPng = await compact.encode('png');
+await writeBrand('nxt5-cristal-interface-640.png', compactPng);
+await fs.writeFile(new URL('prisme/nxt5-cristal-interface-640.png', importer), compactPng);
+await writeBrand('nxt5-cristal-interface.svg', artworkSvg(compactPng, 640, 240));
+await writeBrand('nxt5-cristal-clair.svg', artworkSvg(compactPng, 640, 240, { onLight: true }));
+await writeBrand('nxt5-cristal-mono-blanc.svg', monoSvg('#F4F6FF'));
+await writeBrand('nxt5-cristal-mono-nuit.svg', monoSvg('#111827'));
+for (const width of [320, 640]) {
+  const canvas = width === 640 ? compact : resize(compact, width, width * 3 / 8);
+  await writeBrand(`nxt5-cristal-interface-${width}.webp`, await canvas.encode('webp', 94));
+}
+for (const size of [256, 512]) {
+  await writeBrand(`cristal-cinq-${size}.webp`, await resize(five, size, size).encode('webp', 94));
+}
+
+const master = resize(five, 1024, 1024);
+const small = opticalRim(resize(five, 256, 256), 7);
+const tiny = opticalRim(resize(five, 256, 256), 12);
+const nativeBounds = artworkBounds(master);
+const smallBounds = artworkBounds(small);
+const icons = new Map();
+for (const size of [16, 32, 48, 64, 128, 180, 192, 256, 512, 1024]) {
+  const artwork = size <= 16 ? tiny : size <= 64 ? small : master;
+  const png = await tile(artwork, size <= 64 ? smallBounds : nativeBounds, size).encode('png');
+  icons.set(size, png);
+  await writeBrand(`cristal-icon-${size}.png`, png);
+}
+const maskable = await tile(master, nativeBounds, 512, { maskable: true }).encode('png');
+await writeBrand('cristal-icon-maskable-512.png', maskable);
+await fs.writeFile(new URL('android-chrome-maskable-512x512.png', publicDirectory), maskable);
+const favicon = artworkSvg(await tile(small, smallBounds, 64).encode('png'), 64, 64);
+await writeBrand('cristal-favicon.svg', favicon);
+await fs.writeFile(new URL('favicon.svg', publicDirectory), favicon);
+const ico = windowsIcon([16, 32, 48, 64, 128, 256].map(size => ({ size, png: icons.get(size) })));
+await fs.writeFile(new URL('favicon.ico', publicDirectory), ico);
+await fs.writeFile(new URL('icon.ico', importer), ico);
+await fs.writeFile(new URL('icon.icns', importer), macIcon(icons));
+await fs.writeFile(new URL('prisme/cristal-icon-512.png', importer), icons.get(512));
+await fs.writeFile(new URL('apple-touch-icon.png', publicDirectory), await tile(master, nativeBounds, 180, { opaque: true }).encode('png'));
+for (const size of [16, 32]) await fs.writeFile(new URL(`favicon-${size}x${size}.png`, publicDirectory), icons.get(size));
+for (const size of [192, 512]) await fs.writeFile(new URL(`android-chrome-${size}x${size}.png`, publicDirectory), icons.get(size));

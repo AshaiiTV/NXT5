@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Texture } from "three";
 import { createGlassScene } from "../pages/home/glass-scene.js";
 
-const gpu = vi.hoisted(() => ({ renderers: [], environments: [], textureMode: "ready", texture: null, textureResolve: null, dimension: 8192, constructorError: false, renderError: false }));
+const gpu = vi.hoisted(() => ({ renderers: [], textureMode: "ready", image: null, dimension: 8192, constructorError: false, renderError: false }));
 
 vi.mock("three", async (importOriginal) => {
   const actual = await importOriginal();
@@ -28,21 +27,6 @@ vi.mock("three", async (importOriginal) => {
         });
         this.getContext = () => ({ MAX_RENDERBUFFER_SIZE: 1, MAX_TEXTURE_SIZE: 2, MAX_VIEWPORT_DIMS: 3, getParameter: (key) => key === 3 ? [gpu.dimension, gpu.dimension] : gpu.dimension });
         gpu.renderers.push(this);
-      }
-    },
-    PMREMGenerator: class {
-      constructor() { this.dispose = vi.fn(); }
-      fromScene = vi.fn((_scene, _sigma, _near, _far, options) => {
-        const target = { texture: new actual.Texture(), dispose: vi.fn(), options };
-        gpu.environments.push(target);
-        return target;
-      });
-    },
-    TextureLoader: class {
-      loadAsync() {
-        if (gpu.textureMode === "error") return Promise.reject(new Error("Optional texture unavailable"));
-        if (gpu.textureMode === "pending") return new Promise((resolve) => { gpu.textureResolve = resolve; });
-        return Promise.resolve(gpu.texture);
       }
     },
   };
@@ -85,15 +69,28 @@ const start = async (props = {}) => {
 };
 
 beforeEach(() => {
-  gpu.renderers = []; gpu.environments = []; gpu.textureMode = "ready"; gpu.texture = new Texture(); gpu.textureResolve = null;
-  gpu.texture.dispose = vi.fn(); gpu.dimension = 8192; gpu.constructorError = false; gpu.renderError = false;
+  gpu.renderers = []; gpu.textureMode = "ready"; gpu.image = null; gpu.dimension = 8192; gpu.constructorError = false; gpu.renderError = false;
   frames = new Map(); frameId = 0; size = { width: 400, height: 400 }; scenes = []; intersections = []; resizes = [];
   reduced = { ...target(), matches: false };
-  canvas = { ...target(), getBoundingClientRect: () => size };
-  const context = { fillRect: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), closePath: vi.fn(), fill: vi.fn() };
+  canvas = { ...target(), get clientWidth() { return size.width; }, get clientHeight() { return size.height; }, getBoundingClientRect: () => size };
+  const context = {
+    drawImage: vi.fn(), scale: vi.fn(), fill: vi.fn(), stroke: vi.fn(),
+    createLinearGradient: () => ({ addColorStop: vi.fn() }),
+  };
   documentTarget = { ...target(), hidden: false, createElement: () => ({ width: 0, height: 0, getContext: () => context }) };
   windowTarget = { ...target(), devicePixelRatio: 3, matchMedia: () => reduced, IntersectionObserver: true, ResizeObserver: true };
   vi.stubGlobal("document", documentTarget); vi.stubGlobal("window", windowTarget);
+  vi.stubGlobal("Path2D", class {});
+  vi.stubGlobal("Image", class {
+    set src(url) {
+      this.url = url;
+      gpu.image = this;
+      if (gpu.textureMode !== "pending") queueMicrotask(() => {
+        if (gpu.textureMode === "error") this.onerror?.();
+        else this.onload?.();
+      });
+    }
+  });
   vi.stubGlobal("requestAnimationFrame", vi.fn((callback) => { const id = ++frameId; frames.set(id, callback); return id; }));
   vi.stubGlobal("cancelAnimationFrame", vi.fn((id) => frames.delete(id)));
   vi.stubGlobal("IntersectionObserver", class {
@@ -107,12 +104,42 @@ beforeEach(() => {
 afterEach(() => { scenes.forEach((scene) => scene.dispose()); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("physical glass renderer lifecycle", () => {
+  it("uses the hero's exact crystal cut, material and optical position for the dry standalone master", async () => {
+    const { createWordmarkScene } = await import("../pages/home/wordmark-scene.js");
+    const models = [];
+    for (const options of [{}, { water: false }, { variant: "five", water: false }]) {
+      const controller = createWordmarkScene({ canvas, ...options });
+      scenes.push(controller);
+      controller.setActive(true);
+      await Promise.resolve();
+      flushFrame();
+      controller.setActive(false);
+      const { scene } = gpu.renderers.at(-1);
+      scene.updateMatrixWorld();
+      const meshes = [];
+      scene.traverse(object => { if (object.isMesh) meshes.push(object); });
+      models.push({
+        crystal: meshes.find(mesh => mesh.material.uniforms?.surface?.value === 2),
+        water: meshes.some(mesh => mesh.material.uniforms?.time),
+      });
+    }
+    const [hero, dry, five] = models;
+    expect(models.map(model => model.water)).toEqual([true, false, false]);
+    for (const { crystal } of [dry, five]) {
+      for (const attribute of ["position", "normal", "color"]) {
+        expect(crystal.geometry.attributes[attribute].array).toEqual(hero.crystal.geometry.attributes[attribute].array);
+      }
+      expect(crystal.material.fragmentShader).toBe(hero.crystal.material.fragmentShader);
+      crystal.matrixWorld.elements.forEach((value, i) => expect(value).toBeCloseTo(hero.crystal.matrixWorld.elements[i], 12));
+    }
+  });
+
   it("warms up before showing the canvas, then animates the physical pose with a single active RAF", async () => {
     const onReady = vi.fn(); await start({ onReady });
     const renderer = gpu.renderers[0];
-    expect(renderer.options).toMatchObject({ alpha: true, antialias: true, powerPreference: "high-performance" });
+    expect(renderer.options).toMatchObject({ alpha: true, antialias: true, powerPreference: "low-power" });
     expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(3);
-    expect(gpu.environments[0].options).toEqual({ size: 512 });
+    expect(gpu.image.url).toBe("/assets/brand/prisme/monolithe-horizon-1664.webp");
     expect(frames.size).toBe(1);
     for (const time of [16, 32, 48]) { flushFrame(time); expect(onReady).not.toHaveBeenCalled(); expect(frames.size).toBe(1); }
     flushFrame(64); expect(onReady).toHaveBeenCalledOnce();
@@ -147,21 +174,43 @@ describe("physical glass renderer lifecycle", () => {
     const scene = await start(); warmup(); const renderer = gpu.renderers[0];
     scene.setPointer(50, -50); expect(frames.size).toBe(1);
     flushFrame(80);
-    expect(renderer.history.at(-1).rotation[1]).toBeGreaterThan(-0.31);
-    expect(renderer.history.at(-1).rotation[1]).toBeLessThan(-0.31 + 0.09 + 0.021);
+    expect(renderer.history.at(-1).rotation[1]).toBeGreaterThan(-0.275);
+    expect(renderer.history.at(-1).rotation[1]).toBeLessThan(-0.275 + 0.09 + 0.021);
     for (let time = 96; time < 1000; time += 16) flushFrame(time);
     const pose = renderer.history.at(-1);
-    expect(pose.rotation[0]).toBeGreaterThanOrEqual(-0.055 - 0.045 - 0.014);
-    expect(pose.rotation[1]).toBeLessThanOrEqual(-0.31 + 0.09 + 0.021);
+    expect(pose.rotation[0]).toBeGreaterThanOrEqual(0.13 - 0.045 - 0.014);
+    expect(pose.rotation[1]).toBeLessThanOrEqual(-0.275 + 0.09 + 0.021);
     scene.setPointer(NaN, Infinity); flushFrame(1016);
     expect(renderer.history.at(-1).rotation.every(Number.isFinite)).toBe(true);
+  });
+
+  it("preserves the progress motion and clamps input from standalone consumers", async () => {
+    const controller = await start(); warmup();
+    controller.setProgress(5);
+    for (let time = 80; time < 2000; time += 16) flushFrame(time);
+    const renderer = gpu.renderers[0];
+    expect(renderer.history.at(-1).position[0]).toBeCloseTo(.08);
+    expect(renderer.history.at(-1).position[2]).toBeCloseTo(.28);
+    controller.setProgress(-4);
+    for (let time = 2000; time < 4000; time += 16) flushFrame(time);
+    expect(renderer.history.at(-1).position[2]).toBeCloseTo(0);
+  });
+
+  it("accepts the individual glyphs supported by the existing render workbench", async () => {
+    for (const glyph of ["N", "X", "T", "5", "?"]) {
+      const controller = await start({ glyph }); warmup();
+      const meshes = [];
+      gpu.renderers.at(-1).scene.traverse(object => { if (object.isMesh) meshes.push(object); });
+      expect(meshes.some(mesh => mesh.material.uniforms?.surface?.value === 2)).toBe(glyph === "5" || glyph === "?");
+      controller.dispose();
+    }
   });
 
   it("renders the canonical resting pose once when reduced motion becomes active, then sleeps", async () => {
     const scene = await start(); warmup(); scene.setPointer(1, 1); flushFrame(80);
     reduced.matches = true; reduced.dispatch("change");
     expect(frames.size).toBe(1); flushFrame(96);
-    expect(gpu.renderers[0].history.at(-1)).toEqual({ rotation: [-0.055, -0.31, -0.018], position: [0, 0, 0] });
+    expect(gpu.renderers[0].history.at(-1)).toEqual({ rotation: [0.13, -0.275, 0], position: [0, 0, 0] });
     expect(frames.size).toBe(0);
     reduced.matches = false; reduced.dispatch("change"); expect(frames.size).toBe(1);
   });
@@ -180,32 +229,32 @@ describe("physical glass renderer lifecycle", () => {
     await start(); warmup();
     const renderer = gpu.renderers[0]; const distance = renderer.camera.position.z;
     size = { width: 300, height: 600 }; windowTarget.devicePixelRatio = 2; resizes[0].update(); flushFrame(80);
-    const narrowFov = renderer.camera.fov;
-    expect(narrowFov).toBeGreaterThan(36); expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(2);
+    const narrowHeight = renderer.camera.top - renderer.camera.bottom;
+    expect(renderer.camera.right - renderer.camera.left).toBeCloseTo(6.35); expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(2);
     size = { width: 800, height: 400 }; windowTarget.devicePixelRatio = 3; resizes[0].update(); flushFrame(96);
-    expect(renderer.camera.fov).toBe(36); expect(renderer.camera.position.z).toBe(distance);
+    expect(renderer.camera.top - renderer.camera.bottom).toBeLessThan(narrowHeight); expect(renderer.camera.position.z).toBe(distance);
     expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(3);
     size = { width: 300, height: 600 }; resizes[0].update(); flushFrame(112);
-    expect(renderer.camera.fov).toBe(narrowFov); expect(renderer.camera.position.z).toBe(distance);
+    expect(renderer.camera.top - renderer.camera.bottom).toBe(narrowHeight); expect(renderer.camera.position.z).toBe(distance);
     expect(frames.size).toBe(1);
   });
 
-  it("keeps the physical glass usable if its optional atmosphere cannot load", async () => {
+  it("keeps the C3 poster visible if the photographic reflection probe is unavailable", async () => {
     gpu.textureMode = "error"; const onError = vi.fn(); const onReady = vi.fn();
     await start({ onError, onReady }); warmup();
-    expect(onError).not.toHaveBeenCalled(); expect(onReady).toHaveBeenCalledOnce();
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: "Wordmark reflection texture unavailable" }));
+    expect(onReady).not.toHaveBeenCalled(); expect(gpu.renderers[0].render).not.toHaveBeenCalled();
   });
 
-  it("settles an aborted setup while the texture is pending and disposes the late texture exactly once", async () => {
+  it("settles an aborted setup while the photograph is pending without allocating a late texture", async () => {
     gpu.textureMode = "pending"; const signal = new AbortController(); const onError = vi.fn(); const onReady = vi.fn();
     const pending = createGlassScene({ canvas, signal: signal.signal, onError, onReady });
     await vi.dynamicImportSettled();
-    expect(gpu.textureResolve).toBeTypeOf("function");
+    const lateLoad = gpu.image.onload; expect(lateLoad).toBeTypeOf("function");
     signal.abort(); const controller = await pending; scenes.push(controller);
-    expect(gpu.renderers[0].dispose).toHaveBeenCalledOnce(); expect(gpu.environments[0].dispose).toHaveBeenCalledOnce();
+    expect(gpu.renderers[0].dispose).toHaveBeenCalledOnce();
     expect(frames.size).toBe(0); expect(onError).not.toHaveBeenCalled(); expect(onReady).not.toHaveBeenCalled();
-    gpu.textureResolve(gpu.texture); await Promise.resolve(); await Promise.resolve();
-    expect(gpu.texture.dispose).toHaveBeenCalledOnce();
+    expect(gpu.image.onload).toBeNull(); expect(gpu.image.onerror).toBeNull(); lateLoad();
     expect(gpu.renderers[0].render).not.toHaveBeenCalled();
   });
 
@@ -225,15 +274,15 @@ describe("physical glass renderer lifecycle", () => {
       if (item.geometry) resources.add(item.geometry);
       for (const material of Array.isArray(item.material) ? item.material : item.material ? [item.material] : []) {
         resources.add(material);
-        for (const key of ["normalMap", "bumpMap"]) if (material[key]) resources.add(material[key]);
+        if (material.uniforms?.panorama) resources.add(material.uniforms.panorama.value);
       }
     });
     const disposal = [...resources].map((resource) => vi.spyOn(resource, "dispose"));
     signal.abort(); scene.dispose();
-    expect(renderer.dispose).toHaveBeenCalledOnce(); expect(gpu.environments[0].dispose).toHaveBeenCalledOnce();
+    expect(renderer.dispose).toHaveBeenCalledOnce();
     expect(renderer.resetState).toHaveBeenCalledOnce();
     expect(renderer.resetState.mock.invocationCallOrder[0]).toBeLessThan(renderer.dispose.mock.invocationCallOrder[0]);
-    expect(gpu.texture.dispose).toHaveBeenCalledOnce(); disposal.forEach((spy) => expect(spy).toHaveBeenCalledOnce());
+    disposal.forEach((spy) => expect(spy).toHaveBeenCalledOnce());
     expect(frames.size).toBe(0); expect(canvas.listeners.size).toBe(0); expect(windowTarget.listeners.size).toBe(0); expect(documentTarget.listeners.size).toBe(0); expect(reduced.listeners.size).toBe(0);
     expect(intersections[0].disconnect).toHaveBeenCalledOnce(); expect(resizes[0].disconnect).toHaveBeenCalledOnce();
     scene.setActive(true); scene.setPointer(1, 1); scene.resize(); expect(frames.size).toBe(0);

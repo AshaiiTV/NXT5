@@ -1,3 +1,4 @@
+import { discordBrandFooter } from './brand-assets.js';
 import { discordCommandCatalog, discordCommandCategories, discordHelpSections } from './discord-command.js';
 import { IMPORTER_TUTORIAL_URL } from './importer-tutorial.js';
 
@@ -96,7 +97,7 @@ function catalogPage(index, matches = null) {
     title: matches ? 'Commandes correspondantes' : 'Commandes · ' + category.label,
     description: 'Cinq commandes visibles. Le salon détermine automatiquement l’équipe pour `/nxt voir`.',
     fields: commands.map(entry => field('/nxt ' + entry.path, entry.description + '\n**Accès :** ' + entry.access + '\n`' + usage(entry, true) + '`')),
-    footer: { text: 'Catalogue NXT5 · ' + (index + 1) + '/' + discordCommandCategories.length + ' · /nxt help commande:<nom>' },
+    footer: discordBrandFooter('Catalogue NXT5 · ' + (index + 1) + '/' + discordCommandCategories.length + ' · /nxt help commande:<nom>'),
   }, navigation({ categoryIndex: index }));
 }
 function commandPage(entry) {
@@ -117,7 +118,7 @@ function commandPage(entry) {
   if (!entry.options.length) fields.push(field('Paramètres', 'Cette commande ne demande aucun paramètre.'));
   return payload({
     title: '/nxt ' + entry.path, description: entry.description, fields,
-    footer: { text: 'Aide NXT5 · ' + discordCommandCategories[index].label + ' · Visible uniquement par toi' },
+    footer: discordBrandFooter('Aide NXT5 · ' + discordCommandCategories[index].label + ' · Visible uniquement par toi'),
   }, navigation({ categoryIndex: index }));
 }
 
@@ -140,7 +141,7 @@ export function buildDiscordHelp({ page = 'accueil', command = '' } = {}) {
   if (query) fields.unshift(field('Commande introuvable', 'Ouvre le catalogue avec le bouton Commandes, puis utilise un nom affiché, par exemple `/nxt help commande:voir`.'));
   return payload({
     title: source.title, description: source.description, fields,
-    footer: { text: 'Guide NXT5 · ' + (pageIndex + 1) + '/' + discordHelpSections.length + ' · ' + discordHelpSections[pageIndex].label + ' · Visible uniquement par toi' },
+    footer: discordBrandFooter('Guide NXT5 · ' + (pageIndex + 1) + '/' + discordHelpSections.length + ' · ' + discordHelpSections[pageIndex].label + ' · Visible uniquement par toi'),
   }, navigation({ pageIndex }));
 }
 
