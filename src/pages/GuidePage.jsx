@@ -19,8 +19,8 @@ export const GUIDE_SECTIONS = [
     steps: [
       "Dans Parties > Équipes, recherche un adversaire par son nom et ouvre sa fiche. Le staff peut ajouter une équipe et des notes.",
       "« À retenir » montre jusqu’à deux champions joués et deux bans observés au moins deux fois, ainsi que les notes du staff.",
-      "Dans Parties, retrouve tous les champions joués. Choisis un champion pour voir ses parties, ses compositions et les résultats.",
-      "Dans Drafts, consulte tous les bans, les picks non confirmés en partie et les tableaux de draft.",
+      "Dans Parties, lis le résultat et la composition adverse de chaque rencontre. Ouvre « Champions joués » pour filtrer par champion.",
+      "Dans Drafts, les portraits montrent les picks adverses. Choisis une draft pour la revoir, ou « Bans adverses » pour voir leur fréquence.",
       "Chaque partie compte une fois. Les champions joués proviennent des compositions complètes. Une draft compte pour les bans si ses cinq bans adverses sont renseignés ou passés. Les égalités sont triées par nom.",
       "Pour rattacher un résultat à la fiche, le staff choisit l’équipe adverse pendant l’import, dans la partie ou dans son groupe.",
     ],

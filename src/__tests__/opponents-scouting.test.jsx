@@ -61,8 +61,11 @@ function historyMatchIds() {
     .map((href) => new URL(href, "https://nxt5.test").searchParams.get("match"));
 }
 function frequency(title) { return renderer.root.findAllByProps({ className: "opponents-frequency" }).find((node) => content(node).startsWith(title)); }
-function championButton(title, champion) { return frequency(title).findAllByType("button").find((node) => node.props["aria-label"] === `Voir les parties avec ${champion}`); }
-async function chooseChampion(title, champion) { await act(async () => championButton(title, champion).props.onClick()); }
+function championButton(title, champion) { return frequency(title)?.findAllByType("button").find((node) => node.props["aria-label"] === `Voir les parties avec ${champion}`); }
+async function chooseChampion(title, champion) {
+  if (!championButton(title, champion)) await click(title);
+  await act(async () => championButton(title, champion).props.onClick());
+}
 async function mount(result = collection(), overrides = {}, renderOptions) {
   apiFetch.mockResolvedValue(result);
   props = { selectedTeamId: "team-1", user: { id: "player-1" }, ...overrides };
@@ -174,6 +177,7 @@ describe("opponent scouting shortcuts", () => {
     await mount(collection(), { opponentId: "aegis" });
     expect(championButton("Champions joués", "Jinx")).toBeUndefined();
     await selectTab("Parties");
+    await click("Champions joués");
     const countId = championButton("Champions joués", "Jinx").props["aria-describedby"];
     expect(countId).toBeTruthy();
     expect(content(renderer.root.findByProps({ id: countId }))).toBe("1 / 2");
@@ -206,6 +210,7 @@ describe("opponent scouting shortcuts", () => {
     expect(summary.findAllByType("button").map((node) => node.props["aria-label"])).toEqual(["Voir les parties avec Jinx", "Voir les parties avec Nami"]);
     expect(renderer.root.findAllByType("details")).toHaveLength(0);
     await selectTab("Parties");
+    await click("Champions joués");
     const allPlayed = frequency("Champions joués");
     expect(content(allPlayed)).toContain("Viego2 / 3");
     expect(content(allPlayed)).toContain("Gnar1 / 3");
@@ -238,9 +243,16 @@ describe("opponent scouting shortcuts", () => {
     expect(banned).toMatch(/banni Zed.*les 2 drafts/);
     expect(banned).not.toContain("Ashe");
     await selectTab("Parties");
+    await click("Champions joués");
     expect(content(frequency("Champions joués"))).toContain("4/5 parties documentées");
     expect(frequency("Bans adverses")).toBeUndefined();
     await selectTab("Drafts");
+    const repeatedBans = renderer.root.findByProps({ "aria-label": "Bans répétés" });
+    expect(repeatedBans.findAllByType("li")).toHaveLength(1);
+    expect(content(repeatedBans)).toContain("Zed2/2");
+    expect(content(repeatedBans)).toContain("2 sur 2 drafts documentées");
+    expect(frequency("Bans adverses")).toBeUndefined();
+    await click("Bans adverses");
     expect(content(frequency("Bans adverses"))).toContain("2/5 parties documentées");
     expect(frequency("Champions joués")).toBeUndefined();
     expect(renderer.root.findAllByType("details")).toHaveLength(0);
@@ -251,6 +263,7 @@ describe("opponent scouting shortcuts", () => {
     expect(renderer.root.findAllByProps({ className: "opponent-takeaway" })).toHaveLength(0);
     expect(championButton("Champions joués", "Jinx")).toBeUndefined();
     await selectTab("Parties");
+    await click("Champions joués");
     expect(championButton("Champions joués", "Jinx")).toBeDefined();
   });
 
@@ -286,14 +299,32 @@ describe("opponent scouting shortcuts", () => {
   it("combines the champion filter with the existing result filter and pagination", async () => {
     const matches = Array.from({ length: 24 }, (_, index) => game(`series-${index}`, "aegis", `2026-10-${String(index + 1).padStart(2, "0")}T18:00:00Z`, { result: index % 2 ? "Défaite" : "Victoire" }));
     await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" });
+    await selectTab("Parties");
+    change("Résultat de notre équipe", "1");
+    await click("Page suivante");
+    await click("Champions joués");
     await chooseChampion("Champions joués", "Jinx");
-    expect(historyMatchIds()).toHaveLength(10);
-    await click("Afficher plus de parties");
-    expect(historyMatchIds()).toHaveLength(20);
+    expect(button("Page précédente").props.disabled).toBe(true);
+    expect(field("Résultat de notre équipe").props.value).toBe("1");
+    change("Résultat de notre équipe", "all");
+    const newest = historyMatchIds();
+    expect(newest).toHaveLength(5);
+    expect(button("Page précédente").props.disabled).toBe(true);
+    await click("Page suivante");
+    expect(historyMatchIds()).toHaveLength(5);
+    expect(historyMatchIds()[0]).not.toBe(newest[0]);
+    await click("Page précédente");
+    expect(historyMatchIds()).toEqual(newest);
+    await click("Page suivante");
     change("Résultat de notre équipe", "0");
-    expect(historyMatchIds()).toHaveLength(10);
-    await click("Afficher plus de parties");
-    expect(historyMatchIds()).toHaveLength(12);
+    expect(button("Page précédente").props.disabled).toBe(true);
+    const losses = [...historyMatchIds()];
+    await click("Page suivante");
+    losses.push(...historyMatchIds());
+    await click("Page suivante");
+    losses.push(...historyMatchIds());
+    expect(losses).toEqual(matches.filter((game) => game.result === "Défaite").reverse().map((game) => game.id));
+    expect(button("Page suivante").props.disabled).toBe(true);
     await click("Tous les champions");
     expect(field("Résultat de notre équipe").props.value).toBe("0");
     expect(historyMatchIds().every((id) => Number(id.split("-")[1]) % 2 === 1)).toBe(true);
@@ -312,12 +343,13 @@ describe("opponent scouting shortcuts", () => {
     await chooseChampion("Champions joués", "Jinx");
     expect(historyMatchIds()).toEqual(["a1"]);
     await selectTab("Drafts");
+    await click("Bans adverses");
     expect(content(frequency("Bans adverses"))).toContain("Zed1 / 1");
     expect(button("Voir les parties avec Zed")).toBeUndefined();
+    await click("Retour aux drafts");
     await chooseChampion("Picks non confirmés", "Jinx");
     expect(historyMatchIds()).toEqual(["a3"]);
-    expect(content(history())).toContain("Picks de la draft liée");
-    expect(content(history())).toContain("champions joués non confirmés");
+    expect(content(history())).toContain("Picks non confirmés");
   });
 
   it("resets scouting search and champion selection after changing the active team", async () => {

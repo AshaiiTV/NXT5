@@ -1,6 +1,12 @@
 import { en as scoutingEn, es as scoutingEs } from './opponents-scouting-overrides.js';
 // Opponent dossiers and public Drafter imports, including server feedback.
 const directoryTranslations = {
+  "Nos résultats": ["Our results", "Nuestros resultados"],
+  "Nos victoires": ["Our wins", "Nuestras victorias"],
+  "Nos défaites": ["Our losses", "Nuestras derrotas"],
+  "Picks de la draft liée": ["Picks from the linked draft", "Selecciones del draft vinculado"],
+  "Composition partielle": ["Partial lineup", "Composición parcial"],
+  "Composition inconnue": ["Unknown lineup", "Composición desconocida"],
   "Colle le lien Drafter puis choisis le côté de ton équipe.": ["Paste the Drafter link, then choose your team’s side.", "Pega el enlace de Drafter y elige el lado de tu equipo."],
   "Bans indisponibles pour ce camp.": ["Bans unavailable for this side.", "Bloqueos no disponibles para este lado."],
   "Rattache un lien Drafter et complète les picks et bans de la partie.": ["Link a Drafter URL and complete this game’s picks and bans.", "Vincula el enlace de Drafter y completa las selecciones y los bloqueos de la partida."],
