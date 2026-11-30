@@ -614,7 +614,7 @@ export default function ProductStory({ reduced = false, motionEnabled = true, na
         <div className="ps-final-track" aria-hidden="true">
           <GlassScene className="ps-final-glass" motionEnabled={motionEnabled} />
         </div>
-        <div>
+        <div className="ps-final-copy">
           <p>{t("La prochaine partie vous attend.")}</p>
           <h2 id="ps-final-title">
             {t("Entrez à cinq.")}
