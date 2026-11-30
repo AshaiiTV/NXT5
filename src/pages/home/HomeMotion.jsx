@@ -9,39 +9,6 @@ import GlassScene from "../../components/brand/GlassScene.jsx";
 import { LegalLinks, PublicTextLink } from "../public/PublicChrome.jsx";
 import LanguageSwitcher from "../../i18n/LanguageSwitcher.jsx";
 
-function OutlineMark() {
-  return (
-    <svg
-      viewBox="90 348 1080 326"
-      fill="none"
-      className="hm-outline"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="hm-outline-ink" x1="0" y1="1" x2="1" y2="0">
-          <stop stopColor="#67e8f9" stopOpacity=".85" />
-          <stop offset=".3" stopColor="#dbeafe" />
-          <stop offset=".52" stopColor="#c4b5fd" stopOpacity=".9" />
-          <stop offset=".76" stopColor="#f1f5f9" />
-          <stop offset="1" stopColor="#a78bfa" stopOpacity=".85" />
-        </linearGradient>
-      </defs>
-      <g
-        stroke="url(#hm-outline-ink)"
-        strokeWidth="3"
-        fill="none"
-        strokeLinejoin="miter"
-      >
-        {/* Ligature de la signature soudée (charte) : N, X et T fusionnés, deux contre-formes.
-            Le bord droit reste où était le T, pour garder la relation avec le 5 en 3D. */}
-        <path d="M894,351L779,351L705,425L701,422L655,352L487,353L436,497L343,353L238,354L177,529L134,663L250,663L300,511L393,664L585,664L668,574L671,576L722,664L961,663L1032,434L1132,433L1159,350Z" />
-        <path d="M920,435L850,654L753,501L819,434Z" />
-        <path d="M497,619L570,398L619,487Z" />
-      </g>
-    </svg>
-  );
-}
-
 export default function HomeMotion({ navigate }) {
   useLanguage();
   const pageRef = useRef(null);
@@ -84,7 +51,6 @@ export default function HomeMotion({ navigate }) {
     const page = pageRef.current;
     if (!motionConfigured || !page) return;
     const header = page.querySelector(".hm-header");
-    const logo = page.querySelector(".hm-header-brand");
     const introActions = page.querySelector(".hm-intro-actions");
     const scrollCue = page.querySelector(".hm-scroll-cue");
     const hero = page.querySelector(".hm-journey");
@@ -96,7 +62,6 @@ export default function HomeMotion({ navigate }) {
           : -bounds.top >
             Math.max(1, bounds.height - window.innerHeight) * 0.62;
       header.classList.toggle("is-scrolled", visible);
-      logo.inert = !visible;
     };
     window.addEventListener("scroll", updateHeader, { passive: true });
     window.addEventListener("resize", updateHeader);
@@ -153,26 +118,9 @@ export default function HomeMotion({ navigate }) {
             0,
           );
           timeline.to(
-            ".hm-outline-wrap",
-            {
-              xPercent: -12,
-              yPercent: -28,
-              scale: 1.12,
-              opacity: 0,
-              duration: 0.47,
-            },
-            0.08,
-          );
-          timeline.to(
-            ".hm-glass-wrap",
-            {
-              xPercent: 8,
-              yPercent: -6,
-              scale: 1.17,
-              opacity: 0.16,
-              duration: 0.6,
-            },
-            0.25,
+            ".hm-signature-stage",
+            { xPercent: 4, yPercent: -8, scale: 1.09, opacity: 0.16, duration: 0.55 },
+            0.16,
           );
           timeline.to(
             ".hm-atmosphere",
@@ -323,9 +271,8 @@ export default function HomeMotion({ navigate }) {
           href="#accueil"
           className="hm-header-brand"
           aria-label={t("NXT5 — retour à l’accueil")}
-          inert
         >
-          <Nxt5Wordmark loading="eager" />
+          <Nxt5Wordmark loading="eager" sizes="(max-width: 700px) 64px, 96px" />
         </a>
         <nav aria-label={t("Navigation principale")}>
           <a href="#outils" onClick={jumpToTools} className="hm-nav-features">
@@ -344,19 +291,14 @@ export default function HomeMotion({ navigate }) {
             <div className="hm-atmosphere" aria-hidden="true" />
             <div className="hm-horizon" aria-hidden="true" />
             <div className="hm-signature-stage" aria-hidden="true">
-              <div className="hm-outline-wrap">
-                <OutlineMark />
-              </div>
-              <div className="hm-glass-wrap">
-                <GlassScene className="hm-glass-scene" motionEnabled={!reduced} priority />
-              </div>
+              <GlassScene variant="wordmark" className="hm-wordmark-scene" motionEnabled={!reduced} priority />
             </div>
             <div className="hm-clouds-front" aria-hidden="true" />
             <div className="hm-ground-shade" aria-hidden="true" />
             <div className="hm-cinematic-shade" aria-hidden="true" />
             <div className="hm-intro">
               <div>
-                <p className="hm-signature">{t("Joue. Analyse. Recommence.")}</p>
+                <p className="hm-audience">{t("Pour les équipes League of Legends.")}</p>
                 <h1 id="home-title">
                   {t("Comprends tes parties.")}
                   <br />
@@ -367,18 +309,33 @@ export default function HomeMotion({ navigate }) {
                 <PublicTextLink className="hm-primary" href="/creer-un-compte" navigate={navigate}>
                   {t("Créer mon espace")} <ArrowUpRight aria-hidden="true" />
                 </PublicTextLink>
-                <p>{t("Pour les équipes League of Legends.")}</p>
               </div>
             </div>
-            <a
-              href="#outils"
-              className="hm-scroll-cue"
-              aria-label={t("Découvrir NXT5")}
-              onClick={jumpToTools}
-            >
-              <ArrowDown aria-hidden="true" size={23} />
-              <span>{t("Découvre la suite")}</span>
-            </a>
+            <div className="hm-hero-controls">
+              <a
+                href="#outils"
+                className="hm-scroll-cue"
+                aria-label={t("Découvrir NXT5")}
+                onClick={jumpToTools}
+              >
+                <ArrowDown aria-hidden="true" size={23} />
+                <span>{t("Découvre la suite")}</span>
+              </a>
+              <Button
+                className="hm-motion-toggle"
+                variant="ghost"
+                aria-pressed={paused}
+                onClick={toggleMotion}
+                disabled={systemReduced || lowGpu || motionUnavailable}
+                icon={reduced ? Play : Pause}
+              >
+                <span className="hm-motion-label">{systemReduced || lowGpu || motionUnavailable
+                  ? t("Mouvement réduit")
+                  : paused
+                    ? t("Activer les animations")
+                    : t("Réduire les animations")}</span>
+              </Button>
+            </div>
             <div className="hm-manifesto" aria-hidden={!reduced}>
               <p>
                 <span className="hm-manifesto-row">
@@ -399,20 +356,6 @@ export default function HomeMotion({ navigate }) {
                 {t("Construisez les réponses ensemble.")}
               </div>
             </div>
-            <Button
-              className="hm-motion-toggle"
-              variant="ghost"
-              aria-pressed={paused}
-              onClick={toggleMotion}
-              disabled={systemReduced || lowGpu || motionUnavailable}
-              icon={reduced ? Play : Pause}
-            >
-              <span className="hm-motion-label">{systemReduced || lowGpu || motionUnavailable
-                ? t("Mouvement réduit")
-                : paused
-                  ? t("Activer les animations")
-                  : t("Réduire les animations")}</span>
-            </Button>
           </div>
         </section>
 

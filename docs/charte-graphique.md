@@ -23,13 +23,13 @@ NXT5 accompagne les équipes et les coachs de League of Legends dans trois momen
 
 | Situation | Ce que le lecteur doit retenir | Choix de mise en page |
 | --- | --- | --- |
-| Un joueur découvre NXT5 | Le nom et l’univers compétitif de la marque | Une sculpture dominante, un message court, de l’air autour du sujet. |
+| Un joueur découvre NXT5 | Le nom et l’univers compétitif de la marque | Sur ordinateur, titre et action à gauche, signature NXT5 complète en volume à droite. Sur téléphone, le mot entier précède le titre et son action. |
 | Un coach présente une analyse | La partie, un fait de jeu et la décision qui en découle | Une capture ou des données datées, des chiffres alignés et des annotations courtes. |
 | Une équipe prépare sa prochaine séance | L’action à entreprendre et qui elle concerne | Identité de l’équipe en premier, libellés concrets, un bouton principal dans le groupe d’actions. |
 
 **Trois usages d’intensité différente.** La campagne emploie toute la scène. Une page d’entrée peut en reprendre un bord lumineux ou un volume isolé. Sur les écrans de travail, la signature couleur, les titres et les contrôles suffisent. Un coach doit pouvoir lire une série de défaites, distinguer le côté de jeu ou retrouver une note sans traverser un décor.
 
-La présente édition acte le choix photographique du 25 novembre. Le dessin officiel est la ligature soudée du 23 novembre. Les boutons cyan–pervenche–lavande, le 5 animé de l’accueil et sa composition mobile suivent les décisions du produit. Les repères de cadrage, de cohabitation et de fabrication ci-dessous servent à produire de nouveaux supports.
+La présente édition acte le choix photographique du 25 novembre. Le dessin officiel est la ligature soudée du 23 novembre. Les boutons cyan–pervenche–lavande et la sculpture de la signature complète dans le hero reprennent les matières de Prisme. Les repères de cadrage, de cohabitation et de fabrication ci-dessous servent à produire de nouveaux supports.
 
 ## Campagne Monolithe
 
@@ -172,7 +172,7 @@ Dans le produit, un badge, un titre et un bouton ne doivent pas répéter la mê
 
 ### Construire un écran
 
-1. **Accueil public.** Garder la scène historique du 5 en vraie 3D et sa réponse au pointeur et au défilement. La ligature NXT vient au contact du volume mobile. Sur téléphone, NXT s’aligne en haut à gauche, le grand 5 en dessous à droite, puis l’introduction et son action. À 320 px, le titre et le 5 gardent chacun leur espace. La photographie Monolithe signe une campagne ou une ouverture éditoriale.
+1. **Accueil public.** Dans le hero, extruder le contour du master soudé, avec ses deux contre-formes. NXT a une face en verre fumé et des chants métalliques. Les biseaux du 5 accrochent la lumière sur des pans indigo. Faire bouger le mot entier au pointeur ou au toucher. Sur téléphone, garder le logo entier dans la largeur disponible et placer l’introduction en dessous. Le décor de pluie et d’eau à lumière adoucie accompagne le volume interactif et le poster. Le titre et « Créer mon espace » se lisent ensemble sur une zone nuit.
 2. **Espace connecté.** Donner le premier rôle à l’équipe, au joueur ou à la partie. Placer le titre et l’action dans le même axe que les données. Utiliser une surface de lecture opaque pour les notes, les tableaux et les formulaires. Pour un cadre d’introduction, une seule arête ou une facette périphérique, à 4–10 % de lavande, suffit.
 3. **Importer.** Reprendre la petite signature couleur, les états et l’action principale. Respecter les espaces Exporter, Collecte automatique, Historique et Paramètres, leur propre navigation et leurs dimensions. Vérifier la fenêtre étroite sur les plateformes concernées. Les fournisseurs d’identité portent leurs signes officiels.
 
@@ -202,9 +202,9 @@ Les boutons standards ont une hauteur minimale de 48 px et un interligne de 20 p
 | Contrôle ou retour bref | 120–180 ms | Opacité et couleur ou transformation légère. La cible reste sous le pointeur. |
 | Ouverture d’un panneau | 180–240 ms | Garder le contexte et placer le focus sur la première action utile. Le restituer à la fermeture. |
 | Entrée de marque | 400–600 ms au maximum | Séquence non bloquante. Le contenu arrive dès qu’il est prêt. |
-| Scène du 5 | Selon la scène historique | Poster immédiat, moteur à la demande, pause hors champ ou onglet masqué, libération des ressources. |
+| Sculpture du hero | Inclinaison amortie au pointeur ou au toucher | Afficher une image de la pose au repos pendant le chargement. Charger le moteur à la demande et suspendre le rendu hors champ ou en arrière-plan. |
 
-La sculpture historique garde sa silhouette élancée, ses biseaux, sa réfraction et ses animations. Un poste en mouvement réduit ou faible GPU reçoit un poster complet. Respecter `prefers-reduced-motion` et `html.nxt5-low-gpu`. Les scènes de connexion et d’accueil d’équipe conservent leur cycle de vie. Le chargement Ouverture / Connexion / Synchronisation affiche une phase une seule fois, une progression réelle ou un indicateur indéterminé. Un état vide chargé s’ouvre dès que les données sont prêtes.
+Le 5 autonome de la dernière invitation de l’accueil et des autres scènes garde sa silhouette élancée, ses biseaux, sa réfraction et ses animations. Un poste en mouvement réduit ou faible GPU reçoit un poster complet. Respecter `prefers-reduced-motion` et `html.nxt5-low-gpu`. Les scènes de connexion et d’accueil d’équipe conservent leur cycle de vie. Le chargement Ouverture / Connexion / Synchronisation affiche une phase une seule fois, une progression réelle ou un indicateur indéterminé. Un état vide chargé s’ouvre dès que les données sont prêtes.
 
 **Contrôles de lecture.** Concevoir à 390 px, vérifier 320, 360, 768, 1 024 et 1 440 px, le paysage court et jusqu’à 1 920 px pour le shell. À 200 % de zoom, garder chaque action et information accessible. Un tableau large défile dans son conteneur nommé. Une fenêtre modale conserve le focus, se ferme au clavier et rend le focus au déclencheur. Accompagner les erreurs et changements d’état asynchrones d’un texte lisible par les technologies d’assistance.
 
@@ -405,7 +405,7 @@ Demande explicite : rendre compréhensible la page des équipes adverses. Réali
 
 ### Accueil public
 
-Depuis le 12 octobre 2026, `HomeMotion.jsx` et `home-motion.css` portent l’accueil public immersif : sculpture 5 en verre violet, lettres NXT en contour selon la composition validée, atmosphère de nuages et présentation du produit au défilement natif. Le wordmark officiel conserve sa forme dans la navigation. « Créer mon espace », la démonstration et la connexion restent directement accessibles ; le lien pour passer l’introduction et le contrôle de mouvement font partie du parcours. Le poster et la composition statique restent complets sans WebGL ou en mouvement réduit.
+`HomeMotion.jsx` et `home-motion.css` portent l’accueil public immersif. Le logo du hero est un seul objet Three.js issu de la signature soudée. Un reflet discret prolonge sa ligne de pied dans l’eau et la présentation du produit suit au défilement natif. Le wordmark officiel conserve sa forme dans la navigation. « Créer mon espace », la démonstration et la connexion restent directement accessibles ; le lien pour passer l’introduction et le contrôle de mouvement font partie du parcours. Le poster et la composition statique restent complets sans WebGL ou en mouvement réduit.
 
 `ProductStory.jsx` présente les trois aperçus interactifs Analyse, Draft et Planning, avec données fictives explicitement identifiées. L’instant sélectionné doit rester cohérent entre courbe, repères, valeurs et notes. Aucun chiffre de performance inventé, faux client ou exemple présenté comme une donnée réelle. Cette composition remplace l’ancien accueil à simple aperçu Games ; les textes, contrôles et navigation FR/EN/ES restent accessibles sur mobile.
 
@@ -730,7 +730,7 @@ Sur mobile, conserver les noms et les actions entiers, permettre le retour à la
 
 ### Pages d’information et pied de page
 
-Évolution autorisée le 14 septembre 2026 : limiter le footer à trois accès textuels, sans boutons encadrés ni succession de sept titres : « Cadre légal », « Données & cookies » et « Réseaux & contact ». Conserver la signature discrète et la mention de non-affiliation à Riot Games.
+Évolution autorisée le 14 septembre 2026 : limiter le footer à trois accès textuels, sans boutons encadrés ni succession de sept titres : « Cadre légal », « Données & cookies » et « Réseaux & contact ». Aligner la petite signature et ces trois liens sur la grille de la page. « Découvrir NXT5 » regroupe les guides et destinations complémentaires dans un volet natif. La gestion des cookies et la mention de non-affiliation à Riot Games restent visibles. Sur l’accueil, les reflets de l’eau s’atténuent sous les commandes.
 
 - La navigation publique reprend ces trois rubriques et indique la rubrique courante. Mentions légales, CGU et règlement restent accessibles dans Cadre légal ; confidentialité et cookies partagent leur navigation. Toutes les adresses existantes restent disponibles et les textes juridiques ne sont pas modifiés par cette évolution visuelle.
 - Les documents présentent une introduction ouverte, une navigation latérale sur grand écran, un sommaire repliable et un seul `Surface` de lecture. Les sections numérotées sont séparées par des filets ; le texte courant reste à 16 px, de graisse normale, avec une longueur de ligne maîtrisée. Sur mobile, la navigation précède le document sans colonne latérale.

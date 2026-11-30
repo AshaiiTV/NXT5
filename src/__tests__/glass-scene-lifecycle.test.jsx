@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import GlassScene from "../components/brand/GlassScene.jsx";
 import { createGlassScene } from "../pages/home/glass-scene.js";
 
-const engine = vi.hoisted(() => ({ createGlassScene: vi.fn(), imports: 0 }));
+const engine = vi.hoisted(() => ({ createGlassScene: vi.fn(), createWordmarkScene: vi.fn(), imports: 0 }));
+vi.mock("../pages/home/wordmark-scene.js", () => ({ createWordmarkScene: engine.createWordmarkScene }));
 vi.mock("../pages/home/glass-scene.js", () => {
   engine.imports += 1;
   return { createGlassScene: engine.createGlassScene };
@@ -55,6 +56,7 @@ beforeEach(() => {
     observe = vi.fn();
     disconnect = vi.fn();
   });
+  engine.createWordmarkScene.mockReset().mockResolvedValue(controller());
   createGlassScene.mockReset();
   createGlassScene.mockResolvedValue(controller());
 });
@@ -67,7 +69,7 @@ const settle = async () => { await act(async () => { await vi.dynamicImportSettl
 async function mount(props = {}, { visible = true, count = 1, Scene = GlassScene } = {}) {
   await act(async () => {
     renderer = TestRenderer.create(<>{Array.from({ length: count }, (_, i) => <Scene key={i} {...props} />)}</>, {
-      createNodeMock: () => ({}),
+      createNodeMock: eventTarget,
     });
   });
   act(() => intersections.forEach(observer => observer.update(visible)));
@@ -84,6 +86,20 @@ describe("shared glass scene lifecycle", () => {
     expect(createGlassScene).not.toHaveBeenCalled();
     expect(isReady()).toBe(false);
     expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/classic-poster.webp");
+  });
+
+  it("draws the complete hero wordmark only after its first frame and restores its poster on failure", async () => {
+    await mount({ variant: "wordmark" });
+    expect(engine.createWordmarkScene).toHaveBeenCalledOnce();
+    expect(createGlassScene).not.toHaveBeenCalled();
+    const poster = renderer.root.findByType("img");
+    expect(poster.props.src).toBe("/assets/brand/prisme/monolithe-signature-3d-960.webp");
+    expect(isReady()).toBe(false);
+    const { onReady, onError } = engine.createWordmarkScene.mock.calls[0][0];
+    act(onReady);
+    expect(isReady()).toBe(true);
+    act(onError);
+    expect(isReady()).toBe(false);
   });
 
   it("uses the same engine on mobile, with a static fallback until its first frame", async () => {
@@ -323,10 +339,10 @@ describe("deferred three.js engine", () => {
 
   it("gives the hero poster a high fetch priority and leaves other posters as they were", async () => {
     await act(async () => {
-      renderer = TestRenderer.create(<><FreshScene priority /><FreshScene /></>, { createNodeMock: () => ({}) });
+      renderer = TestRenderer.create(<><FreshScene variant="wordmark" priority /><FreshScene /></>, { createNodeMock: eventTarget });
     });
     const [hero, other] = renderer.root.findAllByType("img");
-    expect(hero.props).toMatchObject({ fetchPriority: "high", loading: "eager", decoding: "async", width: "729", height: "665" });
+    expect(hero.props).toMatchObject({ fetchPriority: "high", loading: "eager", decoding: "async", width: 960, height: 360 });
     expect(other.props.fetchPriority).toBeUndefined();
     expect(other.props.loading).toBeUndefined();
   });
