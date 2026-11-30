@@ -156,9 +156,9 @@ describe("public SEO and real component rendering", () => {
     expect(publicPaths).not.toContain(teamPath);
 
     const headers = robotsHeaders({ noindex: false }, privatePaths, dynamicPaths);
-    const rules = redirectRules(privatePaths, dynamicPaths).split("\n");
+    const rules = redirectRules(privatePaths, dynamicPaths, isAppPath).split("\n");
     for (const path of [teamPath, `${teamPath}/`]) {
-      expect(rules).toContain(`${path} /app-shell.html 200`);
+      expect(rules).toContain(`${path} /workspace-shell.html 200`);
       expect(headers).toContain(`${path}\n  X-Robots-Tag: noindex, follow\n`);
       expect(getMetadata(`${path}?invite=private-token`)).toMatchObject({ robots: "noindex, follow", canonical: null, structuredData: null });
       expect(sitemapXml({ noindex: false })).not.toContain(`<loc>${SITE_ORIGIN}${path}</loc>`);
@@ -166,12 +166,12 @@ describe("public SEO and real component rendering", () => {
   });
 
   it("serves account creation from a shell titled for it, never the sign-in title", () => {
-    const rules = redirectRules(privatePaths, dynamicPaths).split("\n");
+    const rules = redirectRules(privatePaths, dynamicPaths, isAppPath).split("\n");
     for (const path of ["/creer-un-compte", "/creer-un-compte/"]) expect(rules).toContain(`${path} /app-shell-register.html 200`);
     expect(rules).toContain("/connexion /app-shell.html 200");
     expect(rules).toContain("/inscription /creer-un-compte 301!");
     const shells = Object.fromEntries(shellFiles());
-    expect(shells).toEqual({ "app-shell.html": "/connexion", "app-shell-register.html": "/creer-un-compte", "app-shell-draft-room.html": "/salle-de-draft" });
+    expect(shells).toEqual({ "app-shell.html": "/connexion", "workspace-shell.html": "/mon-equipe", "app-shell-register.html": "/creer-un-compte", "app-shell-draft-room.html": "/salle-de-draft" });
     const html = withMetadata("<head><!--seo:start--><!--seo:end--></head>", shells["app-shell-register.html"], { noindex: false, socialLinks: [] });
     expect(html).toContain("<title>Créer un compte — NXT5</title>");
     expect(html).not.toContain("Connexion — NXT5");
@@ -179,7 +179,7 @@ describe("public SEO and real component rendering", () => {
   });
 
   it("previews draft room invitations without asking guests to sign in", () => {
-    const rules = redirectRules(privatePaths, dynamicPaths).split("\n");
+    const rules = redirectRules(privatePaths, dynamicPaths, isAppPath).split("\n");
     for (const path of ["/salle-de-draft", "/salle-de-draft/"]) expect(rules).toContain(`${path} /app-shell-draft-room.html 200`);
     const html = withMetadata("<head><!--seo:start--><!--seo:end--></head>", "/salle-de-draft", { noindex: false, socialLinks: [] });
     expect(html).toContain("<title>Salle de draft — NXT5</title>");
@@ -189,7 +189,7 @@ describe("public SEO and real component rendering", () => {
   });
 
   it("serves the guest-capable Nexus portal directly through the app shell", () => {
-    const rules = redirectRules(privatePaths, dynamicPaths).split("\n");
+    const rules = redirectRules(privatePaths, dynamicPaths, isAppPath).split("\n");
     const headers = robotsHeaders({ noindex: false }, privatePaths, dynamicPaths);
     for (const path of ["/nexus-rising", "/nexus-rising/"]) {
       expect(rules).toContain(`${path} /app-shell.html 200`);
@@ -199,7 +199,7 @@ describe("public SEO and real component rendering", () => {
   });
 
   it("redirects exact legacy team URLs before rewrites without overriding query parameters", () => {
-    const rules = redirectRules(privatePaths, dynamicPaths).split("\n").filter(line => line && !line.startsWith("#"));
+    const rules = redirectRules(privatePaths, dynamicPaths, isAppPath).split("\n").filter(line => line && !line.startsWith("#"));
     const legacyRules = rules.filter(line => ["/equipes", "/equipes/"].includes(line.split(/\s+/)[0]));
     expect(legacyRules).toEqual([
       "/equipes /mon-equipe 301!",
@@ -220,11 +220,11 @@ describe("public SEO and real component rendering", () => {
 
   it("has a sitemap consistent with real pages and safe private deep links", () => {
     expect(publicPaths).toEqual(Object.keys(PUBLIC_METADATA));
-    const rules = redirectRules(privatePaths, dynamicPaths);
-    expect(rules).toContain("/integration /app-shell.html 200");
-    expect(rules).toContain("/tendances/draft/compositions /app-shell.html 200");
-    expect(rules).toContain("/admin/stats-globales /app-shell.html 200");
-    expect(rules).toContain("/profil/* /app-shell.html 200");
+    const rules = redirectRules(privatePaths, dynamicPaths, isAppPath);
+    expect(rules).toContain("/integration /workspace-shell.html 200");
+    expect(rules).toContain("/tendances/draft/compositions /workspace-shell.html 200");
+    expect(rules).toContain("/admin/stats-globales /workspace-shell.html 200");
+    expect(rules).toContain("/profil/* /workspace-shell.html 200");
     expect(rules).toContain("/* /404.html 404\n");
     expect(rules).not.toContain("/* /index.html 200");
     expect(rules).not.toContain("/.netlify/functions/");
@@ -236,7 +236,7 @@ describe("public SEO and real component rendering", () => {
   });
 
   it("redirects only the exact production Netlify host before any page rule", () => {
-    const rules = redirectRules(privatePaths, dynamicPaths).split("\n").filter(line => line && !line.startsWith("#"));
+    const rules = redirectRules(privatePaths, dynamicPaths, isAppPath).split("\n").filter(line => line && !line.startsWith("#"));
     const domainRules = rules.filter(line => /^https?:\/\//.test(line));
     expect(domainRules).toEqual([
       "https://nxt5.netlify.app/* https://nxt5.org/:splat 301!",

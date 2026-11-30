@@ -81,7 +81,7 @@ describe("loading integration with the shared glass scene", () => {
     const instance = scene();
     const canvasInstance = instance.findByType("canvas").instance;
     const subscriptions = [browser, documentTarget, sculpture].map(target => ({ target, calls: target.addEventListener.mock.calls.length }));
-    expect(instance.props).toEqual({ className: "nxt5-sync-glass-scene" });
+    expect(instance.props).toEqual({ className: "nxt5-sync-glass-scene", priority: true });
     expect(createGlassScene).toHaveBeenCalledOnce();
     act(() => createGlassScene.mock.calls[0][0].onReady());
     expect(isReady()).toBe(true);

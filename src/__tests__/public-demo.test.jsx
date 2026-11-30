@@ -136,7 +136,7 @@ describe("public, read-only product demonstration", () => {
 
   it("serves deep demo links through the SPA shell with a noindex header in production", () => {
     const shellPaths = [...privatePaths, ...demoShellPaths];
-    const rules = redirectRules(shellPaths, dynamicPaths).split("\n");
+    const rules = redirectRules(shellPaths, dynamicPaths, isAppPath).split("\n");
     for (const rule of ["/demo/partie/* /app-shell.html 200", "/demo/analyses /app-shell.html 200", "/demo/partie /app-shell.html 200"]) {
       expect(rules).toContain(rule);
       expect(rules.indexOf(rule)).toBeLessThan(rules.indexOf("/* /404.html 404"));

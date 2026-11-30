@@ -32,7 +32,7 @@ function GlassStage() {
       </div>
       <div className="nxt5-sync-refraction"><span /><span /></div>
       <div className="nxt5-sync-core">
-        <GlassScene className="nxt5-sync-glass-scene" />
+        <GlassScene className="nxt5-sync-glass-scene" priority />
       </div>
       <div className="nxt5-sync-roles">
         {ROLES.map((role) => (

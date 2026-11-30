@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { escapeHtml, getMetadata, SITE_ORIGIN, SOCIAL_IMAGE } from "../src/seo/metadata.js";
-import { ROUTE_SHELLS, shellFiles } from "./seo-build.mjs";
+import { WORKSPACE_SHELL, shellFor, shellFiles } from "./seo-build.mjs";
 
 function verifyHtmlMetadata(html, metadata, path) {
   // Inspect emitted tags, not the source registry or strings inside JSON-LD.
@@ -34,7 +34,7 @@ function verifyHtmlMetadata(html, metadata, path) {
 
 // Run against the final Vite output on every build, not an HTML fixture. A broken
 // renderer, missing asset or catch-all indexable shell must fail the deployment.
-export async function verifySeoArtifacts(outputDir, { config, publicPaths, privatePaths, dynamicPaths }) {
+export async function verifySeoArtifacts(outputDir, { config, publicPaths, privatePaths, dynamicPaths, isAppPath }) {
   const titles = new Set();
   const descriptions = new Set();
   for (const path of publicPaths) {
@@ -70,6 +70,13 @@ export async function verifySeoArtifacts(outputDir, { config, publicPaths, priva
     const html = await readFile(resolve(outputDir, file), "utf8");
     if (file === "404.html") assert.ok(html.includes('data-prerender-path="/404"'), "404: matching initial hydration route");
     else assert.ok(!html.includes('data-prerender-path='), "private shell has no public hydration route");
+    const workspace = file === WORKSPACE_SHELL;
+    assert.equal(html.includes('class="nxt5-sync-screen" data-phase="app"'), workspace, `${file}: workspace opening screen`);
+    if (workspace) {
+      assert.ok(html.includes('nxt5-cristal-interface-320.webp') && html.includes('cristal-cinq-729.webp'), `${file}: initial Cristal wordmark and five`);
+      assert.ok(html.includes('role="status"') && html.includes('Ouverture de NXT5'), `${file}: initial loading status`);
+      assert.ok(!html.includes('data-prerendered='), `${file}: mount the private router on the real URL`);
+    }
     verifyHtmlMetadata(html, getMetadata(path, config), file);
     assert.ok(html.includes('name="robots" content="noindex, follow"'), `${file}: noindex in initial HTML`);
     assert.ok(!html.includes('rel="canonical"'), `${file}: no false public canonical`);
@@ -93,8 +100,8 @@ export async function verifySeoArtifacts(outputDir, { config, publicPaths, priva
   ], "production alias redirects preserve paths and precede file and SPA rules");
   assert.ok(redirects.endsWith("/* /404.html 404\n"), "unknown URLs are HTTP 404");
   assert.ok(!redirects.includes("/* /index.html 200"), "no indexable homepage fallback");
-  for (const path of privatePaths.filter(path => path !== "/inscription")) assert.ok(redirects.includes(`${path} /${ROUTE_SHELLS[path] || "app-shell.html"} 200\n`), `${path}: private deep link works`);
-  for (const path of dynamicPaths) assert.ok(redirects.includes(`${path}/* /app-shell.html 200\n`), `${path}: private nested link works`);
+  for (const path of privatePaths.filter(path => path !== "/inscription")) assert.ok(redirects.includes(`${path} /${shellFor(path, isAppPath)} 200\n`), `${path}: private deep link works`);
+  for (const path of dynamicPaths) assert.ok(redirects.includes(`${path}/* /${shellFor(path, isAppPath)} 200\n`), `${path}: private nested link works`);
   const headers = await readFile(resolve(outputDir, "_headers"), "utf8");
   if (config.noindex) assert.equal(headers, "/*\n  X-Robots-Tag: noindex, follow\n", "preview has a site-wide noindex response header");
   else assert.ok(headers.includes("/app-shell.html\n  X-Robots-Tag: noindex, follow"));

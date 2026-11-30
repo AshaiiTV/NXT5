@@ -1,7 +1,9 @@
 import React from "react";
-import { renderToString } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import App from "../App.jsx";
 import AppRouter from "../AppRouter.jsx";
+import AppLoadingScreen from "../components/loading/AppLoadingScreen.jsx";
+export { isAppPath } from "../app/routing.js";
 import { DemoPage } from "../pages/public/DemoPage.jsx";
 import * as HomePage from "../pages/public/HomePage.jsx";
 import * as FeaturesPage from "../pages/public/FeaturesPage.jsx";
@@ -43,4 +45,9 @@ export const demoShellPaths = [...DEMO_SECTIONS.map((section) => `/demo/${sectio
 export function render(path) {
   if (!publicPaths.includes(path) && path !== "/404") throw new Error(`Public prerender missing for ${path}`);
   return renderToString(<React.StrictMode><App initialApp={AppRouter} initialRoute={{ path, search: "" }} initialDemoPage={path === "/demo" ? DemoPage : undefined} /></React.StrictMode>);
+}
+
+// The private entry mounts with createRoot and replaces this anonymous snapshot.
+export function renderWorkspaceLoading() {
+  return renderToStaticMarkup(<AppLoadingScreen phase="app" />);
 }

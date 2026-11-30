@@ -102,7 +102,7 @@ describe("public demo: team views", () => {
   });
 
   it("gives each view a stable, non-indexed URL served by the SPA shell", () => {
-    const rules = redirectRules([...privatePaths, ...demoShellPaths], dynamicPaths).split("\n");
+    const rules = redirectRules([...privatePaths, ...demoShellPaths], dynamicPaths, isAppPath).split("\n");
     for (const section of DEMO_SECTIONS) {
       const path = `/demo/${section}`;
       expect(parseDemoPath(path)).toEqual({ section, match: null, known: true });
