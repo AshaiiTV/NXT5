@@ -29,6 +29,12 @@ Une partie peut avoir une draft liée et une draft ne peut être liée qu’à u
 
 ### Consulter une équipe adverse
 
+Dans **Parties → Équipes**, chercher un adversaire par son nom, puis ouvrir sa fiche. L’annuaire garde la recherche et le tri au retour. Un lien direct peut préciser l’équipe NXT5 avec le paramètre `team`. En son absence, la fiche s’ouvre dans l’équipe active.
+
+- **Synthèse** donne notre bilan contre cet adversaire et la dernière partie référencée. Les résultats inconnus sont indiqués séparément. La date de référence peut être la date d’import lorsque la date de jeu manque.
+- Les champions joués et les bans adverses figurent en premier lorsqu’ils reviennent dans au moins deux rencontres documentées. La fréquence se lit sur les parties exploitables pour la mesure concernée. Le classement complet inclut les apparitions uniques. Choisir un champion joué permet de retrouver les parties correspondantes.
+- **Parties** donne accès aux résultats, aux compositions et aux groupes rattachés. **Drafts** ouvre les tableaux de picks et bans. Les notes du staff se consultent à la demande.
+
 La fiche réunit uniquement les parties auxquelles cette équipe a été explicitement associée. Les champions des participants adverses sont prioritaires. Si cette composition est incomplète, la draft de la partie peut fournir une composition de remplacement, présentée comme issue d’une draft. Chaque partie n’est comptée qu’une fois. Les bans proviennent uniquement des drafts actuellement liées à ces parties, avec une couverture indiquant les données exploitables.
 
 Changer ou retirer l’équipe adverse d’une partie déplace ou retire ses observations de la fiche, tout en conservant son lien Drafter. Retirer son Drafter ne retire pas son équipe adverse. Les anciennes drafts détachées restent consultables dans Analyses, sans être attribuées à une équipe d’après leur seul nom.

@@ -39,10 +39,13 @@ function text(node) { return node.children.map((child) => typeof child === "stri
 function renderedText() { return text(renderer.root); }
 function button(label) { return renderer.root.findAllByType("button").find((item) => item.props["aria-label"] === label || text(item) === label); }
 function tab(label) { return renderer.root.findAllByProps({ role: "tab" }).find((item) => item.findAllByType("span").some((span) => text(span) === label)); }
-function directoryNames() { return renderer.root.findAllByProps({ className: "opponent-directory-card" }).map((item) => item.props["aria-label"]); }
+function directoryNames() { return renderer.root.findAllByProps({ className: "opponent-index-row" }).map((item) => item.props["aria-label"]); }
+function directoryDescription(name) { return text(renderer.root.findByProps({ id: button(name).props["aria-describedby"] })); }
 function dossierName() { return text(renderer.root.findByProps({ className: "opponent-dossier-heading" }).findByType("h2")); }
 function metric(label) { return renderer.root.findAllByType("dt").find((item) => text(item) === label).parent; }
 function field(label) {
+  const namedControl = renderer.root.findAllByProps({ "aria-label": label }).find((node) => ["input", "select", "textarea"].includes(node.type));
+  if (namedControl) return namedControl;
   const wrapper = renderer.root.findAllByType("label").find((item) => item.findAllByType("span").some((span) => text(span) === label));
   return wrapper.find((item) => ["input", "select", "textarea"].includes(item.type));
 }
@@ -146,17 +149,18 @@ describe("opponent game dossiers", () => {
     await submit("Créer la fiche");
     expect(actions("create-opponent")[0]).toMatchObject({ teamId: "team-1", name: "OPIF", notes: "Préparer le prochain BO." });
     expect(renderedText()).toContain("Fiche adversaire créée."); expect(renderedText()).toContain(opponent.notes);
-    expect(renderedText()).toContain("0 parties rattachées");
+    expect(text(tab("Parties"))).toBe("Parties0");
     expect(onCountChange).toHaveBeenLastCalledWith(1);
   });
 
   it("shows games and played champions without any linked draft", async () => {
     mockApi({ list: { ...list, opponentMatches: [played], canEdit: false } }); await mount();
     expect(button("Ajouter un adversaire")).toBeUndefined();
+    expect(renderedText()).toContain("Lecture seule");
     await click("OPIF");
-    expect(button("Ajouter un adversaire")).toBeUndefined(); expect(renderedText()).toContain("Lecture seule");
-    expect(renderedText()).toContain("1 partie rattachée"); expect(renderedText()).toContain("Scrim OPIF");
-    expect(renderedText()).toContain("Jinx1 / 1"); expect(renderedText()).toContain("Les résultats ci-dessous sont ceux de notre équipe.");
+    expect(button("Ajouter un adversaire")).toBeUndefined();
+    expect(text(tab("Parties"))).toBe("Parties1"); expect(renderedText()).toContain("Scrim OPIF");
+    expect(renderedText()).toContain("Jinx1 / 1"); expect(text(metric("Notre bilan contre eux"))).toContain("1 victoire");
     expect(text(renderer.root.findByProps({ "data-result": "win" }))).toBe("Victoire");
     expect(renderer.root.findAllByType("a").some((item) => item.props.href === "/games?match=match-1")).toBe(true);
     expect(renderer.root.findAllByType("time").some((item) => item.props.dateTime === played.date.replace("Z", ".000Z"))).toBe(true);
@@ -168,21 +172,21 @@ describe("opponent game dossiers", () => {
     expect(renderedText()).toContain("Jinx1 / 1"); expect(renderedText()).not.toContain("Yunara"); expect(renderedText()).not.toContain("Lux");
     expect(renderedText()).not.toContain("Picks de draft en complément");
     const bans = renderer.root.findAllByType("section").find((node) => node.props.className === "opponents-frequency" && text(node).startsWith("Leurs bans contre nous"));
-    expect(text(bans)).toContain("0 parties exploitables sur 1"); expect(text(bans)).not.toContain("Diana");
+    expect(text(bans)).toContain("Aucun relevé de bans complet."); expect(text(bans)).not.toContain("Diana");
   });
 
   it("labels linked draft fallback as picks, not confirmed played champions", async () => {
     mockApi({ list: { ...list, opponentMatches: [{ ...played, enemyPicks: ["Jinx"], enemyPicksComplete: false }], drafts: [storedDraft] } });
     await mount(); await click("OPIF");
-    expect(renderedText()).toContain("Picks de draft en complément"); expect(renderedText()).toContain("Picks de la draft liée · champions joués non confirmés");
+    expect(renderedText()).toContain("Picks de draft en complément"); expect(renderedText()).toContain("Choix de draft non confirmés en partie");
     expect(renderedText()).toContain("Yunara1 / 1"); expect(renderedText()).not.toContain("Jinx1 / 1");
   });
 
   it("deduplicates a game and preserves the dossier when refreshing new associations", async () => {
     let calls = 0;
     mockApi({ list: () => Promise.resolve(++calls === 1 ? { ...list, opponentMatches: [played, { ...played, id: "duplicate" }] } : { ...list, opponentMatches: [played, { ...played, id: "match-2", gameId: "EUW1_43" }] }) });
-    await mount(); await click("OPIF"); expect(renderedText()).toContain("1 partie rattachée"); expect(renderedText()).toContain("Jinx1 / 1");
-    await update({ refreshRevision: 1 }); expect(renderedText()).toContain("2 parties rattachées"); expect(renderedText()).toContain("Jinx2 / 2");
+    await mount(); await click("OPIF"); expect(text(tab("Parties"))).toBe("Parties1"); expect(renderedText()).toContain("Jinx1 / 1");
+    await update({ refreshRevision: 1 }); expect(text(tab("Parties"))).toBe("Parties2"); expect(renderedText()).toContain("Jinx2 / 2");
     expect(dossierName()).toBe("OPIF"); expect(button("Toutes les équipes")).toBeDefined();
     expect(actions("list")).toHaveLength(2);
   });
@@ -190,7 +194,7 @@ describe("opponent game dossiers", () => {
   it("clears a removed selection after refresh", async () => {
     let calls = 0; mockApi({ list: () => Promise.resolve(++calls === 1 ? list : { ...list, opponents: [] }) });
     await mount(); await click("OPIF"); await update({ refreshRevision: 1 });
-    expect(renderedText()).not.toContain("OPIF"); expect(renderedText()).toContain("Un dossier pour chaque adversaire");
+    expect(renderedText()).not.toContain("OPIF"); expect(renderedText()).toContain("Aucune équipe adverse");
   });
 
   it("keeps the dossier, active game filter and directory settings while a revision reloads", async () => {
@@ -244,7 +248,7 @@ describe("opponent game dossiers", () => {
     await update({ refreshRevision: 1 }); await update({ refreshRevision: 2 });
     expect(signals[1].aborted).toBe(true); expect(signals[2].aborted).toBe(false);
     await act(async () => latest.resolve({ ...list, opponents: [] }));
-    expect(renderedText()).toContain("Un dossier pour chaque adversaire");
+    expect(renderedText()).toContain("Aucune équipe adverse");
     await act(async () => older.resolve({ ...list, opponentMatches: [played] }));
     expect(renderedText()).not.toContain("OPIF"); expect(renderedText()).not.toContain("Scrim OPIF");
     expect(renderer.root.findAllByProps({ role: "tabpanel" })).toHaveLength(0);
@@ -325,7 +329,7 @@ describe("opponent game dossiers", () => {
     await act(async () => { creation.resolve({ opponent }); await work; });
     expect(dossierName()).toBe("OPIF"); expect(actions("list")).toHaveLength(3);
     await act(async () => refreshed.resolve({ ...list, opponentMatches: [played] }));
-    expect(renderedText()).toContain("1 partie rattachée");
+    expect(text(tab("Parties"))).toBe("Parties1");
     await act(async () => stale.resolve({ ...list, opponents: [] }));
     expect(dossierName()).toBe("OPIF"); expect(renderedText()).toContain("Scrim OPIF");
   });
@@ -343,7 +347,7 @@ describe("opponent game dossiers", () => {
     expect(renderedText()).toContain("OPIF session du matin");
     expect(renderedText()).toContain("OPIF session du soir");
     expect(renderedText()).not.toContain("Autre équipe");
-    expect(renderedText()).toContain("1 partie rattachée");
+    expect(text(tab("Parties"))).toBe("Parties1");
     expect(renderer.root.findByProps({ className: "opponent-groups" }).props.open).toBeFalsy();
     const links = renderer.root.findAllByType("a").filter((node) => text(node) === "Ouvrir le groupe");
     expect(links.map((node) => node.props.href)).toEqual(["/games?view=groups&archive=scrim-1&team=team-1", "/games?view=groups&archive=scrim-2&team=team-1"]);
@@ -372,11 +376,10 @@ describe("opponent game dossiers", () => {
     await mount();
     change("Tri des équipes", "name"); change("Rechercher une équipe", "  BOREALE equipe  ");
     expect(directoryNames()).toEqual(["Équipe Boréale"]);
-    expect(renderedText()).toContain("1 équipe affichée sur 3");
-    expect(text(button("Équipe Boréale"))).toContain("1 partie rattachée");
+    expect(renderedText()).toContain("1 équipe trouvée sur 3");
+    expect(directoryDescription("Équipe Boréale")).toContain("1 partie rattachée");
     await click("Équipe Boréale");
-    expect(dossierName()).toBe("Équipe Boréale"); expect(directoryNames()).toEqual(["Équipe Boréale"]);
-    expect(field("Rechercher une équipe").props.value).toBe("  BOREALE equipe  ");
+    expect(dossierName()).toBe("Équipe Boréale"); expect(directoryNames()).toEqual([]);
     await click("Toutes les équipes");
     expect(field("Rechercher une équipe").props.value).toBe("  BOREALE equipe  ");
     expect(field("Tri des équipes").props.value).toBe("name");
@@ -387,7 +390,7 @@ describe("opponent game dossiers", () => {
     expect(directoryNames()).toEqual(["Boréale Académie", "Équipe Boréale", "OPIF"]);
   });
 
-  it("sorts directory cards by latest game, name, or deduplicated game count", async () => {
+  it("sorts directory rows by latest game, name, or deduplicated game count", async () => {
     const alpha = { id: "alpha", name: "Alpha" }, beta = { id: "beta", name: "Beta" }, zenith = { id: "zenith", name: "Zénith" };
     const older = { ...played, opponentId: beta.id, date: "2026-10-10T12:00:00Z" };
     mockApi({ list: { ...list, opponents: [zenith, beta, alpha], opponentMatches: [
@@ -398,8 +401,8 @@ describe("opponent game dossiers", () => {
     expect(directoryNames()).toEqual(["Zénith", "Beta", "Alpha"]);
     change("Tri des équipes", "name"); expect(directoryNames()).toEqual(["Alpha", "Beta", "Zénith"]);
     change("Tri des équipes", "games"); expect(directoryNames()).toEqual(["Beta", "Zénith", "Alpha"]);
-    expect(text(button("Beta"))).toContain("2 parties rattachées");
-    expect(text(button("Alpha"))).toContain("Prête à accueillir vos premières parties");
+    expect(directoryDescription("Beta")).toContain("2 parties rattachées");
+    expect(directoryDescription("Alpha")).toContain("Date non renseignée");
   });
 
   it("keeps the overview concise and mounts only the active accessible tab panel", async () => {
@@ -407,11 +410,11 @@ describe("opponent game dossiers", () => {
     mockApi({ list: { ...list, opponentMatches: matches } }); await mount(); await click("OPIF");
     expect(renderer.root.findAllByProps({ role: "tab" })).toHaveLength(3);
     expect(renderer.root.findByProps({ role: "tablist" }).props["aria-label"]).toBe("Contenu de la fiche adverse");
-    expect(tab("Vue d’ensemble").props["aria-selected"]).toBe(true);
+    expect(tab("Synthèse").props["aria-selected"]).toBe(true);
     expect(renderedText()).not.toContain("Rencontre 1");
     expect(renderer.root.findAllByProps({ className: "opponent-match-composition" })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ className: "opponent-draft-library" })).toHaveLength(0);
-    await click("Voir les 4 parties");
+    await selectTab("Parties");
     expect(renderedText()).toContain("Rencontre 1");
     expect(renderer.root.findAllByProps({ className: "opponent-match-composition" })).toHaveLength(4);
     expect(renderer.root.findAllByProps({ className: "opponents-frequency" })).toHaveLength(0);
@@ -436,9 +439,9 @@ describe("opponent game dossiers", () => {
     const foreign = { ...latest, id: "draft-foreign", opponentId: "other", importedAt: "2026-10-12T15:00:00Z" };
     mockApi({ list: { ...list, opponentMatches: [{ ...played, enemyPicks: [], enemyPicksComplete: false }, { ...played, id: "played-complete", label: "Partie importée complète" }], drafts: [older, latest, unlinked, foreign] } });
     await mount();
-    expect(text(button("OPIF"))).toContain("1 draft liée");
+    expect(directoryDescription("OPIF")).toContain("1 draft liée");
     await click("OPIF");
-    expect(text(metric("Drafts liées").findByType("dd"))).toBe("1");
+    expect(text(tab("Drafts"))).toBe("Drafts1");
     expect(renderer.root.findAllByType(DraftBoard)).toHaveLength(0);
     await selectTab("Drafts");
     expect(renderer.root.findAllByType("button").filter((item) => item.props["aria-label"]?.startsWith("Revoir la draft de "))).toHaveLength(1);
@@ -460,7 +463,8 @@ describe("opponent game dossiers", () => {
     ] } });
     await mount(); await click("OPIF");
     const record = metric("Notre bilan contre eux");
-    expect(text(record.findByType("dd"))).toBe("1 / 1"); expect(text(record)).toContain("1 résultat inconnu");
+    expect(record.findByType("dd").findAllByType("span").map(text)).toEqual(["1 victoire", "1 défaite"]);
+    expect(text(record)).toContain("1 résultat inconnu");
     await selectTab("Parties");
     change("Résultat de notre équipe", "0");
     expect(renderedText()).toContain("Partie perdue"); expect(renderedText()).not.toContain("Partie sans résultat");
@@ -474,7 +478,8 @@ describe("opponent game dossiers", () => {
   it("leaves the record unavailable when every game result is unknown", async () => {
     mockApi({ list: { ...list, opponentMatches: [{ ...played, result: "" }] } }); await mount(); await click("OPIF");
     const record = metric("Notre bilan contre eux");
-    expect(text(record.findByType("dd"))).toBe("—"); expect(text(record)).toContain("1 résultat inconnu");
+    expect(record.findByType("dd").children).toContain("—");
+    expect(text(record)).toContain("1 résultat inconnu");
     expect(renderer.root.findAllByProps({ "data-result": "win" })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ "data-result": "loss" })).toHaveLength(0);
   });
