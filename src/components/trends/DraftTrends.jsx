@@ -242,7 +242,15 @@ function DraftTrendTable({ title, rows = [], empty, onSources, variant = "archet
   </section>;
 }
 
-function DraftTrendsModule({ model, onOpenSources, sourceGamesForMatches, detailHref, onNavigateDetail }) {
+function DraftSubsection({ subsection, id, title, description, children }) {
+  if (subsection) return subsection === id ? children : null;
+  return <details className="trends-secondary-disclosure draft-analysis-disclosure">
+    <summary><span><strong>{t(title)}</strong><span>{t(description)}</span></span></summary>
+    {children}
+  </details>;
+}
+
+function DraftTrendsModule({ model, onOpenSources, sourceGamesForMatches, detailHref, onNavigateDetail, subsection }) {
   useLanguage();
   const active = model.ally;
   const analysis = model.analysis;
@@ -252,26 +260,31 @@ function DraftTrendsModule({ model, onOpenSources, sourceGamesForMatches, detail
   const sourceAction = (item) => onOpenSources ? () => openSources(item, `Champion de l’équipe : ${championDisplayName(item.champion)}`, `${roleLabel(item.role)} · ${item.games} parties · ${winrateLabel(item.wr)} de victoires`) : undefined;
   const headingProps = (sectionId) => ({ sectionId, href: detailHref?.(sectionId), onNavigate: onNavigateDetail ? (event) => onNavigateDetail(event, sectionId) : undefined });
   const tableProps = (sectionId) => ({ sectionId, detailHref: detailHref?.(sectionId), onNavigateDetail: onNavigateDetail ? (event) => onNavigateDetail(event, sectionId) : undefined });
+  const showOverview = !subsection || subsection === "apercu";
   return <Surface className="draft-trends-surface">
     <div className="draft-trends-content">
       <header className="draft-module-heading">
-        <div><h3>{t("Les choix de champions de l’équipe")}</h3><p className="draft-description">{t("Compare les drafts et ouvre les parties pour comprendre les résultats.")}</p></div>
+        <h3>{t(subsection === "compositions" ? "Comparer les compositions et les duos" : subsection === "champions" ? "Approfondir les choix de champions" : "Les choix de champions de l’équipe")}</h3>
         <p className="draft-context">{active.games}{t(active.games > 1 ? " drafts" : " draft")}{t(active.games > 1 ? " disponibles" : " disponible")}</p>
       </header>
       {!active.games ? <p className="draft-empty">{t("Les champions et les compositions apparaîtront avec les participants de tes parties importées.")}</p> : <>
-        <dl className="draft-overview">
-          <div><dt>{t("Victoires")}</dt><dd>{t(winrateLabel(active.wr))}</dd><dd className="draft-overview-detail">{t(resultLabel(active))}</dd></div>
-          <div><dt>{t("Compositions complètes")}</dt><dd>{analysis.completeGames} / {active.games}</dd><dd className="draft-overview-detail">{t("Cinq champions et cinq rôles renseignés")}</dd></div>
-          <div><dt>{t("Combinaisons champion / rôle")}</dt><dd>{active.picks.length}</dd><dd className="draft-overview-detail">{t("Dans ")}{active.games}{t(active.games > 1 ? " drafts" : " draft")}</dd></div>
-        </dl>
-        <ChampionAnalysis active={active} analysis={model.analysis} onSources={onOpenSources ? openSources : undefined} />
-        <details className="trends-secondary-disclosure draft-analysis-disclosure"><summary><span><strong>{t("Comparer les compositions et les duos")}</strong><span>{t("Retrouver les associations fréquentes et leurs parties sources")}</span></span></summary><div className="draft-tables-layout">
-          <DraftTrendTable title={t("Compositions fréquentes")} rows={active.archetypes} empty="Les compositions apparaîtront avec plus de données de draft." {...tableProps("compositions")} onSources={onOpenSources ? (row) => openSources(row, `Composition équipe : ${tagLabel(row.tag)}`, `${row.games} parties · ${winrateLabel(row.wr)} de victoires`) : undefined} />
-          <DraftTrendTable title={t("Duos fréquents")} rows={active.duos} empty="Les duos apparaîtront avec plus de parties." variant="duos" {...tableProps("duos")} onSources={onOpenSources ? (row) => openSources(row, row.champions, `${row.pair} · ${row.games} parties · ${winrateLabel(row.wr)} de victoires`) : undefined} />
-        </div></details>
-        <details className="trends-secondary-disclosure draft-analysis-disclosure"><summary><span><strong>{t("Approfondir les choix de champions")}</strong><span>{t("Champion repère, habitudes, points à vérifier et champions par rôle")}</span></span></summary>
-        <div className="draft-analysis-layout">
-          <div className="draft-picks-column">
+        {showOverview && <>
+          <dl className="draft-overview">
+            <div><dt>{t("Victoires")}</dt><dd>{t(winrateLabel(active.wr))}</dd><dd className="draft-overview-detail">{t(resultLabel(active))}</dd></div>
+            <div><dt>{t("Compositions complètes")}</dt><dd>{analysis.completeGames} / {active.games}</dd><dd className="draft-overview-detail">{t("Cinq champions et cinq rôles renseignés")}</dd></div>
+            <div><dt>{t("Combinaisons champion / rôle")}</dt><dd>{active.picks.length}</dd><dd className="draft-overview-detail">{t("Dans ")}{active.games}{t(active.games > 1 ? " drafts" : " draft")}</dd></div>
+          </dl>
+          <ChampionAnalysis active={active} analysis={model.analysis} onSources={onOpenSources ? openSources : undefined} />
+        </>}
+        <DraftSubsection subsection={subsection} id="compositions" title="Comparer les compositions et les duos" description="Retrouver les associations fréquentes et leurs parties sources">
+          <DraftScoreBoard identity={active.identity} games={active.games} {...tableProps("profil")} />
+          <div className="draft-tables-layout">
+            <DraftTrendTable title={t("Compositions fréquentes")} rows={active.archetypes} empty="Les compositions apparaîtront avec plus de données de draft." {...tableProps("compositions")} onSources={onOpenSources ? (row) => openSources(row, `Composition équipe : ${tagLabel(row.tag)}`, `${row.games} parties · ${winrateLabel(row.wr)} de victoires`) : undefined} />
+            <DraftTrendTable title={t("Duos fréquents")} rows={active.duos} empty="Les duos apparaîtront avec plus de parties." variant="duos" {...tableProps("duos")} onSources={onOpenSources ? (row) => openSources(row, row.champions, `${row.pair} · ${row.games} parties · ${winrateLabel(row.wr)} de victoires`) : undefined} />
+          </div>
+        </DraftSubsection>
+        <DraftSubsection subsection={subsection} id="champions" title="Approfondir les choix de champions" description="Champion repère, habitudes, points à vérifier et champions par rôle">
+          <div className="draft-analysis-layout">
             <section className="draft-key-pick">
               <DraftSectionTitle title={t("Champion repère")} {...headingProps("pick-repere")} />
               {mainPick && <>
@@ -287,20 +300,19 @@ function DraftTrendsModule({ model, onOpenSources, sourceGamesForMatches, detail
               <p className="draft-footnote">{t("KDA : éliminations et assistances rapportées aux morts, avec un minimum de 1 au dénominateur.")}</p>
             </section>
           </div>
-          <DraftScoreBoard identity={active.identity} games={active.games} {...tableProps("profil")} />
-        </div>
-        <div className="draft-review-layout">
-          <section className="draft-review"><DraftSectionTitle title={t("À revoir en équipe")} {...headingProps("a-revoir")} />
-            <DraftSignals analysis={analysis} onSources={onOpenSources ? openSources : undefined} />
-            {active.traps.length > 0 && <><p className="draft-description">{t("Champions rejoués avec moins de 50% de victoires :")}</p><div className="draft-champion-list">{active.traps.map((item) => <DraftMiniChampion key={`${item.role}-${item.champion}`} item={item} onSources={sourceAction(item)} />)}</div></>}
-          </section>
-          <section className="draft-role-pools"><DraftSectionTitle title={t("Champions les plus joués par rôle")} {...headingProps("roles")} /><p className="draft-description">{t("Jusqu’à trois champions par rôle. Sélectionne un champion pour retrouver ses parties.")}</p>
-            <ul>{active.rolePicks.map((entry) => <li className="draft-role-row" key={entry.role}>
-              <div className="draft-role-name"><span aria-hidden="true"><RoleIcon role={entry.role} className="draft-role-icon" lightweight /></span><strong>{t(roleLabel(entry.role))}</strong></div>
-              <div className="draft-role-champions">{entry.picks.map((pick) => onOpenSources ? <button type="button" className="draft-pool-link" onClick={sourceAction(pick)} key={pick.champion}>{championDisplayName(pick.champion)} <span>{pick.games} G</span></button> : <span className="draft-pool-link" key={pick.champion}>{championDisplayName(pick.champion)} <span>{pick.games} G</span></span>)}</div>
-            </li>)}</ul>
-          </section>
-        </div></details>
+          <div className="draft-review-layout">
+            <section className="draft-review"><DraftSectionTitle title={t("À revoir en équipe")} {...headingProps("a-revoir")} />
+              <DraftSignals analysis={analysis} onSources={onOpenSources ? openSources : undefined} />
+              {active.traps.length > 0 && <><p className="draft-description">{t("Champions rejoués avec moins de 50% de victoires :")}</p><div className="draft-champion-list">{active.traps.map((item) => <DraftMiniChampion key={`${item.role}-${item.champion}`} item={item} onSources={sourceAction(item)} />)}</div></>}
+            </section>
+            <section className="draft-role-pools"><DraftSectionTitle title={t("Champions les plus joués par rôle")} {...headingProps("roles")} /><p className="draft-description">{t("Jusqu’à trois champions par rôle. Sélectionne un champion pour retrouver ses parties.")}</p>
+              <ul>{active.rolePicks.map((entry) => <li className="draft-role-row" key={entry.role}>
+                <div className="draft-role-name"><span aria-hidden="true"><RoleIcon role={entry.role} className="draft-role-icon" lightweight /></span><strong>{t(roleLabel(entry.role))}</strong></div>
+                <div className="draft-role-champions">{entry.picks.map((pick) => onOpenSources ? <button type="button" className="draft-pool-link" onClick={sourceAction(pick)} key={pick.champion}>{championDisplayName(pick.champion)} <span>{pick.games} G</span></button> : <span className="draft-pool-link" key={pick.champion}>{championDisplayName(pick.champion)} <span>{pick.games} G</span></span>)}</div>
+              </li>)}</ul>
+            </section>
+          </div>
+        </DraftSubsection>
       </>}
     </div>
   </Surface>;

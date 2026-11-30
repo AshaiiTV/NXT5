@@ -267,20 +267,31 @@ afterEach(() => { act(() => renderer?.unmount()); renderer = null; vi.restoreAll
 
 describe("playstyle progressive reading", () => {
   it("separates three factual axes, one experiment and closed role/method details", () => {
-    const root = mount({ matches: [match("1"), match("2"), match("3")] });
-    expect(text(renderer.toJSON())).toContain("Tester la préparation des dix premières minutes");
+    const matches = [match("1"), match("2"), match("3")];
+    const root = mount({ matches, subsection: "collectif" });
+    expect(root.findAllByProps({ className: "playstyle-experiment" })).toHaveLength(0);
+    expect(root.findAllByProps({ className: "playstyle-roles" })).toHaveLength(0);
     expect(root.findAllByProps({ className: "playstyle-axis" }).map((section) => text(section.findByType("h4")))).toEqual(["Ressources et contributions", "Combats et vision", "Objectifs pris"]);
     expect(root.findAllByType("details").every((detail) => !detail.props.open)).toBe(true);
-    expect(root.findAllByProps({ className: "playstyle-role playstyle-disclosure" }).map((detail) => detail.props["data-role"])).toEqual(ROLES);
+    act(() => renderer.update(<PlaystyleAnalysis matches={matches} subsection="roles" />));
+    expect(root.findAllByProps({ className: "playstyle-axis" })).toHaveLength(0);
+    const roles = root.findAllByProps({ className: "playstyle-role playstyle-disclosure" });
+    expect(roles.map((detail) => detail.props["data-role"])).toEqual(ROLES);
+    expect(roles.every((detail) => !detail.props.open)).toBe(true);
+    act(() => renderer.update(<PlaystyleAnalysis matches={matches} subsection="entrainement" />));
+    expect(root.findAllByProps({ className: "playstyle-roles" })).toHaveLength(0);
+    expect(text(renderer.toJSON())).toContain("Tester la préparation des dix premières minutes");
     expect(text(renderer.toJSON())).toContain("3 / 3 parties mesurées");
     expect(text(renderer.toJSON())).not.toContain("Contribuer davantage aux combats");
   });
 
   it("shows a small sample as a limited observation rather than a habitual strength", () => {
-    const root = mount({ matches: [match("1", { early: 5000 })] });
+    const matches = [match("1", { early: 5000 })];
+    const root = mount({ matches });
     expect(text(root.findByProps({ className: "playstyle-sample" }))).toContain("Moins de 3 parties");
     const resources = root.findAllByProps({ className: "playstyle-axis" })[0];
     expect(text(resources)).toContain("1 / 1 partie mesurée");
+    act(() => renderer.update(<PlaystyleAnalysis matches={matches} subsection="entrainement" />));
     expect(text(renderer.toJSON())).toContain("Construire un point de comparaison sur trois parties");
   });
 
@@ -294,7 +305,7 @@ describe("playstyle progressive reading", () => {
 
   it("distinguishes role presence from the actual coverage of its statistics", () => {
     const selected = { id: "role-only", participants: [{ team_key: "ALLY", role: "MID" }] };
-    const root = mount({ matches: [selected] });
+    const root = mount({ matches: [selected], subsection: "roles" });
     const mid = root.findAllByProps({ "data-role": "MID" })[0];
     expect(text(mid.findByType("summary"))).toContain("1 / 1 partie à ce poste");
     expect(text(mid.findByType("dl"))).toContain("0 / 1 partie mesurée");
@@ -348,17 +359,17 @@ describe("playstyle progressive reading", () => {
   });
 
   it("retains source coverage after an ordinary prop update and never attributes roster role totals to one player", () => {
-    const root = mount({ matches: [match("a")], players: [{ name: "Roster test", role: "MID" }] });
+    const root = mount({ matches: [match("a")], subsection: "roles", players: [{ name: "Roster test", role: "MID" }] });
     expect(text(root)).toContain("Les mesures regroupent les joueurs ayant occupé ce poste, y compris les remplaçants");
     expect(text(root)).toContain("Profils du roster à ce poste : Roster test");
-    act(() => renderer.update(<PlaystyleAnalysis matches={[match("a"), match("b")]} players={[]} />));
+    act(() => renderer.update(<PlaystyleAnalysis matches={[match("a"), match("b")]} subsection="roles" players={[]} />));
     expect(text(renderer.toJSON())).toContain("2 parties sélectionnées");
     expect(text(renderer.toJSON())).not.toContain("Roster test");
   });
 
   it("preserves the explicit entry to existing player proposals without rendering legacy claims", () => {
     const onOpenContracts = vi.fn();
-    const root = mount({ matches: [match()], onOpenContracts });
+    const root = mount({ matches: [match()], subsection: "entrainement", onOpenContracts });
     const button = root.findAllByType("button").find((item) => text(item).includes("propositions d’objectifs par joueur"));
     act(() => button.props.onClick());
     expect(onOpenContracts).toHaveBeenCalledOnce();

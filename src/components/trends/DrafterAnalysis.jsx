@@ -33,7 +33,7 @@ export function DraftChronology({ snapshot, allySide }) {
   return <DraftBoard snapshot={snapshot} allySide={allySide} />;
 }
 
-function TeamDrafterAnalysis({ teamId, matches, players, championPool }) {
+function TeamDrafterAnalysis({ teamId, matches, players, championPool, subsection, onSubsectionChange, draftId }) {
   const [state, setState] = useState({ loading: true, error: "", opponents: [], drafts: [] });
   const [reload, setReload] = useState(0);
   const [opponentId, setOpponentId] = useState("");
@@ -44,6 +44,7 @@ function TeamDrafterAnalysis({ teamId, matches, players, championPool }) {
   const [mode, setMode] = useState("");
   const chronologyRef = useRef(null);
   const chronologySummary = useRef(null);
+  const focusReplay = useRef(false);
   const [selectedId, setSelectedId] = useState(() => typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("draft") || "");
   useEffect(() => {
     const controller = new AbortController();
@@ -65,17 +66,39 @@ function TeamDrafterAnalysis({ teamId, matches, players, championPool }) {
   const stats = model[camp];
   const banStats = intelligence.camps[camp];
   const phaseTwoCount = banStats.bans.reduce((sum, row) => sum + row.phase2.count, 0);
-  const selected = drafts.find((draft) => draft.id === selectedId) || drafts[0];
+  const selected = drafts.find((draft) => draft.id === (draftId || selectedId)) || drafts[0];
   const matchNames = useMemo(() => new Map(matches.map((match) => [String(match.id), matchDisplayName(match)])), [matches]);
   const opponentNames = useMemo(() => new Map(state.opponents.map((opponent) => [opponent.id, opponent.name])), [state.opponents]);
   const draftLabel = (draft) => `${opponentNames.get(draft.opponentId) || draft.snapshot[draft.allySide === "blue" ? "redName" : "blueName"]} · ${t("Game {0}", [draft.gameNumber])} · ${draft.snapshot.source === "nxt5" ? "NXT5" : draft.sourceId}`;
-  const inspectDraft = (id) => {
+  const selectReplay = (id) => {
     setSelectedId(id);
-    if (chronologyRef.current) chronologyRef.current.open = true;
-    chronologySummary.current?.focus();
+    onSubsectionChange?.("relecture", id);
+  };
+  const focusChronology = () => {
+    chronologySummary.current?.focus({ preventScroll: true });
     chronologyRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
   };
-  const scopeKey = [opponentId, scope, side, patch, mode, camp].join("|");
+  useEffect(() => {
+    if (subsection === "relecture" && focusReplay.current && selected) {
+      focusReplay.current = false;
+      focusChronology();
+    }
+  }, [subsection, selected]);
+  const inspectDraft = (id) => {
+    if (subsection) {
+      focusReplay.current = true;
+    } else if (chronologyRef.current) {
+      chronologyRef.current.open = true;
+      focusChronology();
+    }
+    selectReplay(id);
+  };
+  const resetReplay = () => {
+    setSelectedId("");
+    if (subsection === "relecture" && draftId) onSubsectionChange?.("relecture");
+  };
+  const ReplayContainer = subsection ? "section" : "details";
+  const scopeKey = [opponentId, scope, side, patch, mode].join("|");
 
   if (state.loading) return <Surface><p role="status">{t("Chargement des drafts…")}</p><SkeletonRows /></Surface>;
   if (state.error) return <Surface><p role="alert">{t(state.error)}</p><Button type="button" variant="ghost" icon={RefreshCw} onClick={() => setReload((value) => value + 1)}>{t("Réessayer")}</Button></Surface>;
@@ -108,13 +131,13 @@ function TeamDrafterAnalysis({ teamId, matches, players, championPool }) {
           <p className="drafter-sample" role="status" aria-atomic="true"><strong>{model.total}</strong> {t(model.total === 1 ? "draft analysée" : "drafts analysées")}</p>
           <Button type="button" variant="ghost" icon={RefreshCw} onClick={() => setReload((value) => value + 1)}>{t("Actualiser")}</Button>
         </div>
-        <Segmented label={t("Bans à analyser")} value={camp} onChange={setCamp} options={[["enemy", t("Contre nous")], ["ally", t("Les nôtres")]]} />
+        {(!subsection || subsection === "bans") && <Segmented label={t("Bans à analyser")} value={camp} onChange={setCamp} options={[["enemy", t("Contre nous")], ["ally", t("Les nôtres")]]} />}
       </div>
       {warnings.length > 0 && <ul className="drafter-warnings">{warnings.map((warning) => <li key={warning}><AlertTriangle aria-hidden="true" /><span>{warning}</span></li>)}</ul>}
       <div className="drafter-disclosures">
         <details className="draft-intelligence-disclosure"><summary>{t("Affiner le périmètre")} {activeScope && <span className="draft-filter-summary">{activeScope}</span>}</summary><div className="drafter-filters">
-          <Segmented label={t("Côté de notre équipe")} value={side} onChange={(value) => { setSide(value); setSelectedId(""); }} options={sideOptions} />
-          {scopeFields.map(({ label, value, change, options }) => <SelectInput key={label} label={label} value={value} onChange={(next) => { change(next); setSelectedId(""); }}>
+          <Segmented label={t("Côté de notre équipe")} value={side} onChange={(value) => { setSide(value); resetReplay(); }} options={sideOptions} />
+          {scopeFields.map(({ label, value, change, options }) => <SelectInput key={label} label={label} value={value} onChange={(next) => { change(next); resetReplay(); }}>
             {options.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
           </SelectInput>)}
         </div></details>
@@ -132,29 +155,30 @@ function TeamDrafterAnalysis({ teamId, matches, players, championPool }) {
       </div>
     </Surface>
     {!drafts.length ? <Surface><EmptyState icon={Shield} title={t("Aucune draft dans cette sélection")} text={t("Change l’adversaire ou la portée pour retrouver les drafts enregistrées.")} /></Surface> : <>
-      <DraftBanIntelligence key={scopeKey} model={intelligence} camp={camp} onOpenDraft={inspectDraft} draftLabel={draftLabel} />
-      <DraftRotations key={`rotations-${scopeKey}`} model={intelligence} onOpenDraft={inspectDraft} draftLabel={draftLabel} />
-      <Surface><details className="draft-intelligence-disclosure" ref={chronologyRef} open={Boolean(typeof window !== "undefined" && new URLSearchParams(window.location.search).get("draft")) || undefined}>
-        <summary ref={chronologySummary}>{t("Ordre des picks et des bans")}</summary>
-        <div className="drafter-analysis-heading"><h3>{t("Revoir une draft source")}</h3><Badge>{t("Game {0}", [selected.gameNumber])}</Badge></div>
-        <SelectInput label={t("Draft à revoir")} value={selected.id} onChange={setSelectedId}>{drafts.map((draft) => <option key={draft.id} value={draft.id}>{draftLabel(draft)}</option>)}</SelectInput>
+      <DraftBanIntelligence visible={!subsection || subsection === "bans"} key={`bans-${camp}-${scopeKey}`} model={intelligence} camp={camp} onOpenDraft={inspectDraft} draftLabel={draftLabel} />
+      <DraftRotations visible={!subsection || subsection === "rotations"} key={`rotations-${scopeKey}`} model={intelligence} onOpenDraft={inspectDraft} draftLabel={draftLabel} />
+      {(!subsection || subsection === "relecture") && <Surface><ReplayContainer ref={chronologyRef} className={subsection ? undefined : "draft-intelligence-disclosure"} open={subsection ? undefined : Boolean(selectedId) || undefined}>
+        {!subsection && <summary ref={chronologySummary}>{t("Ordre des picks et des bans")}</summary>}
+        <div className="drafter-analysis-heading"><h3 ref={subsection ? chronologySummary : undefined} tabIndex={subsection ? -1 : undefined}>{t("Revoir une draft source")}</h3><Badge>{t("Game {0}", [selected.gameNumber])}</Badge></div>
+        <SelectInput label={t("Draft à revoir")} value={selected.id} onChange={selectReplay}>{drafts.map((draft) => <option key={draft.id} value={draft.id}>{draftLabel(draft)}</option>)}</SelectInput>
         <div className="drafter-source-links"><SourceLink snapshot={selected.snapshot} />{selected.matchId && <a href={`/games?match=${encodeURIComponent(selected.matchId)}`}>{t("Voir la partie liée")}{matchNames.has(String(selected.matchId)) && <span> · {matchNames.get(String(selected.matchId))}</span>}</a>}</div>
         <p className="drafter-muted">{selected.opponentId && opponentNames.has(selected.opponentId) ? t("Équipe liée à la partie : {0}", [opponentNames.get(selected.opponentId)]) : t("Aucune équipe adverse liée. Les noms ci-dessous sont ceux du Drafter.")}</p>
         <DraftChronology snapshot={selected.snapshot} allySide={selected.allySide} />
-      </details></Surface>
-      <Surface><details className="drafter-priorities"><summary>{t("Comparer les priorités de sélection")}</summary>
+      </ReplayContainer></Surface>}
+      {(!subsection || subsection === "rotations") && <Surface><details className="drafter-priorities"><summary>{t("Comparer les priorités de sélection")}</summary>
+        {subsection && <Segmented label={t("Équipe")} value={camp} onChange={setCamp} options={[["enemy", t("Adversaire")], ["ally", t("Notre équipe")]]} />}
         <p className="drafter-muted">{t(camp === "enemy" ? "Ces listes décrivent les picks adverses." : "Ces listes décrivent nos picks.")} {t("Premier pick global : seulement quand ce camp ouvre. Rangs 1 à 5 ≠ rôles joués.")}</p>
         <div className="drafter-frequencies">
           <Frequency title={t("Champions sélectionnés")} entries={stats.picks} coverage={stats.coverage.picks} total={model.total} />
           <Frequency title={t("Premier pick global")} entries={stats.firstPicks} coverage={stats.coverage.firstPicks} total={model.total} /></div>
         <div className="drafter-pick-slots">{[1, 2, 3, 4, 5].map((slot) => <Frequency key={slot} title={t("Choix n° {0}", [slot])} entries={stats.pickSlots[slot]} coverage={stats.coverage.pickSlots[slot]} total={model.total} limit={3} />)}</div>
-      </details></Surface>
+      </details></Surface>}
     </>}
   </div>;
 }
 
-export default function DrafterAnalysis({ teamId, matches = [], players = [], championPool = [] }) {
+export default function DrafterAnalysis({ teamId, matches = [], players = [], championPool = [], subsection, onSubsectionChange, draftId }) {
   useLanguage();
-  return teamId ? <TeamDrafterAnalysis key={teamId} teamId={teamId} matches={matches} players={players} championPool={championPool} />
+  return teamId ? <TeamDrafterAnalysis key={teamId} teamId={teamId} matches={matches} players={players} championPool={championPool} subsection={subsection} onSubsectionChange={onSubsectionChange} draftId={draftId} />
     : <Surface><EmptyState icon={Shield} title={t("Choisis une équipe")} text={t("Les drafts analysées appartiennent à l’équipe sélectionnée.")} /></Surface>;
 }

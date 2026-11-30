@@ -232,12 +232,12 @@
 }
 
 @container block-comparison (min-width: 980px) {
-  .block-comparison-secondary {
+  .block-comparison-secondary:has(> section + section) {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
 
-  .block-comparison-sides {
+  .block-comparison-roles + .block-comparison-sides {
     border-left: 1px solid var(--nxt5-border);
   }
 }

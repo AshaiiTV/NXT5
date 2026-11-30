@@ -311,7 +311,7 @@ function BlockComparisonRows({ rows }) {
   </div>;
 }
 
-export function BlockComparisonPanel({ matches = [], categories = [] }) {
+export function BlockComparisonPanel({ matches = [], categories = [], subsection }) {
   useLanguage();
   const [leftKey, setLeftKey] = useState("previous");
   const [rightKey, setRightKey] = useState("recent");
@@ -356,23 +356,23 @@ export function BlockComparisonPanel({ matches = [], categories = [] }) {
       {(!left.games || !right.games) ? <p className="block-comparison-notice"><AlertTriangle aria-hidden="true" /><span>{t("Sélectionne deux blocs non vides pour calculer les écarts.")}{(referenceKey === "previous" && !left.games) || (observedKey === "previous" && !right.games) ? t(" Le bloc précédent apparaît à partir de la 6e partie.") : ""}</span></p> : overlap > 0 ? <p className="block-comparison-notice"><AlertTriangle aria-hidden="true" /><span>{overlap}{t(overlap > 1 ? " parties" : " partie")}{t(overlap > 1 ? " communes" : " commune")}{t(" aux deux blocs : les échantillons se recouvrent.")}</span></p> : <p>{t("Aucune partie commune aux deux blocs.")}</p>}
       <p><strong>{t("Évolution = bloc observé − référence.")}</strong>{t(" Les taux évoluent en points de pourcentage. Les parties sont classées par date de jeu.")}</p>
     </div>
-    <div className="block-comparison-section">
+    {(!subsection || subsection === "equipe") && <div className="block-comparison-section">
       <h4>{t("Résultats de l’équipe")}</h4>
       <p className="block-comparison-description">{t("Les écarts d’or, de dégâts et de vision mesurent l’avance sur l’adversaire en fin de partie.")}</p>
       <BlockComparisonRows rows={metrics} />
-    </div>
-    <div className="block-comparison-secondary">
-      <section className="block-comparison-section block-comparison-roles">
+    </div>}
+    {subsection !== "equipe" && <div className="block-comparison-secondary">
+      {(!subsection || subsection === "roles") && <section className="block-comparison-section block-comparison-roles">
         <h4>{t("Participation aux kills par rôle")}</h4>
         <p className="block-comparison-description">{t("Part des éliminations de l’équipe auxquelles le joueur participe (KP), en moyenne. Le nombre de parties précise l’échantillon de chaque rôle.")}</p>
         <BlockComparisonRows rows={roleMetrics} />
-      </section>
-      <section className="block-comparison-section block-comparison-sides">
+      </section>}
+      {(!subsection || subsection === "cotes") && <section className="block-comparison-section block-comparison-sides">
         <h4>{t("Taux de victoire par côté")}</h4>
         <p className="block-comparison-description">{t("Compare les résultats sur le côté bleu et sur le côté rouge.")}</p>
         <BlockComparisonRows rows={sideMetrics} />
-      </section>
-    </div>
+      </section>}
+    </div>}
     <p className="block-comparison-footnote">{t("— : donnée indisponible. « Favorable » indique le sens de la variation ; tiens compte du nombre de parties et des adversaires avant de conclure.")}</p>
   </Panel>;
 }

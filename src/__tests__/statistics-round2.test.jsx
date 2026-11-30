@@ -119,7 +119,7 @@ describe("Tour 2 — statistiques", () => {
     expect(brief.text).not.toContain("Point de contrôle");
     expect(new Set(brief.evidence).size).toBe(brief.evidence.length);
     const props = overview(r);
-    const duplicate = mount(<TrendsOverview {...props} briefs={[{ ...brief, evidence: ["preuve", "preuve"] }]} />);
+    const duplicate = mount(<TrendsOverview {...props} subsection="debrief" briefs={[{ ...brief, evidence: ["preuve", "preuve"] }]} />);
     expect(duplicate.root.findAllByType("li").map(text)).toEqual(["preuve"]);
   });
 
@@ -309,7 +309,8 @@ it('R4-S4 keeps navigation in an empty filtered selection and opens comparison',
   const compare = r.root.findAllByProps({ role: 'tab' }).find(tab => text(tab).includes('Comparer'));
   expect(compare).toBeDefined();
   for (const tab of r.root.findAllByProps({ role: 'tab' })) expect(r.root.findByProps({ id: tab.props['aria-controls'] }).props.role).toBe('tabpanel');
-  expect(r.root.findByProps({ 'aria-label': 'Rubrique' }).props.value).toBe('coach');
+  expect(r.root.findByProps({ id: 'trend-tab-coach' }).props['aria-selected']).toBe(true);
+  expect(r.root.findByProps({ id: 'trend-coach-tab-priorite' }).props['aria-selected']).toBe(true);
   await act(async () => { compare.props.onClick(); await import('../NextPhase.jsx'); });
   expect(r.root.findByType(BlockComparisonPanel).props.matches).toHaveLength(1);
 });

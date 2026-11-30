@@ -218,6 +218,32 @@ describe("Drafter analysis interface", () => {
     expect(links.map((link) => link.props.href)).toContain("/games?match=match-d2");
     expect(links.map((link) => link.props.href)).not.toContain(snapshot.sourceUrl);
   });
+  it("opens a ban source in Relecture and retains ranking filters on return", async () => {
+    const second = anotherDraft("d2", {}, { redBans: ["MonkeyKing", "Poppy", "Thresh", "Lux", "Diana"] });
+    apiFetch.mockResolvedValue({ ...payload, drafts: [row, second] });
+    const onSubsectionChange = vi.fn();
+    const focus = vi.fn();
+    const view = (subsection, draftId) => <DrafterAnalysis teamId="team1" subsection={subsection} draftId={draftId} onSubsectionChange={onSubsectionChange} />;
+    await act(async () => {
+      renderer = TestRenderer.create(view("bans"), { createNodeMock: ({ type }) => type === "h3" ? { focus } : { scrollIntoView() {} } });
+    });
+    search("Lux");
+    expect(renderer.root.findAllByType(DraftChronology)).toHaveLength(0);
+    expect(text()).not.toContain("Nos rotations de picks");
+    act(() => sourceButtons(banDetail())[0].props.onClick());
+    expect(onSubsectionChange).toHaveBeenCalledWith("relecture", "d2");
+    act(() => renderer.update(view("relecture", "d2")));
+    expect(chosen("Draft à revoir")).toBe("d2");
+    expect(focus).toHaveBeenCalledOnce();
+    expect(banButtons()).toHaveLength(0);
+    act(() => renderer.update(view("relecture", "d1")));
+    expect(chosen("Draft à revoir")).toBe("d1");
+    act(() => renderer.update(view("rotations")));
+    expect(text()).toContain("Nos rotations de picks");
+    expect(renderer.root.findAllByType(DraftChronology)).toHaveLength(0);
+    act(() => renderer.update(view("bans")));
+    expect(banNames()).toEqual(["Lux"]);
+  });
   it("combines side, patch and format filters and excludes unavailable source drafts", async () => {
     const blue = anotherDraft("blue", {}, { patch: "26.19" });
     const fearless = anotherDraft("fearless", { allySide: "red" }, { patch: "26.20", fearless: true });

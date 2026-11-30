@@ -57,7 +57,7 @@ const EXPERIMENTS = {
   },
   observe: {
     title: "Construire un point de comparaison sur trois parties",
-    action: "Choisir un seul constat chiffré ci-dessous avec l’équipe. Garder la même consigne pendant les 3 prochaines parties et un extrait VOD par partie pour le vérifier.",
+    action: "Choisir un seul constat chiffré avec l’équipe. Garder la même consigne pendant les 3 prochaines parties et un extrait VOD par partie pour le vérifier.",
     check: "Comparer la même mesure, sa couverture et le contexte des extraits. Une seule partie ne suffit pas à identifier une habitude.",
   },
   data: {
@@ -137,7 +137,7 @@ function roleReview(role) {
   return t("Compléter les statistiques de ce rôle avant de lui attribuer une consigne de jeu.");
 }
 
-export function PlaystyleAnalysis({ matches = EMPTY, players = EMPTY, sourceGames = EMPTY, onOpenSources, onOpenContracts }) {
+export function PlaystyleAnalysis({ subsection = "collectif", matches = EMPTY, players = EMPTY, sourceGames = EMPTY, onOpenSources, onOpenContracts }) {
   useLanguage();
   const id = useId();
   const locale = getLocale();
@@ -158,23 +158,22 @@ export function PlaystyleAnalysis({ matches = EMPTY, players = EMPTY, sourceGame
     : t("La sélection ne fait pas encore ressortir un constat répété assez nettement pour choisir une priorité automatique.");
 
   return <Surface className="playstyle-surface"><section className="playstyle-analysis" aria-labelledby={`${id}-title`}>
-    <header className="playstyle-heading"><div><h3 id={`${id}-title`}><Compass aria-hidden="true" />{t("Style de jeu observé")}</h3>
-      <p>{t("Ce que l’équipe fait dans cette sélection, puis une expérience à vérifier ensemble.")}</p></div>
+    <header className="playstyle-heading"><div><h3 id={`${id}-title`}><Compass aria-hidden="true" />{t("Style de jeu observé")}</h3></div>
       <span>{t(model.games === 1 ? "{0} partie sélectionnée" : "{0} parties sélectionnées", [model.games])}</span>
     </header>
     <p className="playstyle-context">{t("Chaque chiffre garde son propre échantillon. Les écarts comparent notre équipe aux adversaires ; ils ne prouvent pas pourquoi une partie est gagnée ou perdue.")}</p>
     {model.games < 3 && <p className="playstyle-sample" role="status">{t("Moins de 3 parties : ces constats ne suffisent pas à identifier une habitude.")}</p>}
     {!model.metricsAvailable && <p className="playstyle-empty" role="status">{t("Les statistiques renseignées ne permettent pas encore de décrire le style de jeu de cette sélection.")}</p>}
 
-    <section className="playstyle-experiment" aria-labelledby={`${id}-experiment`}>
+    {subsection === "entrainement" && <section className="playstyle-experiment" aria-labelledby={`${id}-experiment`}>
       <p className="playstyle-eyebrow">{t("Une expérience pour la prochaine session")}</p>
       <h4 id={`${id}-experiment`}>{t(experiment.title)}</h4>
       {model.priority !== "data" && <p className="playstyle-evidence">{priorityEvidence}</p>}
       <p>{t(experiment.action)}</p>
       <details className="playstyle-disclosure"><summary>{t("Comment débriefer l’expérience")}<ChevronDown aria-hidden="true" /></summary><div><p>{t(experiment.check)}</p><p>{t("Cette proposition est un point de départ pour le staff, pas un objectif déjà validé.")}</p></div></details>
-    </section>
+    </section>}
 
-    <div className="playstyle-axes">
+    {subsection === "collectif" && <div className="playstyle-axes">
       <Axis id={`${id}-resources`} icon={Users} title="Ressources et contributions" entries={resourceEntries} sourceEntries={allResourceEntries} sourceProps={sourceProps}
         method="Les parts sont calculées par partie puis moyennées. Elles exigent cinq alliés et toutes les valeurs connues. Les ex æquo ne désignent aucun rôle le plus alimenté."
         review="Comparer le plan de ressources annoncé, les vagues reçues et les positions en combat. La part des dégâts ne mesure pas le rendement de l’or ni la valeur d’un rôle.">
@@ -193,9 +192,9 @@ export function PlaystyleAnalysis({ matches = EMPTY, players = EMPTY, sourceGame
         review="Revoir les choix de contestation et d’échange avec les vagues, les joueurs disponibles et l’information avant l’objectif.">
         <p>{t("Ces chiffres décrivent les objectifs obtenus, pas la qualité de chaque décision de contestation.")}</p>
       </Axis>
-    </div>
+    </div>}
 
-    <section className="playstyle-roles" aria-labelledby={`${id}-roles`}>
+    {subsection === "roles" && <section className="playstyle-roles" aria-labelledby={`${id}-roles`}>
       <h4 id={`${id}-roles`}><Crosshair aria-hidden="true" />{t("La place de chaque rôle")}</h4>
       <p>{t("Les mesures regroupent les joueurs ayant occupé ce poste, y compris les remplaçants. Elles ne constituent pas un classement de performance.")}</p>
       <div>{model.roles.map((role) => {
@@ -209,9 +208,9 @@ export function PlaystyleAnalysis({ matches = EMPTY, players = EMPTY, sourceGame
           </div>
         </details>;
       })}</div>
-    </section>
+    </section>}
     <footer className="playstyle-footer">
-      {onOpenContracts && <button type="button" className="playstyle-link" onClick={onOpenContracts}><Users aria-hidden="true" />{t("Consulter les propositions d’objectifs par joueur")}<ArrowUpRight aria-hidden="true" /></button>}
+      {subsection === "entrainement" && onOpenContracts && <button type="button" className="playstyle-link" onClick={onOpenContracts}><Users aria-hidden="true" />{t("Consulter les propositions d’objectifs par joueur")}<ArrowUpRight aria-hidden="true" /></button>}
       <details className="playstyle-disclosure playstyle-method"><summary>{t("Méthode et limites de cette lecture")}<ChevronDown aria-hidden="true" /></summary><div>
         <p>{t("Chaque moyenne utilise uniquement ses parties mesurées. « — » indique une donnée absente ; zéro reste un zéro mesuré. Les mesures par minute exigent une durée connue.")}</p>
         <p>{t("Une répétition est signalée à partir de 3 parties mesurées et d’un même constat dans au moins deux tiers d’entre elles. Ce repère de lecture n’est pas un seuil de significativité statistique.")}</p>
