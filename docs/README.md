@@ -90,6 +90,7 @@ Un nouveau rapport s’écrit dans `docs/rapports/<sujet>-AAAA-MM-JJ.md` et s’
 
 | Date | Rapport |
 | --- | --- |
+| 2026-11-30 | [Lecture visuelle de la fiche adverse](rapports/fiche-adverse-visuelle-2026-11-30.md) |
 | 2026-11-30 | [Export PNG des pools de toute l’équipe](rapports/export-pools-equipe-2026-11-30.md) |
 | 2026-11-30 | [Navigation et filtres de Drafts & bans](rapports/navigation-drafts-bans-2026-11-30.md) |
 | 2026-11-30 | [Parties · lecture des équipes adverses](rapports/lecture-equipes-adverses-2026-11-30.md) |

@@ -1,3 +1,5 @@
+@import "./opponents-champion-cards.css";
+
 .opponents-dossier-wrap { display: grid; min-width: 0; gap: 10px; }
 .opponent-dossier-heading {
   display: flex;
@@ -5,7 +7,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 32px;
-  padding-bottom: 18px;
+  padding-bottom: 20px;
 }
 .opponent-dossier-heading h2 {
   flex: 1 1 15rem;
@@ -15,8 +17,8 @@
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
-.opponent-record { margin: 0; }
-.opponent-record dt, .opponent-last-reference > span:first-child > span:first-child {
+.opponent-record { margin: 0; min-width: min(100%, 16rem); max-width: 100%; }
+.opponent-record dt, .opponent-last-game > span, .opponent-last-lineup > span:first-child {
   font-size: 14px;
   color: var(--nxt5-text-secondary);
 }
@@ -25,43 +27,24 @@
   align-items: baseline;
   gap: 2px 12px;
   flex-wrap: wrap;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   font-size: 18px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
+.opponent-record-bar { display: block; flex: 1 0 100%; width: 100%; height: 7px; margin-top: 5px; border-radius: 2px; }
+.opponent-record-wins { fill: var(--nxt5-success); }
+.opponent-record-losses { fill: var(--nxt5-danger); }
+.opponent-record-unknown { fill: var(--nxt5-muted); }
 .opponent-record small { color: var(--nxt5-muted); font-size: 14px; font-weight: 400; }
 .opponent-wins { color: var(--nxt5-success); }
 .opponent-losses { color: var(--nxt5-danger); }
 
 .opponent-dossier-tabs.nxt5-tab-nav > div { display: grid; width: 100%; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .opponent-dossier-tabs button { min-width: 0; }
+.opponent-dossier-tabs .nxt5-tab-count { margin-left: 0; }
 .opponent-dossier-panel { padding-top: 22px; scroll-margin-top: 132px; }
 .opponent-dossier-panel .opponents-frequencies { gap: 20px 40px; align-items: start; }
-.opponents-frequency { min-width: 0; }
-.opponents-frequency > h3 { font-size: 20px; font-weight: 650; line-height: 1.25; }
-.opponents-frequency > .opponents-help { margin: 4px 0 10px; font-size: 14px; }
-.opponents-frequency ul { list-style: none; margin: 0; padding: 0; }
-.opponents-frequency li { display: block; padding: 0; border-bottom: 1px solid var(--nxt5-border); }
-.opponents-frequency li > :is(button, div) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 48px;
-  padding: 3px 4px;
-  color: var(--nxt5-text);
-  text-align: start;
-}
-.opponents-frequency li > button:hover, .opponents-frequency li > button:focus-visible,
-.opponent-last-reference:hover, .opponent-last-reference:focus-visible { background: var(--nxt5-surface-soft); }
-.opponents-frequency-champion { flex: 1; font-size: 16px; font-weight: 550; gap: 12px; }
-.opponents-frequency-champion > span:first-child { width: 34px; height: 34px; overflow: hidden; border-radius: 4px; }
-.opponents-frequency-champion img, .opponents-frequency-champion > span:first-child > div { width: 100%; height: 100%; object-fit: cover; }
-.opponents-frequency li strong { font-size: 15px; font-weight: 650; }
-.opponents-frequency[data-kind="bans"] li strong { color: var(--nxt5-accent-2); }
-.opponents-frequency li svg { color: var(--nxt5-muted); flex: none; }
-.opponents-frequency-empty { color: var(--nxt5-text-secondary); padding: 8px 0; font-size: 15px; }
 .opponents-more-champions > summary, .opponent-footnote > summary {
   display: flex;
   align-items: center;
@@ -83,20 +66,23 @@
 .opponent-footnote > p { max-width: 66ch; margin: 0 0 12px; color: var(--nxt5-text-secondary); font-size: 15px; line-height: 1.55; }
 .opponent-footnote > .opponents-frequency { max-width: 36rem; margin: 8px 0 16px; }
 .opponent-last-reference {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  display: flex;
   align-items: center;
-  gap: 4px 16px;
-  min-height: 64px;
-  margin-top: 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--nxt5-border);
+  gap: 12px 24px;
+  min-height: 76px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--nxt5-border);
+  border-radius: 8px;
   color: var(--nxt5-text);
 }
-.opponent-last-reference strong { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.opponent-last-reference:is(:hover, :focus-visible) { background: var(--nxt5-surface-soft); border-color: var(--nxt5-border-strong); }
+.opponent-last-game { flex: 1; min-width: 0; }
+.opponent-last-game strong { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.opponent-last-lineup { display: grid; gap: 4px; }
 .opponent-last-result { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
 .opponent-last-result time { color: var(--nxt5-text-secondary); font-size: 14px; }
-.opponent-last-reference > svg { color: var(--nxt5-accent); }
+.opponent-last-reference > svg { flex: none; color: var(--nxt5-accent); }
 .opponents-filter-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; color: var(--nxt5-accent); }
 .opponent-history h3[tabindex] { scroll-margin-top: 140px; }
 @container (max-width: 600px) {
@@ -107,10 +93,12 @@
   .opponent-dossier-tabs.nxt5-tab-nav > div { grid-template-columns: repeat(3, minmax(0, auto)); }
   .opponent-dossier-tabs button { flex-wrap: wrap; gap: 2px 4px; padding-inline: 4px; }
   .opponent-dossier-tabs button > span { flex-shrink: 0; }
-  .opponent-dossier-tabs .nxt5-tab-count { margin-left: 0; padding-inline: 4px; }
+  .opponent-dossier-tabs .nxt5-tab-count { padding-inline: 4px; }
   .opponent-dossier-panel { padding-top: 16px; }
   .opponent-dossier-panel .opponents-frequencies { grid-template-columns: 1fr; gap: 16px; }
-  .opponent-last-reference { grid-template-columns: minmax(0, 1fr) auto; }
-  .opponent-last-result { grid-column: 1; }
+  .opponent-record { width: 100%; }
+  .opponent-last-reference { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 10px 12px; }
+  .opponent-last-result { grid-column: 1; grid-row: 2; }
+  .opponent-last-lineup { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .opponent-last-reference > svg { grid-column: 2; grid-row: 1 / 3; }
 }

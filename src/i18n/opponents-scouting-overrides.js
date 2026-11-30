@@ -1,5 +1,7 @@
 // Compact scouting controls and observed results in opponent dossiers.
 export const en = {
+  "Composition adverse": "Opponent lineup",
+  "Picks adverses de la draft": "Opposing draft picks",
   "Bans documentés sur 1/1 partie": "Bans recorded in 1 of 1 game",
   "Picks de draft sur 1/1 partie": "Draft picks recorded in 1 of 1 game",
   "Composition confirmée sur 1/1 partie": "Lineup confirmed in 1 of 1 game",
@@ -47,6 +49,8 @@ export const en = {
 };
 
 export const es = {
+  "Composition adverse": "Composición rival",
+  "Picks adverses de la draft": "Selecciones rivales del draft",
   "Bans documentés sur 1/1 partie": "Bloqueos registrados en 1 de 1 partida",
   "Picks de draft sur 1/1 partie": "Selecciones de draft en 1 de 1 partida",
   "Composition confirmée sur 1/1 partie": "Composición confirmada en 1 de 1 partida",
