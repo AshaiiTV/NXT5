@@ -176,7 +176,9 @@ describe("unified Games workspace", () => {
     expect(opponentCalls("list-opponents")).toHaveLength(1); expect(opponentCalls("list")).toHaveLength(1);
     const search = renderer.root.findAllByType("input").find((node) => node.props.type === "search");
     await act(async () => search.props.onChange({ target: { value: "OPIF" } }));
-    expect(renderer.root.findAllByProps({ className: "opponent-directory-card" })).toHaveLength(1);
+    expect(button(renderer, "OPIF")).toBeDefined();
+    expect(button(renderer, "Autre adversaire")).toBeUndefined();
+    expect(button(renderer, "Nouveau")).toBeUndefined();
     expect(String(teamsCount(renderer))).toBe("3");
   });
 
@@ -186,15 +188,18 @@ describe("unified Games workspace", () => {
     mockOpponents({ "list-opponents": { opponents, canEdit: true }, list: () => (++reads === 1 ? Promise.resolve({ opponents, drafts: [], canEdit: true }) : refresh.promise) });
     const renderer = await mount();
     await click(renderer, "Équipes");
-    expect(renderer.root.findAllByProps({ className: "opponent-directory-card" })).toHaveLength(2);
+    expect(button(renderer, "OPIF")).toBeDefined();
+    expect(button(renderer, "Autre adversaire")).toBeDefined();
     await click(renderer, "Parties");
     await click(renderer, "Équipes");
     expect(opponentCalls("list")).toHaveLength(2);
     expect(text(renderer.toJSON ? { children: [JSON.stringify(renderer.toJSON())] } : "")).not.toContain("Chargement des adversaires");
-    expect(renderer.root.findAllByProps({ className: "opponent-directory-card" })).toHaveLength(2);
+    expect(button(renderer, "OPIF")).toBeDefined();
+    expect(button(renderer, "Autre adversaire")).toBeDefined();
     expect(String(teamsCount(renderer))).toBe("2");
     await act(async () => refresh.resolve({ opponents: [...opponents, { id: "new", name: "Nouveau" }], drafts: [], canEdit: true }));
     expect(String(teamsCount(renderer))).toBe("3");
+    expect(button(renderer, "Nouveau")).toBeDefined();
   });
 
   it("renders a real zero and reloads the badge when changing library views or bootstrap revision", async () => {
@@ -273,6 +278,29 @@ describe("unified Games workspace", () => {
     await browserBack("/games?category=scrim");
     expect(lists(renderer)).toHaveLength(1);
     expect(renderer.root.findAllByType(OpponentsWorkspace)).toHaveLength(0);
+  });
+
+  it.each(["", "&team=team"])("keeps the opponent dossier in browser history with team selector '%s'", async (teamParam) => {
+    const opponents = [{ id: "opif", name: "OPIF" }];
+    mockOpponents({ list: { opponents, drafts: [], canEdit: true } });
+    const directory = `/games?view=teams${teamParam}`;
+    const dossier = `${directory}&opponent=opif`;
+    const renderer = await mount(dossier);
+    expect(button(renderer, "Toutes les équipes")).toBeDefined();
+    await click(renderer, "Toutes les équipes");
+    expect(window.location.search).toBe(new URL(directory, window.location).search);
+    await click(renderer, "OPIF");
+    expect(window.location.search).toBe(new URL(dossier, window.location).search);
+    await browserBack(directory);
+    expect(button(renderer, "OPIF")).toBeDefined();
+    expect(button(renderer, "Toutes les équipes")).toBeUndefined();
+    await browserBack(dossier);
+    expect(button(renderer, "Toutes les équipes")).toBeDefined();
+    await click(renderer, "Groupes");
+    expect(window.location.search).toBe(`?view=groups${teamParam}`);
+    await click(renderer, "Équipes");
+    expect(button(renderer, "OPIF")).toBeDefined();
+    expect(button(renderer, "Toutes les équipes")).toBeUndefined();
   });
 
   it("reloads opponent observations after the shared match snapshot changes without leaving the Teams tab", async () => {

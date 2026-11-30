@@ -2,6 +2,7 @@ import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiFetch } from "../api/client.js";
+import { clearDraftHistoryMemory } from "../api/draft-history.js";
 import OpponentsWorkspace from "../components/opponents/OpponentsWorkspace.jsx";
 
 vi.mock("../api/client.js", () => ({ apiFetch: vi.fn() }));
@@ -34,6 +35,7 @@ let renderer;
 let props;
 
 afterEach(() => {
+  clearDraftHistoryMemory();
   act(() => renderer?.unmount());
   renderer = undefined;
   vi.resetAllMocks();
@@ -41,9 +43,11 @@ afterEach(() => {
 
 function content(node) { return node.children.map((child) => typeof child === "string" ? child : content(child)).join(""); }
 function button(label) { return renderer.root.findAllByType("button").find((node) => node.props["aria-label"] === label || content(node) === label); }
-function directoryButtons() { return renderer.root.findAllByProps({ className: "opponent-directory-card" }); }
+function directoryButtons() { return renderer.root.findAllByProps({ className: "opponent-index-row" }); }
 function dossierName() { return content(renderer.root.findByProps({ className: "opponent-dossier-heading" }).findByType("h2")); }
 function field(label) {
+  const namedControl = renderer.root.findAllByProps({ "aria-label": label }).find((node) => ["input", "select", "textarea"].includes(node.type));
+  if (namedControl) return namedControl;
   const wrapper = renderer.root.findAllByType("label").find((node) => node.findAllByType("span").some((span) => content(span) === label));
   return wrapper.find((node) => ["input", "select"].includes(node.type));
 }
@@ -70,68 +74,104 @@ async function update(overrides) {
 }
 
 describe("opponent scouting shortcuts", () => {
-  it("opens the mobile directory on demand and closes it when choosing an opponent", async () => {
-    await mount();
-    const picker = () => renderer.root.findAllByType("button").find((node) => node.props["aria-controls"] && content(node).startsWith("Équipes adversaires"));
-    expect(picker().props["aria-expanded"]).toBe(false);
-    expect(renderer.root.findAllByType("div").some((node) => node.props.id === picker().props["aria-controls"])).toBe(true);
-    await act(async () => picker().props.onClick());
-    expect(picker().props["aria-expanded"]).toBe(true);
+  it("opens the directory first and shows only the chosen dossier, including after browser navigation", async () => {
+    const onOpponentChange = vi.fn();
+    await mount(collection(), { onOpponentChange });
+    expect(button("Toutes les équipes")).toBeUndefined();
+    expect(directoryButtons()).toHaveLength(3);
+
     await click("Zéphyr");
+    expect(onOpponentChange).toHaveBeenLastCalledWith("zephyr");
     expect(dossierName()).toBe("Zéphyr");
-    expect(picker().props["aria-expanded"]).toBe(false);
+    expect(directoryButtons()).toHaveLength(0);
+
+    await update({ opponentId: "zephyr" });
+    await update({ opponentId: "" });
+    expect(button("Toutes les équipes")).toBeUndefined();
+    expect(directoryButtons()).toHaveLength(3);
+    await update({ opponentId: "zephyr" });
+    expect(dossierName()).toBe("Zéphyr");
+    await click("Toutes les équipes");
+    expect(onOpponentChange).toHaveBeenLastCalledWith("");
     expect(apiFetch).toHaveBeenCalledOnce();
   });
 
-  it("opens the most recent opponent and keeps the selected dossier while sorting", async () => {
+  it("lists recent opponents first and supports both other sort orders", async () => {
     await mount();
     expect(directoryButtons().map((node) => node.props["aria-label"])).toEqual(["Aegis", "Éclipse", "Zéphyr"]);
-    expect(dossierName()).toBe("Aegis");
     change("Tri des équipes", "games");
     expect(directoryButtons().map((node) => node.props["aria-label"])).toEqual(["Zéphyr", "Aegis", "Éclipse"]);
-    expect(dossierName()).toBe("Aegis");
     change("Tri des équipes", "name");
     expect(directoryButtons().map((node) => node.props["aria-label"])).toEqual(["Aegis", "Éclipse", "Zéphyr"]);
     expect(apiFetch).toHaveBeenCalledOnce();
   });
 
-  it("chooses alphabetically without dated games but preserves an explicit opponent route", async () => {
+  it("breaks recency ties alphabetically and preserves an explicit opponent route", async () => {
     await mount(collection({ opponentMatches: [] }), { opponentId: "zephyr" });
     expect(dossierName()).toBe("Zéphyr");
     await update({ opponentId: "eclipse" });
     expect(dossierName()).toBe("Éclipse");
-    act(() => renderer.unmount()); renderer = undefined;
-    await mount(collection({ opponentMatches: [] }));
-    expect(dossierName()).toBe("Aegis");
-    expect(content(renderer.root)).toContain("Aucune partie rattachée");
+    await click("Toutes les équipes");
+    expect(directoryButtons().map((node) => node.props["aria-label"])).toEqual(["Aegis", "Éclipse", "Zéphyr"]);
+    expect(apiFetch).toHaveBeenCalledOnce();
   });
 
-  it("does not reopen a dossier after returning to all teams and refreshing", async () => {
+  it("keeps the full directory after returning from a dossier and refreshing", async () => {
     await mount();
-    expect(dossierName()).toBe("Aegis");
+    await click("Aegis");
     await click("Toutes les équipes");
-    expect(renderer.root.findAllByProps({ className: "opponent-dossier-heading" })).toHaveLength(0);
     await update({ refreshRevision: 1 });
-    expect(renderer.root.findAllByProps({ className: "opponent-dossier-heading" })).toHaveLength(0);
+    expect(button("Toutes les équipes")).toBeUndefined();
     expect(directoryButtons()).toHaveLength(3);
     expect(apiFetch).toHaveBeenCalledTimes(2);
   });
 
-  it("searches names without losing the selected dossier or fetching again", async () => {
+  it("filters the directory without fetching again and clears an empty search", async () => {
     await mount();
     change("Rechercher une équipe", "zep");
     expect(directoryButtons().map((node) => node.props["aria-label"])).toEqual(["Zéphyr"]);
-    expect(dossierName()).toBe("Aegis");
     change("Rechercher une équipe", "équipe inexistante");
     expect(directoryButtons()).toHaveLength(0);
-    expect(dossierName()).toBe("Aegis");
+    expect(content(renderer.root)).toContain("Aucune équipe trouvée");
     await click("Effacer la recherche");
     expect(directoryButtons()).toHaveLength(3);
     expect(apiFetch).toHaveBeenCalledOnce();
   });
 
+  it("searches all teams and restores focus to an opponent beyond the first page", async () => {
+    const opponents = Array.from({ length: 30 }, (_, index) => {
+      const id = String(index + 1).padStart(2, "0");
+      return { id, name: `Club ${id}` };
+    });
+    const focus = vi.fn();
+    await mount(collection({ opponents, opponentMatches: [] }), {}, {
+      createNodeMock: (node) => ({
+        focus: () => focus(node.props["aria-label"] || node.type),
+        scrollIntoView: vi.fn(),
+      }),
+    });
+    expect(directoryButtons()).toHaveLength(12);
+    change("Rechercher une équipe", "Club 29");
+    expect(directoryButtons().map((row) => row.props["aria-label"])).toEqual(["Club 29"]);
+    await click("Effacer la recherche");
+    await click("Afficher plus d’équipes");
+    expect(directoryButtons()).toHaveLength(24);
+    expect(focus).toHaveBeenLastCalledWith("Club 13");
+    await click("Club 19");
+    expect(dossierName()).toBe("Club 19");
+    await click("Toutes les équipes");
+    expect(directoryButtons()).toHaveLength(24);
+    expect(focus).toHaveBeenLastCalledWith("Club 19");
+    await update({ opponentId: "30" });
+    expect(dossierName()).toBe("Club 30");
+    await click("Toutes les équipes");
+    expect(directoryButtons()).toHaveLength(24);
+    expect(focus).toHaveBeenLastCalledWith("h2");
+    expect(apiFetch).toHaveBeenCalledOnce();
+  });
+
   it("opens the games tab filtered by a played champion and describes its frequency", async () => {
-    await mount();
+    await mount(collection(), { opponentId: "aegis" });
     const countId = championButton("Leurs champions joués", "Jinx").props["aria-describedby"];
     expect(countId).toBeTruthy();
     expect(content(renderer.root.findByProps({ id: countId }))).toBe("1 / 2");
@@ -140,17 +180,34 @@ describe("opponent scouting shortcuts", () => {
     expect(historyMatchIds()).toEqual(["a1"]);
     await click("Tous les champions");
     expect(historyMatchIds()).toEqual(["a2", "a1"]);
-    await selectTab("Vue d’ensemble");
+    await selectTab("Synthèse");
     await chooseChampion("Leurs champions joués", "Lucian");
     expect(historyMatchIds()).toEqual(["a2"]);
-    await click("Zéphyr"); await selectTab("Parties");
+    await click("Toutes les équipes"); await click("Zéphyr"); await selectTab("Parties");
     expect(historyMatchIds()).toEqual(["z3", "z2", "z1"]);
     expect(button("Tous les champions")).toBeUndefined();
   });
 
+  it("highlights only repeated picks, caps the summary at two and preserves the other observations", async () => {
+    const partialRepeat = ["Ornn", "Viego", "Ahri", "Jinx", "Nami"];
+    await mount(collection({ opponentMatches: [
+      game("first", "aegis", "2026-10-02"),
+      game("second", "aegis", "2026-10-03", { enemyPicks: partialRepeat }),
+    ] }), { opponentId: "aegis" });
+    const picksList = frequency("Leurs champions joués");
+    const summary = picksList.children.find((node) => node.type === "ul");
+    expect(summary.findAllByType("strong").map(content)).toEqual(["2 / 2", "2 / 2"]);
+    expect(summary.findAllByType("button").map((node) => node.props["aria-label"])).toEqual(["Voir les parties avec Jinx", "Voir les parties avec Nami"]);
+    const more = picksList.findByType("details");
+    expect(more.props.open).toBeFalsy();
+    expect(content(more)).toContain("Viego2 / 2");
+    expect(content(more)).toContain("Gnar1 / 2");
+    expect(content(picksList)).toContain("2/2");
+  });
+
   it("returns focus to the history heading after clearing a champion filter", async () => {
     const focus = vi.fn(), scrollIntoView = vi.fn();
-    await mount(collection(), {}, { createNodeMock: (node) => node.type === "h3" ? { focus, scrollIntoView } : null });
+    await mount(collection(), { opponentId: "aegis" }, { createNodeMock: (node) => node.type === "h3" ? { focus, scrollIntoView } : null });
     await chooseChampion("Leurs champions joués", "Jinx");
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
     focus.mockClear();
@@ -162,7 +219,7 @@ describe("opponent scouting shortcuts", () => {
 
   it("preserves a champion filter across a background refresh without taking focus", async () => {
     const focus = vi.fn(), scrollIntoView = vi.fn();
-    await mount(collection(), {}, { createNodeMock: () => ({ focus, scrollIntoView }) });
+    await mount(collection(), { opponentId: "aegis" }, { createNodeMock: () => ({ focus, scrollIntoView }) });
     await chooseChampion("Leurs champions joués", "Jinx");
     focus.mockClear(); scrollIntoView.mockClear();
     apiFetch.mockResolvedValueOnce(collection({ opponentMatches: [...games, game("a3", "aegis", "2026-10-22T18:00:00Z", { enemyPicks: otherPicks })] }));
@@ -177,7 +234,7 @@ describe("opponent scouting shortcuts", () => {
 
   it("combines the champion filter with the existing result filter and pagination", async () => {
     const matches = Array.from({ length: 24 }, (_, index) => game(`series-${index}`, "aegis", `2026-10-${String(index + 1).padStart(2, "0")}T18:00:00Z`, { result: index % 2 ? "Défaite" : "Victoire" }));
-    await mount(collection({ opponentMatches: matches }));
+    await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" });
     await chooseChampion("Leurs champions joués", "Jinx");
     expect(historyMatchIds()).toHaveLength(10);
     await click("Afficher plus de parties");
@@ -198,11 +255,11 @@ describe("opponent scouting shortcuts", () => {
       redPicks: ["Kennen", "Maokai", "Anivia", "Yunara", "Jinx"],
       redBans: ["Zed", "Lux", "Poppy", "Thresh", "Diana"],
     } };
-    await mount(collection({ opponentMatches: [...games, draftGame], drafts: [draft] }));
+    await mount(collection({ opponentMatches: [...games, draftGame], drafts: [draft] }), { opponentId: "aegis" });
     expect(button("Voir les parties avec Zed")).toBeUndefined();
     await chooseChampion("Leurs champions joués", "Jinx");
     expect(historyMatchIds()).toEqual(["a1"]);
-    await selectTab("Vue d’ensemble");
+    await selectTab("Synthèse");
     await chooseChampion("Picks de draft en complément", "Jinx");
     expect(historyMatchIds()).toEqual(["a3"]);
     expect(content(history())).toContain("Picks de la draft liée");
@@ -212,10 +269,12 @@ describe("opponent scouting shortcuts", () => {
   it("resets scouting search and champion selection after changing the active team", async () => {
     await mount();
     change("Rechercher une équipe", "aeg");
+    await click("Aegis");
     await chooseChampion("Leurs champions joués", "Jinx");
     apiFetch.mockResolvedValueOnce(collection({ opponents: [opponents[0]], opponentMatches: [games[0]], drafts: [] }));
     await update({ selectedTeamId: "team-2" });
     expect(field("Rechercher une équipe").props.value).toBe("");
+    await click("Zéphyr");
     expect(dossierName()).toBe("Zéphyr");
     await selectTab("Parties");
     expect(historyMatchIds()).toEqual(["z1"]);
