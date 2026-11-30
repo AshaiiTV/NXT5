@@ -66,7 +66,13 @@ function ProviderSignInButton({ provider, disabled, loading, onClick, linking = 
   useLanguage();
   const branded = provider.id === "google" || provider.id === "apple";
   const label = `Continuer avec ${provider.label}`;
-  if (!branded) return <Button type="button" variant="ghost" disabled={disabled} onClick={onClick} icon={loading ? Loader2 : provider.id === "discord" ? DiscordMark : undefined} className="w-full min-h-[52px]" aria-label={linking ? t("Associer {0}", [t(provider.label)]) : undefined}>{loading ? t("Ouverture de {0}…", [t(provider.label)]) : linking ? t("Associer") : t(label)}</Button>;
+  if (!branded) return (
+    <Button type="button" variant="ghost" data-provider={provider.id} disabled={disabled} onClick={onClick}
+      icon={loading ? Loader2 : provider.id === "discord" ? DiscordMark : undefined}
+      className="w-full min-h-[52px]" aria-label={linking ? t("Associer {0}", [t(provider.label)]) : undefined}>
+      <span className="nxt5-provider-label">{loading ? t("Ouverture de {0}…", [t(provider.label)]) : linking ? t("Associer") : t(label)}</span>
+    </Button>
+  );
   return <button type="button" className="nxt5-provider-button" data-provider={provider.id} disabled={disabled} aria-busy={loading || undefined} aria-label={linking ? t("{0} pour associer ce compte", [t(label)]) : undefined} onClick={onClick}>
     <img className="nxt5-provider-logo" src={provider.id === "google" ? "/assets/auth/google-g.svg" : "/assets/auth/apple-signin-black.svg"} alt="" aria-hidden="true" width={provider.id === "google" ? 20 : 31} height={provider.id === "google" ? 20 : 44} />
     <span className="nxt5-provider-label">{t(label)}</span>
