@@ -64,6 +64,9 @@
 .opponent-footnote > summary svg { flex: none; }
 .opponent-footnote > summary svg:last-child { margin-inline-start: auto; }
 .opponent-footnote > p { max-width: 66ch; margin: 0 0 12px; color: var(--nxt5-text-secondary); font-size: 15px; line-height: 1.55; }
+.opponent-source-counts { margin: 0 0 12px; color: var(--nxt5-text-secondary); }
+.opponent-source-counts > div { display: flex; align-items: baseline; gap: 8px; }
+.opponent-source-counts dd { margin: 0; color: var(--nxt5-text); font-variant-numeric: tabular-nums; }
 .opponent-footnote > .opponents-frequency { max-width: 36rem; margin: 8px 0 16px; }
 .opponent-last-reference {
   display: flex;

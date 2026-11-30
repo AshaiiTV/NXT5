@@ -433,7 +433,7 @@ describe("opponent game dossiers", () => {
     mockApi({ list: { ...list, opponentMatches: matches } }); await mount(); await click("OPIF");
     expect(renderer.root.findAllByProps({ role: "tab" })).toHaveLength(3);
     expect(renderer.root.findByProps({ role: "tablist" }).props["aria-label"]).toBe("Contenu de la fiche adverse");
-    expect(tab("Synthèse").props["aria-selected"]).toBe(true);
+    expect(tab("À retenir").props["aria-selected"]).toBe(true);
     expect(renderedText()).not.toContain("Rencontre 1");
     expect(renderer.root.findAllByProps({ className: "opponent-match-composition" })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ className: "opponent-draft-library" })).toHaveLength(0);

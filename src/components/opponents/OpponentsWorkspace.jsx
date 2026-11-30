@@ -80,10 +80,27 @@ function ScoutingPortrait({ champion }) {
     className="opponent-loading-portrait" data-champion={id} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
 
+function championTakeaway([leader, next], bans) {
+  const name = championDisplayName(leader.champion);
+  const { count, total } = leader;
+  if (next?.count === count) {
+    const other = championDisplayName(next.champion);
+    if (count === total) {
+      return t(bans ? "L’adversaire a banni {0} et {1} dans les {2} drafts où ses bans sont connus." : "L’adversaire a joué {0} et {1} dans les {2} compositions connues.", [name, other, total]);
+    }
+    return t(bans ? "Sur {0} drafts aux bans connus, l’adversaire a banni {1} et {2} {3} fois chacun." : "Sur {0} compositions connues, l’adversaire a joué {1} et {2} {3} fois chacun.", [total, name, other, count]);
+  }
+  if (count === total) {
+    return t(bans ? "L’adversaire a banni {0} dans les {1} drafts où ses bans sont connus." : "L’adversaire a joué {0} dans les {1} compositions connues.", [name, total]);
+  }
+  return t(bans ? "L’adversaire a banni {0} dans {1} des {2} drafts aux bans connus." : "L’adversaire a joué {0} dans {1} des {2} compositions connues.", [name, count, total]);
+}
+
 function FrequencyList({ title, entries, coverage, total, onChampion, activeChampion, bans = false, draftOnly = false }) {
   const frequencyId = useId();
   // A single sighting belongs in the full list, not among the opponent's recurring choices.
   const first = draftOnly ? entries : entries.filter(({ count }) => count >= 2).slice(0, 2);
+  const takeaway = !draftOnly && first.length > 0 ? championTakeaway(first, bans) : null;
   const remaining = entries.slice(first.length);
   const KindIcon = bans ? Ban : Swords;
   const renderEntries = (items, featured = false) => <ul className={featured ? "opponent-featured-champions" : "opponent-other-champions"}>{items.map(({ champion, count, total: denominator }) => {
@@ -110,7 +127,8 @@ function FrequencyList({ title, entries, coverage, total, onChampion, activeCham
   else if (coverage !== 1) empty = bans ? "Aucun ban répété." : "Aucun champion joué deux fois.";
   return <section className="opponents-frequency" data-kind={bans ? "bans" : "picks"}>
     <h3><KindIcon size={20} aria-hidden="true" />{title}</h3>
-    {coverage > 0 && <p className="opponents-help">{t(total === 1 ? "1/1 partie documentée" : "{0}/{1} parties documentées", [coverage, total])}</p>}
+    {takeaway && <p className="opponent-takeaway">{takeaway}</p>}
+    {!takeaway && coverage > 0 && <p className="opponents-help">{t(total === 1 ? "1/1 partie documentée" : "{0}/{1} parties documentées", [coverage, total])}</p>}
     {first.length ? renderEntries(first, !draftOnly) : empty && <p className="opponents-frequency-empty">{t(empty)}</p>}
     {remaining.length > 0 && <details className="opponents-more-champions">
       <summary>{first.length ? t(remaining.length === 1 ? "Autre champion ({0})" : "Autres champions ({0})", [remaining.length]) : t(remaining.length === 1 ? "Voir le champion" : "Voir les {0} champions", [remaining.length])}<ChevronDown size={16} aria-hidden="true" /></summary>
@@ -268,7 +286,7 @@ function OpponentDossier({ opponent, model, groups, teamId, headingRef, panel, o
       <h2 ref={headingRef} tabIndex={-1}>{opponent.name}</h2>
       <OpponentRecord results={results} />
     </header>
-    <TabNav idPrefix={id} panelId={`${id}-panel`} label={t("Contenu de la fiche adverse")} className="opponent-dossier-tabs" activeId={panel} onChange={onPanel} items={[{ id: "overview", label: "Synthèse" }, { id: "games", label: "Parties", meta: model.total }, { id: "drafts", label: "Drafts", meta: drafts.length }]} />
+    <TabNav idPrefix={id} panelId={`${id}-panel`} label={t("Contenu de la fiche adverse")} className="opponent-dossier-tabs" activeId={panel} onChange={onPanel} items={[{ id: "overview", label: "À retenir" }, { id: "games", label: "Parties", meta: model.total }, { id: "drafts", label: "Drafts", meta: drafts.length }]} />
     <div ref={panelRef} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${panel}`} tabIndex={0} className="opponent-dossier-panel">
       {panel === "overview" && <>
         {model.total ? <>
@@ -284,6 +302,10 @@ function OpponentDossier({ opponent, model, groups, teamId, headingRef, panel, o
           <FrequencyList title={t("Picks de draft")} entries={model.draftPicks} coverage={model.coverage.draft} total={model.total} draftOnly onChampion={(champion) => filterChampion(champion, "draft")} activeChampion={championFilter?.source === "draft" ? championFilter.champion : ""} />
         </details>}
         {model.total > 0 && <details className="opponent-footnote"><summary>{t("Sources")}<ChevronDown size={16} aria-hidden="true" /></summary>
+          <dl className="opponent-source-counts">
+            <div><dt>{t("Parties avec composition connue")}</dt><dd>{model.coverage.played}/{model.total}</dd></div>
+            <div><dt>{t("Parties avec bans connus")}</dt><dd>{model.coverage.bans}/{model.total}</dd></div>
+          </dl>
           <p>{t("Chaque partie compte une fois. Les deux champions les plus fréquents apparaissent dès deux observations. Les égalités sont triées par nom.")}</p>
           <p>{t("Seules comptent les compositions complètes et les drafts dont les cinq bans adverses sont renseignés ou passés.")}</p>
           <p>{t("Si la date de jeu manque, la date d’import est utilisée.")}</p>
@@ -468,19 +490,9 @@ function TeamOpponents({ teamId, userId = "", opponentId = "", refreshRevision =
       <div className="opponent-library">
       {!selected && <Surface className="opponents-directory">
         <header className="opponent-index-heading">
-          <h2 ref={directoryHeading} tabIndex={-1}>{t("Équipes adverses")}</h2>
-          {canEdit && <Button type="button" ref={createButton} icon={Plus} variant="ghost" disabled={creating}
-            aria-label={t("Ajouter un adversaire")} aria-expanded={createOpen} aria-controls={createOpen ? `${id}-create` : undefined} onClick={() => setCreateOpen((open) => !open)}>
-            <span className="opponent-index-add-full">{t("Ajouter un adversaire")}</span><span className="opponent-index-add-short">{t("Ajouter")}</span>
-          </Button>}
+          <h2 ref={directoryHeading} tabIndex={-1}>{t(collection.opponents.length ? "Choisis un adversaire" : "Équipes adverses")}</h2>
+          {collection.opponents.length > 0 && <p className="opponent-index-intro">{t("Sa fiche montre quels champions il joue et bannit contre ton équipe.")}</p>}
         </header>
-        {canEdit && createOpen && <form id={`${id}-create`} className="opponents-create" onSubmit={createOpponent}>
-          <h3>{t("Nouvelle fiche adverse")}</h3>
-          <TextInput label={t("Nom de l’adversaire")} value={name} onChange={setName} maxLength={80} required disabled={creating} autoComplete="off" autoFocus />
-          <TextAreaInput label={t("Notes du staff (facultatif)")} value={notes} onChange={setNotes} maxLength={2000} rows={3} disabled={creating} />
-          {createError && <p className="opponents-error" role="alert">{t(createError)}</p>}
-          <div className="opponent-form-actions"><Button type="submit" icon={creating ? Loader2 : Plus} disabled={creating || !name.trim()}>{t(creating ? "Création…" : "Créer la fiche")}</Button><Button type="button" variant="ghost" disabled={creating} onClick={() => { setCreateOpen(false); createButton.current?.focus(); }}>{t("Annuler")}</Button></div>
-        </form>}
         {collection.opponents.length ? <>
           <div className="opponent-index-filters">
             <TextInput label={t("Rechercher")} aria-label={t("Rechercher une équipe")} type="search" icon={Search} value={search} onChange={changeSearch} placeholder={t("Nom")} disabled={creating} />
@@ -512,9 +524,9 @@ function TeamOpponents({ teamId, userId = "", opponentId = "", refreshRevision =
                     <span className="opponent-index-number" aria-hidden="true">{drafts}</span>
                     <span className="opponent-index-mobile-counts" aria-hidden="true">{t(model.total === 1 ? "{0} partie" : "{0} parties", [model.total])} · {t(drafts === 1 ? "{0} draft" : "{0} drafts", [drafts])}</span>
                     <span className="opponent-index-date" aria-hidden="true">{dateValue(latest) ? <ReferenceDate value={latest} /> : "—"}</span>
-                    <ChevronRight size={18} aria-hidden="true" />
+                    <span className="opponent-index-open" aria-hidden="true">{t("Voir la fiche")}<ChevronRight size={16} /></span>
                   </button>
-                  <span hidden id={detailId}>{matchCount(model.total)} · {draftCount(drafts)} · {t("Dernière partie")} · <ReferenceDate value={latest} /></span>
+                  <span hidden id={detailId}>{t("Voir la fiche")} · {matchCount(model.total)} · {draftCount(drafts)} · {t("Dernière partie")} · <ReferenceDate value={latest} /></span>
                 </li>;
               })}
             </ul>
@@ -524,6 +536,15 @@ function TeamOpponents({ teamId, userId = "", opponentId = "", refreshRevision =
             </div>}
           </> : <EmptyState icon={Search} title={t("Aucune équipe trouvée")} text={t("Essaie un autre nom ou efface la recherche.")} />}
         </> : <EmptyState icon={Shield} title={t("Aucune équipe adverse")} text={t(canEdit ? "Crée une fiche pour regrouper les parties d’un adversaire." : "Lecture seule : le staff peut créer les fiches adversaires.")} />}
+        {canEdit && <Button type="button" ref={createButton} icon={Plus} variant="ghost" className="opponent-index-create" disabled={creating}
+          aria-expanded={createOpen} aria-controls={createOpen ? `${id}-create` : undefined} onClick={() => setCreateOpen((open) => !open)}>{t("Ajouter un adversaire")}</Button>}
+        {canEdit && createOpen && <form id={`${id}-create`} className="opponents-create" onSubmit={createOpponent}>
+          <h3>{t("Nouvelle fiche adverse")}</h3>
+          <TextInput label={t("Nom de l’adversaire")} value={name} onChange={setName} maxLength={80} required disabled={creating} autoComplete="off" autoFocus />
+          <TextAreaInput label={t("Notes du staff (facultatif)")} value={notes} onChange={setNotes} maxLength={2000} rows={3} disabled={creating} />
+          {createError && <p className="opponents-error" role="alert">{t(createError)}</p>}
+          <div className="opponent-form-actions"><Button type="submit" icon={creating ? Loader2 : Plus} disabled={creating || !name.trim()}>{t(creating ? "Création…" : "Créer la fiche")}</Button><Button type="button" variant="ghost" disabled={creating} onClick={() => { setCreateOpen(false); createButton.current?.focus(); }}>{t("Annuler")}</Button></div>
+        </form>}
         {!canEdit && collection.opponents.length > 0 && <p className="opponents-help">{t("Lecture seule : le staff peut créer les fiches adversaires.")}</p>}
       </Surface>}
       {selected && <div className="opponents-dossier-wrap"><div ref={dossierTop} className="opponent-browser-toolbar"><Button type="button" variant="ghost" icon={ArrowLeft} onClick={backToDirectory}>{t("Toutes les équipes")}</Button></div><OpponentDossier key={selectedId} opponent={selected.opponent} model={selected.model} groups={selected.groups} teamId={teamId} headingRef={dossierHeading} panel={panel} onPanel={setPanel} /></div>}

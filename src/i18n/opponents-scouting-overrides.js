@@ -1,5 +1,16 @@
 // Compact scouting controls and observed results in opponent dossiers.
 export const en = {
+  "L’adversaire a banni {0} dans les {1} drafts où ses bans sont connus.": "The opponent banned {0} in all {1} drafts with known bans.",
+  "L’adversaire a joué {0} dans les {1} compositions connues.": "The opponent played {0} in all {1} recorded lineups.",
+  "À retenir": "Takeaways",
+  "Parties avec composition connue": "Games with a known lineup",
+  "Parties avec bans connus": "Games with known bans",
+  "L’adversaire a banni {0} et {1} dans les {2} drafts où ses bans sont connus.": "The opponent banned {0} and {1} in all {2} drafts with known bans.",
+  "L’adversaire a joué {0} et {1} dans les {2} compositions connues.": "The opponent played {0} and {1} in all {2} recorded lineups.",
+  "Sur {0} drafts aux bans connus, l’adversaire a banni {1} et {2} {3} fois chacun.": "Across {0} drafts with known bans, the opponent banned {1} and {2} {3} times each.",
+  "Sur {0} compositions connues, l’adversaire a joué {1} et {2} {3} fois chacun.": "Across {0} recorded lineups, the opponent played {1} and {2} {3} times each.",
+  "L’adversaire a banni {0} dans {1} des {2} drafts aux bans connus.": "The opponent banned {0} in {1} of the {2} drafts with known bans.",
+  "L’adversaire a joué {0} dans {1} des {2} compositions connues.": "The opponent played {0} in {1} of the {2} recorded lineups.",
   "Notre bilan": "Our record",
   "Bans adverses": "Opponent bans",
   "Picks non confirmés": "Unconfirmed picks",
@@ -53,6 +64,17 @@ export const en = {
 };
 
 export const es = {
+  "L’adversaire a banni {0} dans les {1} drafts où ses bans sont connus.": "El rival bloqueó a {0} en los {1} drafts con bloqueos conocidos.",
+  "L’adversaire a joué {0} dans les {1} compositions connues.": "El rival jugó con {0} en las {1} composiciones registradas.",
+  "À retenir": "Claves",
+  "Parties avec composition connue": "Partidas con composición conocida",
+  "Parties avec bans connus": "Partidas con bloqueos conocidos",
+  "L’adversaire a banni {0} et {1} dans les {2} drafts où ses bans sont connus.": "El rival bloqueó a {0} y a {1} en los {2} drafts con bloqueos conocidos.",
+  "L’adversaire a joué {0} et {1} dans les {2} compositions connues.": "El rival jugó con {0} y {1} en las {2} composiciones registradas.",
+  "Sur {0} drafts aux bans connus, l’adversaire a banni {1} et {2} {3} fois chacun.": "En {0} drafts con bloqueos conocidos, el rival bloqueó a {1} y a {2} {3} veces a cada uno.",
+  "Sur {0} compositions connues, l’adversaire a joué {1} et {2} {3} fois chacun.": "En {0} composiciones registradas, el rival jugó con {1} y {2} {3} veces con cada uno.",
+  "L’adversaire a banni {0} dans {1} des {2} drafts aux bans connus.": "El rival bloqueó a {0} en {1} de los {2} drafts con bloqueos conocidos.",
+  "L’adversaire a joué {0} dans {1} des {2} compositions connues.": "El rival jugó con {0} en {1} de las {2} composiciones registradas.",
   "Notre bilan": "Nuestro balance",
   "Bans adverses": "Bloqueos rivales",
   "Picks non confirmés": "Selecciones sin confirmar",
