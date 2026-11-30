@@ -735,6 +735,42 @@ describe("unified Games workspace", () => {
     expect(button(renderer, "Importer une partie")).toBeTruthy();
   });
 
+  it("preserves the page of matching groups when returning from a group", async () => {
+    const props = settings();
+    props.data.matchArchives = Array.from({ length: 8 }, (_, index) => ({
+      id: `series-${index}`, team_id: "team", name: `Session ${index}`, match_ids: ["one"],
+      opponent_id: index ? "helix" : "orion", opponent_name: index ? "Helix" : "Orion",
+    }));
+    const renderer = await mount("/games?view=groups", props);
+    const search = () => renderer.root.findByProps({ role: "searchbox" });
+    await act(async () => search().props.onChange({ target: { value: "helix" } }));
+    const groupButtons = () => buttons(renderer).filter(node => node.props.className === "games-group-open");
+    expect(groupButtons()).toHaveLength(5);
+    await click(renderer, "Page suivante");
+    expect(groupButtons()).toHaveLength(2);
+    const last = groupButtons()[1];
+    await act(async () => last.props.onClick());
+    expect(window.location.search).toContain("archive=series-7");
+    await click(renderer, "Tous les groupes");
+    expect(search().props.value).toBe("helix");
+    expect(groupButtons().map(node => node.props["aria-label"])).toEqual(["Ouvrir le groupe Session 6", "Ouvrir le groupe Session 7"]);
+  });
+
+  it.each([
+    ["owner", "other", null, true], ["coach", "other", "coach", true],
+    ["player", "player", "player", true], ["player", "other", "player", false],
+  ])("shows group editing and deletion only to its creator or staff (%s, %s)", async (userId, creator, role, allowed) => {
+    const props = settings();
+    props.user = { id: userId };
+    props.currentMember = role && { team_id: "team", user_id: userId, role };
+    props.data.matchArchives[0] = { ...props.data.matchArchives[0], created_by: creator };
+    const renderer = await mount("/games?view=groups", props);
+    expect(button(renderer, "Modifier le groupe Bloc scrim")).toBeUndefined();
+    await act(async () => buttons(renderer).find(node => node.props.className === "games-group-open").props.onClick());
+    expect(Boolean(button(renderer, "Modifier le groupe Bloc scrim"))).toBe(allowed);
+    expect(Boolean(button(renderer, "Supprimer le groupe Bloc scrim"))).toBe(allowed);
+  });
+
   it("opens a group, its game statistics and returns without duplicating the game list", async () => {
     const renderer = await mount("/statistiques?archive=block");
     expect(text(renderer.root)).toContain("Résultats du groupe");

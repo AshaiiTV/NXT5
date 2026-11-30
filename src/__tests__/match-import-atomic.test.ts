@@ -1335,6 +1335,10 @@ describe('team scoped and paginated match loading', () => {
 
   it('loads only one team and only participants for the requested page, with global totals', async () => {
     await seedHistory();
+    const opponent = (await database.pg.query("insert into team_opponents(team_id,name,normalized_name) values ($1,'Aurora','aurora') returning id", [teamId])).rows[0];
+    await database.pg.query(`update matches set opponent_id = $1, opponent = 'Training game 1',
+      raw = jsonb_set(raw, '{info,gameStartTimestamp}', '1789480800000'::jsonb)
+      where team_id = $2 and game_id = 'EUW1_1'`, [opponent.id, teamId]);
     const page = await loadMatchPage(teamId, { limit: 50, offset: 0 });
     const next = await loadMatchPage(teamId, { limit: 50, offset: 50 });
     expect(page.pagination).toEqual({ limit: 50, offset: 0, total: 62, hasMore: true, nextOffset: 50 });
@@ -1342,6 +1346,11 @@ describe('team scoped and paginated match loading', () => {
     expect(page.totals).toEqual({ games: 62, wins: 31, losses: 31 });
     expect(page.matches).toHaveLength(50);
     expect(next.matches).toHaveLength(12);
+    expect(page.matches.every(match => match.opponent_name === null)).toBe(true);
+    expect(next.matches.find(match => match.game_id === 'EUW1_1')).toMatchObject({
+      team_id: teamId, opponent_id: opponent.id, opponent_name: 'Aurora', opponent: 'Training game 1',
+      raw: { info: { gameStartTimestamp: 1789480800000 } }
+    });
     expect(new Set([...page.matches, ...next.matches].map(match => match.id)).size).toBe(62);
     for (const match of page.matches) {
       expect(match.team_id).toBe(teamId);
@@ -1388,7 +1397,7 @@ describe('team scoped and paginated match loading', () => {
       const expectedParticipants = (await database.pg.query(`select id, to_jsonb(match_participants) - 'raw' as summary
         from match_participants where match_id = any($1::uuid[])`, [ids])).rows;
       for (const match of page.matches) {
-        const { raw, participants, created_by_name, created_by_account, ...summary } = match;
+        const { raw, participants, opponent_name, created_by_name, created_by_account, ...summary } = match;
         expect(summary).toEqual(expectedMatches.find((row: any) => row.id === match.id).summary);
         expect(summary.future_summary_value).toEqual({ kept: [1, true, null] });
         expect(summary.reviewed_at).toBeNull();

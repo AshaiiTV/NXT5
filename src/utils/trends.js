@@ -11,12 +11,15 @@ function parseTimestamp(value) {
 
 /** Prefer when the game was played; an import date is only a last resort. */
 export function trendMatchTimestamp(match) {
+  return matchPlayedTimestamp(match) ?? parseTimestamp(match?.created_at);
+}
+
+export function matchPlayedTimestamp(match) {
   const candidates = [
     match?.raw?.info?.gameStartTimestamp,
     match?.raw?.info?.gameCreation,
     match?.game_date,
     match?.date,
-    match?.created_at,
   ];
   for (const value of candidates) {
     const timestamp = parseTimestamp(value);

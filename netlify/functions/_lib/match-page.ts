@@ -64,20 +64,23 @@ export async function loadMatchPage(teamId: string, { limit, offset }: MatchPage
               'wardCount', (d.m).raw #> '{nxt5,timelineSummary,wardCount}'
             ))),
             'info', jsonb_build_object(
+              'gameStartTimestamp', (d.m).raw #> '{info,gameStartTimestamp}',
               'gameCreation', (d.m).raw #> '{info,gameCreation}',
               'gameDuration', (d.m).duration_seconds,
               'teams', (d.m).raw #> '{info,teams}'
             )
           )) as raw,
-          users.name as created_by_name, users.account_name as created_by_account
+          users.name as created_by_name, users.account_name as created_by_account,
+          team_opponents.name as opponent_name
         from match_page matches
         cross join lateral (select matches as m offset 0) d
         left join users on users.id = matches.created_by
+        left join team_opponents on team_opponents.team_id = matches.team_id and team_opponents.id = matches.opponent_id
         order by matches.created_at desc, matches.id desc`
   ]);
   const matches = matchSummaries.map((row) => ({
     ...(row.summary || {}), raw: row.raw || {},
-    created_by_name: row.created_by_name, created_by_account: row.created_by_account
+    opponent_name: row.opponent_name, created_by_name: row.created_by_name, created_by_account: row.created_by_account
   }));
   for (const match of matches) {
     const duration = Number(match.duration_seconds || 0);

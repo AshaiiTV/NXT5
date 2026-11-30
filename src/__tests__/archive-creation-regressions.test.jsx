@@ -15,7 +15,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => { act(() => renderer?.unmount()); renderer = null; vi.resetAllMocks(); vi.unstubAllGlobals(); });
-const button = label => renderer.root.findAllByType(Button).find(node => node.props.children === label);
+const button = label => renderer.root.findAllByType(Button).find(node => node.props["aria-label"] === label || node.props.children === label);
 async function mount(count) {
   const props = { data: { teams: [{ id: "team", owner_id: "u" }], matches: Array.from({ length: count }, (_, i) => ({ id: `m${i}`, team_id: "team", game_id: `game${i}`, participants: [] })) }, selectedTeamId: "team", user: { id: "u" }, refreshAll: vi.fn(), pushToast: vi.fn(), route: { path: "/games", search: "?view=groups" } };
   await act(async () => { renderer = TestRenderer.create(<Statistics {...props} />); });
