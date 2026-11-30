@@ -53,7 +53,7 @@ const CHAPTERS = [
     hint: "Se retrouver pour jouer",
     icon: CalendarDays,
     title: "Le prochain scrim commence avant le lobby.",
-    copy: "Disponibilités, entraînements, débriefs : toute l’équipe retrouve ses rendez-vous au même endroit.",
+    copy: "Retrouve les disponibilités des joueurs et les horaires des scrims.",
     link: "Découvre l’espace équipe",
   },
 ];
@@ -64,7 +64,7 @@ const MOMENTS = [
     name: "Premier écart",
     note: "Qui récupère la prochaine vague ?",
     detail:
-      "Une question à reprendre ensemble au débrief, avec le contexte du replay.",
+      "Regardez où se trouvent les joueurs à l’arrivée de la vague.",
   },
   {
     time: "21:00",
@@ -142,33 +142,33 @@ const SESSIONS = [
     day: "Mercredi",
     short: "Mer.",
     date: "14",
-    type: "Entraînement",
+    type: "Scrim",
     name: "Scrim d’équipe",
     time: "20:00",
     end: "22:00",
     note: "Préparer les objectifs ensemble",
     staff: "Joueurs et staff",
     opponent: "Horizon contre Aurore",
-    agenda: ["20:00 · Brief & draft", "20:15 · Bloc de scrims", "21:45 · Débrief à chaud"],
+    agenda: ["20:00 · Brief & draft", "20:15 · Bloc de scrims", "21:45 · Préparation du prochain scrim"],
   },
   {
     day: "Jeudi",
     short: "Jeu.",
     date: "15",
-    type: "Débrief",
-    name: "Revoir la partie",
+    type: "Vidéo",
+    name: "Séance vidéo",
     time: "20:30",
     end: "21:15",
     note: "Reprendre une séquence du scrim",
     staff: "Joueurs et coach",
-    opponent: "Review du scrim 3",
+    opponent: "Analyse du scrim 3",
     agenda: ["20:30 · Retour des joueurs", "20:40 · Séquence à revoir", "21:05 · Consigne commune"],
   },
   {
     day: "Dimanche",
     short: "Dim.",
     date: "18",
-    type: "Entraînement",
+    type: "Scrim",
     name: "Travailler la composition",
     time: "19:00",
     end: "21:00",
@@ -223,7 +223,7 @@ function AnalysisScene() {
   MOMENTS[0]);
   return (
     <div className="ps-analysis">
-      <SceneSignature>{t("Review d’équipe")}</SceneSignature>
+      <SceneSignature>{t("Analyse de la partie")}</SceneSignature>
       <div className="ps-scene-top">
         <div>
           <span className="ps-overline">{t("Scrim 3 · Faille de l’invocateur")}</span>
@@ -290,7 +290,7 @@ function AnalysisScene() {
         <summary>
           {t("Voir le bilan détaillé")} <ChevronRight size={16} aria-hidden="true" />
         </summary>
-        {detailOpen && <DemoMatchSummary titleTag="h3" />}
+        {detailOpen && <DemoMatchSummary titleTag="h3" showCoachQuestion={false} />}
       </details>
     </div>
   );
@@ -393,7 +393,7 @@ function PlanningScene() {
           >
             <span>{t(session.short)}</span>
             <strong>{session.date}</strong>
-            <span>{t(index === 1 ? "Débrief" : "Scrim")}</span>
+            <span>{t(session.type)}</span>
             <i aria-hidden="true" />
           </button>
         ))}
@@ -453,7 +453,7 @@ function TeamScene() {
           {t("Une équipe.")}
         </h2>
         <p>
-          {t("Joueurs et staff apportent leur lecture. Le débrief devient un point de départ commun.")}
+          {t("Le top suit les vagues et le support prépare la vision.")}
         </p>
         <span className="ps-role-invitation">
           {t("Choisis un rôle pour changer de perspective")}{" "}
@@ -508,7 +508,7 @@ function TeamScene() {
         <div className="ps-shared-note" id="ps-shared-note" aria-live="polite">
           <div className="ps-shared-note-heading">
             <MessageSquare aria-hidden="true" size={20} />
-            <span>{t("Le débrief de l’équipe")}</span>
+            <span>{t("Le point de vue du joueur")}</span>
             <span className="ps-example">{t("Exemple fictif")}</span>
           </div>
           <div className="ps-shared-note-body">
@@ -551,7 +551,6 @@ export default function ProductStory({ reduced = false, motionEnabled = true, na
         <header className="ps-section-heading">
           <div>
             <h2 id="ps-product-title">{t("La suite se joue ensemble.")}</h2>
-            <p>{t("Du débrief au prochain entraînement.")}</p>
           </div>
           <MonolithePicture sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1499px) 52vw, 800px" />
         </header>

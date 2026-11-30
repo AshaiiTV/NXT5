@@ -77,7 +77,7 @@ export function PublicInformationNav({ navigate, activePath }) {
   );
 }
 
-export function LegalLinks({ navigate }) {
+export function LegalLinks({ navigate, showDebriefGuide = true }) {
   useLanguage();
   return (
     <footer className="nxt5-footer">
@@ -101,7 +101,7 @@ export function LegalLinks({ navigate }) {
               <PublicTextLink href="/fonctionnalites" navigate={navigate}>{t("Fonctionnalités")}</PublicTextLink>
               <PublicTextLink href="/demo" navigate={navigate}>{t("Démonstration")}</PublicTextLink>
               <PublicTextLink href="/guides/importer-premier-scrim" navigate={navigate}>{t("Guide d’import")}</PublicTextLink>
-              <PublicTextLink href="/guides/preparer-debrief" navigate={navigate}>{t("Guide de débrief")}</PublicTextLink>
+              {showDebriefGuide && <PublicTextLink href="/guides/preparer-debrief" navigate={navigate}>{t("Guide de débrief")}</PublicTextLink>}
               <PublicTextLink href="/contact" navigate={navigate}>{t("Contacter l’équipe")}</PublicTextLink>
               {SUPPORT_URL && <PublicTextLink href="/soutenir" navigate={navigate}>{t("Soutenir NXT5")}</PublicTextLink>}
             </nav>

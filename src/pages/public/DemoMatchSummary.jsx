@@ -36,7 +36,7 @@ function DemoGoldTimeline({ match }) {
   </div>;
 }
 
-export function DemoMatchSummary({ match = DEMO_MATCHES[2], compact = false, onOpenReview, timeline = false, detailsOpen = false, duels = false, titleTag: Title = "h2" }) {
+export function DemoMatchSummary({ match = DEMO_MATCHES[2], compact = false, onOpenReview, showCoachQuestion = true, timeline = false, detailsOpen = false, duels = false, titleTag: Title = "h2" }) {
   useLanguage();
   const gold = buildTrendSeries([match], "gold").points[0].value;
   const vision = buildTrendSeries([match], "vision").points[0].value;
@@ -50,7 +50,7 @@ export function DemoMatchSummary({ match = DEMO_MATCHES[2], compact = false, onO
       <div><dt>{t("Écart d’or final")}</dt><dd>{signed(gold)} <span>{t("or")}</span></dd></div>
     </dl>}
     <p className="demo-data-note">{t("Notre équipe − adversaires. Un écart final ne suffit pas à expliquer le résultat.")}</p>
-    <div className="demo-coach-question"><p>{t("La question du débrief")}</p><strong>{t(match.demoReview.question)}</strong></div>
+    {showCoachQuestion && <div className="demo-coach-question"><p>{t("La question du débrief")}</p><strong>{t(match.demoReview.question)}</strong></div>}
     {onOpenReview && <div className="demo-review-action"><Button type="button" icon={ArrowRight} onClick={onOpenReview}>{t("Lire le débrief")}</Button></div>}
     <ReadingDetails key={`details-${match.id}`} title={compact ? t("Autre indicateur") : t("Statistiques et joueurs")} description={compact ? t("Écart de vision") : t(duels ? "Vision, morts, joueurs et duels par poste" : "Vision, morts et résultats des cinq joueurs")} className="demo-match-details" open={detailsOpen || undefined}>
       <dl className="demo-match-metrics">

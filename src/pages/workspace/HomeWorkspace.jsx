@@ -74,7 +74,7 @@ function HomePlayerDebrief({ context, navigate, historyComplete }) {
   const groupHistoryComplete = groupHistoryAvailable(group, context.matches, historyComplete);
   const orderedSections = groupHistoryComplete ? [...sections].sort((a, b) => Number(a.source === "analysis") - Number(b.source === "analysis")) : [];
   return <section className="nxt5-home-section nxt5-home-player-debrief" aria-labelledby="nxt5-home-player-debrief-title">
-    <div className="nxt5-home-section-heading"><FileText size={20} aria-hidden="true" /><h3 id="nxt5-home-player-debrief-title">{t("Ton dernier débrief")}</h3></div>
+    <div className="nxt5-home-section-heading"><FileText size={20} aria-hidden="true" /><h3 id="nxt5-home-player-debrief-title">{t("Tes dernières notes")}</h3></div>
     {linkedPlayer ? <>
       <p className="nxt5-home-debrief-player">{t("Pour {0}", [linkedPlayer.name || linkedPlayer.riot_id || linkedPlayer.role])}</p>
       {group && <p className="nxt5-home-debrief-group">{t("Dernier groupe : {0}", [group.name || t("Groupe de parties")])}</p>}
@@ -83,8 +83,8 @@ function HomePlayerDebrief({ context, navigate, historyComplete }) {
           <summary><span><small>{section.source === "analysis" ? t("Analyse enregistrée") : t("Notes de l’équipe")}</small><strong>{section.heading}</strong></span></summary>
           <ul>{section.lines.map((line, lineIndex) => <li key={lineIndex}>{line}</li>)}</ul>
         </details>)}
-      </div> : <p className="nxt5-home-section-intro">{!group ? t("Aucun groupe de parties n’est encore disponible.") : !report ? t("Le débrief de ce groupe n’est pas encore disponible.") : t("Ce débrief ne contient pas encore de passage attribuable à ton profil.")}</p>}
-      {report && <PublicTextLink href={reportPath(report)} navigate={navigate} className="nxt5-home-text-link">{t("Relire le débrief")}<ArrowRight size={16} aria-hidden="true" /></PublicTextLink>}
+      </div> : <p className="nxt5-home-section-intro">{!group ? t("Aucun groupe de parties n’est encore disponible.") : !report ? t("Les notes de ce groupe ne sont pas encore disponibles.") : t("Aucune note de ce groupe ne concerne ton profil pour le moment.")}</p>}
+      {report && <PublicTextLink href={reportPath(report)} navigate={navigate} className="nxt5-home-text-link">{t("Ouvrir les notes")}<ArrowRight size={16} aria-hidden="true" /></PublicTextLink>}
     </> : <>
       <p className="nxt5-home-section-intro">{t("Demande au responsable de lier ton compte à ton profil pour voir tes notes.")}</p>
       <PublicTextLink href="/mon-equipe" navigate={navigate} className="nxt5-home-text-link">{t("Voir mon équipe")}<ArrowRight size={16} aria-hidden="true" /></PublicTextLink>
@@ -233,7 +233,7 @@ export default function HomeWorkspace({ data = {}, currentTeam, currentMember, u
             })}
           </ul>
         </> : <>
-          <p className="nxt5-home-section-intro">{context.importPlayers.length ? t("{0} dans l’effectif. Les premières parties et leurs débriefs apparaîtront ici.", [t(countLabel(context.importPlayers.length, "joueur"))]) : t("Les joueurs, les parties et les prochaines séances apparaîtront ici après leur ajout.")}</p>
+          <p className="nxt5-home-section-intro">{context.importPlayers.length ? t("{0} dans l’effectif. Les parties apparaîtront ici après leur import.", [t(countLabel(context.importPlayers.length, "joueur"))]) : t("Les joueurs, les parties et les prochaines séances apparaîtront ici après leur ajout.")}</p>
           <PublicTextLink href={context.canManageRoster ? "/gestion-equipe?section=roster" : "/mon-equipe"} navigate={navigate} className="nxt5-home-text-link">{context.canManageRoster ? t("Compléter l’effectif") : t("Voir mon équipe")}<ArrowRight size={16} aria-hidden="true" /></PublicTextLink>
         </>}
       </section>

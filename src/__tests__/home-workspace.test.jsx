@@ -310,7 +310,7 @@ describe("personal home debrief", () => {
     let panel = personalDebrief(renderer);
     expect(text(panel)).toContain("Historique complet à charger");
     expect(text(panel)).not.toContain("Annonce ton reset avant le dragon.");
-    expect(text(panel)).not.toContain("Ce débrief ne contient pas encore de passage attribuable à ton profil.");
+    expect(text(panel)).not.toContain("Aucune note de ce groupe ne concerne ton profil pour le moment.");
     expect(panel.findAllByType("details")).toHaveLength(0);
     expect(panel.findByType("a").props.href).toBe("/notes?report=team-report");
     // The rest of the team history may remain partial once this group is whole.
@@ -324,6 +324,7 @@ describe("personal home debrief", () => {
     const props = personalFixture();
     const renderer = await render(props);
     const panel = personalDebrief(renderer);
+    expect(text(panel.findByType("h3"))).toBe("Tes dernières notes");
     expect(text(panel)).toContain("Pour Lumen");
     expect(text(panel)).toContain("Alterna Scrim");
     expect(text(panel)).toContain("Revois ton déplacement à 14:20.");
@@ -338,6 +339,7 @@ describe("personal home debrief", () => {
     expect(text(details[0].findByType("summary"))).toContain("Notes de l’équipe");
     expect(details.map(detail => Boolean(detail.props.open))).toEqual([false, false]);
     const action = panel.findByType("a");
+    expect(text(action)).toBe("Ouvrir les notes");
     expect(action.props.href).toBe("/notes?report=team-report");
     follow(action);
     expect(props.navigate).toHaveBeenCalledWith("/notes?report=team-report");
@@ -381,7 +383,7 @@ describe("personal home debrief", () => {
     props.data.reports[0] = { ...props.data.reports[0], discord_status: "draft" };
     const renderer = await render(props);
     const panel = personalDebrief(renderer);
-    expect(text(panel)).toContain("Le débrief de ce groupe n’est pas encore disponible.");
+    expect(text(panel)).toContain("Les notes de ce groupe ne sont pas encore disponibles.");
     expect(text(panel)).not.toContain("Annonce ton reset avant le dragon.");
     expect(panel.findAllByType("details")).toHaveLength(0);
     expect(panel.findAllByType("a")).toHaveLength(0);
@@ -389,8 +391,8 @@ describe("personal home debrief", () => {
 
   it.each([
     [{ matchArchives: [] }, "Aucun groupe de parties n’est encore disponible."],
-    [{ reports: [] }, "Le débrief de ce groupe n’est pas encore disponible."],
-    [{ emptyReport: true }, "Ce débrief ne contient pas encore de passage attribuable à ton profil."],
+    [{ reports: [] }, "Les notes de ce groupe ne sont pas encore disponibles."],
+    [{ emptyReport: true }, "Aucune note de ce groupe ne concerne ton profil pour le moment."],
   ])("explains unavailable personal content without inventing observations", async (options, message) => {
     const props = personalFixture(options);
     if (options.emptyReport) props.data.reports[0] = { ...props.data.reports[0], content: "Consigne collective." };
