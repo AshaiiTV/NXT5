@@ -51,222 +51,139 @@
 .hm-skip:focus {
   transform: none;
 }
+.hm-page > .nxt5-footer {
+  --footer-gutter: var(--hm-gutter);
+  --footer-measure: calc(1720px - 2 * var(--footer-gutter));
+}
+.hm-page > .nxt5-footer::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 4rem;
+  background: url("/assets/brand/prisme/monolithe-eau.webp") center 18% / cover no-repeat;
+  opacity: .32;
+  mask-image: linear-gradient(transparent, #000 55%, transparent);
+  pointer-events: none;
+}
+.hm-page .nxt5-footer-inner { padding-bottom: max(4.5rem, env(safe-area-inset-bottom)); }
+
 .hm-header {
   position: fixed;
   z-index: 40;
   inset: 0 0 auto;
-  min-height: 100px;
-  padding: 24px var(--hm-gutter);
+  min-height: var(--hm-header-scrolled-height);
+  padding: 14px max(var(--hm-gutter), calc((100vw - 1720px) / 2 + var(--hm-gutter)));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  background: linear-gradient(#10162c90, transparent);
-  transition: background 0.3s;
+  background: linear-gradient(to bottom, #070a14e6, #070a1400);
 }
 .hm-header.is-scrolled {
-  min-height: var(--hm-header-scrolled-height);
-  padding-block: 15px;
-  background: #070a14;
-  border-bottom: 1px solid var(--nxt5-border);
+  background: var(--nxt5-bg);
+  box-shadow: 0 1px 0 var(--nxt5-border);
 }
-.hm-header-brand {
-  width: 125px;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s;
-}
-.hm-header.is-scrolled .hm-header-brand {
-  opacity: 1;
-  visibility: visible;
-}
-.hm-header-brand img {
-  display: block;
-  width: 125px;
-  height: auto;
-  filter: none;
-}
-.hm-header nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(22px, 3.2vw, 50px);
-}
-.hm-header nav > a {
+.hm-header-brand, .hm-header nav > a {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  color: var(--nxt5-text);
-  font-size: 14px;
-  font-weight: 500;
+  min-height: 44px;
 }
-.hm-header nav > a:hover {
-  color: var(--nxt5-accent);
-}
-.hm-page > .nxt5-footer {
-  margin: 0;
-  padding-inline: var(--hm-gutter);
-  padding-bottom: 88px;
-}
-.hm-header .hm-demo-link {
-  padding: 10px 18px;
-  border: 1px solid #c4b5fd99;
-  background: #070a1440;
-  border-radius: 2px;
-  color: #e4dbff;
-}
-.hm-journey {
-  height: 245svh;
-  min-height: 1600px;
-  position: relative;
-}
+.hm-header-brand img { display: block; width: 96px; height: auto; }
+.hm-header nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 42px); }
+.hm-header nav > a { gap: 8px; color: var(--nxt5-text); font-size: 14px; font-weight: 500; }
+.hm-header nav > a:hover { color: var(--nxt5-accent); }
+.hm-header .hm-demo-link { padding: 8px 14px; border: 1px solid var(--nxt5-border-strong); border-radius: var(--nxt5-radius-button); }
+
+.hm-journey { position: relative; height: 215svh; min-height: 1270px; }
 .hm-sticky {
-  height: 100svh;
-  min-height: 680px;
   position: sticky;
   top: 0;
   isolation: isolate;
   overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, .80fr) minmax(0, 1.20fr);
+  column-gap: clamp(16px, 2.3vw, 40px);
+  height: 100svh;
+  min-height: 550px;
+  padding: var(--hm-header-scrolled-height) max(var(--hm-gutter), calc((100vw - 1720px) / 2 + var(--hm-gutter))) 20px;
   background: var(--nxt5-bg);
 }
-.hm-atmosphere {
+.hm-atmosphere, .hm-horizon, .hm-clouds-front, .hm-ground-shade, .hm-cinematic-shade {
   position: absolute;
-  inset: -4%;
-  background: radial-gradient(ellipse at 73% 53%, #282440 0%, #15162e 38%, var(--nxt5-bg) 76%);
-  will-change: transform;
+  inset: 0;
+  pointer-events: none;
+}
+.hm-atmosphere {
   z-index: 0;
+  inset: 0 0 12%;
+  background: #090d1b url("/assets/brand/prisme/monolithe-horizon-1664.webp") center bottom / cover no-repeat;
+  mask-image: linear-gradient(#000 76%, transparent 100%);
+  will-change: transform;
 }
 .hm-horizon {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    #10172b00 8%,
-    #080f244d 35%,
-    #080f2466 57%,
-    #10172b00 83%
-  );
-  pointer-events: none;
   z-index: 1;
-}
-.hm-horizon::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 12%;
-  height: 26%;
-  background: url("/assets/brand/prisme/monolithe-eau.webp") center / cover no-repeat;
-  mask-image: linear-gradient(transparent, #000 28%, #000 66%, transparent);
-  opacity: .58;
-}
-.hm-signature-stage {
-  display: contents;
-}
-.hm-outline-wrap {
-  position: absolute;
-  left: 4%;
-  top: 33%;
-  width: 66%;
-  z-index: 2;
-  will-change: transform, opacity;
-  transform-origin: 80% 50%;
-  filter: drop-shadow(0 0 4px #a5b4fca0);
-}
-.hm-outline {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.hm-outline path {
-  vector-effect: non-scaling-stroke;
-}
-.hm-glass-wrap {
-  position: absolute;
-  z-index: 3;
-  width: 40%;
-  height: 58%;
-  right: 0;
-  top: 15%;
-  margin-right: 0;
-  will-change: transform, opacity;
-  transform-origin: 55% 58%;
-}
-.hm-glass-scene {
-  width: 100%;
-  height: 100%;
+  background: linear-gradient(90deg, #070a14ed 0%, #070a14b8 22%, #070a1466 42%, transparent 68%);
 }
 .hm-clouds-front {
-  position: absolute;
   z-index: 4;
-  inset: 0;
-  background: url("/assets/home-motion/atmosphere.webp") center/cover no-repeat;
-  mask-image: linear-gradient(
-    transparent 51%,
-    #000b 67%,
-    #000 79%,
-    transparent 89%
-  );
-  pointer-events: none;
-  transform-origin: 50% 70%;
-  opacity: 0.12;
+  background: url("/assets/home-motion/atmosphere.webp") center / cover no-repeat;
+  mask-image: linear-gradient(transparent 42%, #000 66%, transparent 86%);
+  opacity: .065;
   will-change: transform, opacity;
 }
 .hm-ground-shade {
-  position: absolute;
   z-index: 5;
-  inset: 0;
-  background: linear-gradient(
-    transparent 66%,
-    #070a1422 82%,
-    #070a14e8 97%,
-    var(--nxt5-bg) 100%
-  );
-  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 66%, #070a1460 83%, var(--nxt5-bg) 100%);
 }
 .hm-cinematic-shade {
-  position: absolute;
   z-index: 6;
-  inset: 0;
-  background: linear-gradient(95deg, #070a14eb, #070a1470);
+  background: linear-gradient(95deg, #070a14f2, #070a1496);
   opacity: 0;
-  pointer-events: none;
 }
-.hm-intro {
-  position: absolute;
-  bottom: 8%;
-  left: var(--hm-gutter);
-  right: var(--hm-gutter);
-  z-index: 9;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 40px;
+.hm-signature-stage {
+  position: relative;
+  z-index: 3;
+  grid-area: 1 / 2;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 8 / 3;
+  pointer-events: none;
+  transform-origin: 64% 68%;
   will-change: transform, opacity;
 }
-.hm-signature {
-  color: #c4b5fd;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .025em;
-  margin-bottom: 13px !important;
+.hm-wordmark-scene {
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  /* A broken reflection of the live canvas follows the ripples at its feet. */
+  -webkit-box-reflect: below -21% linear-gradient(
+    transparent 71%, #0000000a 72%, transparent 73.5%,
+    #00000010 75%, transparent 76%, transparent 78.4%, #0000001a 79%,
+    transparent 80.5%, #00000016 82.6%, transparent 83.4%,
+    #00000033 85.4%, transparent 86.6%, #00000024 87.3%, transparent 89%,
+    #0000002b 90%, transparent 92%
+  );
+}
+.hm-intro {
+  position: relative;
+  z-index: 9;
+  grid-area: 1 / 1;
+  align-self: center;
+  will-change: transform, opacity;
+}
+.hm-intro .hm-audience {
+  font-size: clamp(.84rem, 1.12vw, 1rem);
+  line-height: 1.5;
+  color: var(--nxt5-text-secondary);
+  margin-bottom: clamp(14px, 2.4vh, 24px);
 }
 .hm-intro h1 {
-  font-family: var(--nxt5-font-display);
-  font-style: italic;
-  font-size: clamp(48px, 4.4vw, 76px);
-  font-weight: 600;
-  letter-spacing: -.035em;
-  line-height: 1.04;
+  font: italic 600 clamp(44px, 4.65vw, 80px)/1.04 var(--nxt5-font-display);
+  letter-spacing: -.045em;
 }
-.hm-intro-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 13px;
-}
-.hm-intro-actions p {
-  font-size: 12px;
-  color: var(--nxt5-text-secondary);
-}
+.hm-intro-actions { display: flex; margin-top: clamp(22px, 3.4vh, 36px); }
 .hm-primary {
   display: inline-flex;
   justify-content: space-between;
@@ -293,27 +210,39 @@
   background: var(--nxt5-action-active) var(--nxt5-primary-gradient-active);
   transform: translateY(0);
 }
-.hm-scroll-cue {
-  position: absolute;
-  bottom: 3.4%;
-  left: 50%;
+
+.hm-hero-controls {
   z-index: 9;
+  grid-area: 2 / 1 / 3 / -1;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  transform: translateX(-50%);
-  color: var(--nxt5-text-secondary);
-  min-width: 120px;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 1px solid #92a0be52;
+}
+.hm-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   min-height: 44px;
+  color: var(--nxt5-text-secondary);
+  font-size: 13px;
 }
-.hm-scroll-cue span {
-  font-size: 10px;
-  letter-spacing: 0.06em;
+.hm-scroll-cue:hover { color: var(--nxt5-accent); }
+.hm-scroll-cue svg { width: 17px; }
+.hm-motion-toggle.nxt5-cyber-button {
+  min-height: 44px !important;
+  padding: 8px !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--nxt5-text-secondary) !important;
+  font-size: 12px !important;
+  gap: 8px;
 }
-.hm-scroll-cue:hover {
-  color: var(--nxt5-accent);
-}
+.hm-motion-toggle svg { width: 15px; height: 15px; }
+.hm-motion-toggle.nxt5-cyber-button:disabled { opacity: 1; }
 .hm-manifesto {
   position: absolute;
   z-index: 8;
@@ -353,428 +282,88 @@
   line-height: 1.7;
   opacity: 0;
 }
-.hm-motion-toggle.nxt5-cyber-button {
-  position: absolute;
-  right: 18px;
-  bottom: 16px;
-  z-index: 50;
-  min-height: 36px !important;
-  padding: 8px 12px !important;
-  font-size: 10px !important;
-  line-height: 1.3;
-  background: #070a14dc !important;
-  border-color: #c4b5fd40 !important;
-  color: var(--nxt5-text-secondary) !important;
-  gap: 8px;
-  backdrop-filter: blur(10px);
-  border-radius: 2px !important;
-}
-.hm-motion-toggle svg {
-  width: 12px;
-  height: 12px;
-}
-.hm-reduced .hm-journey {
-  height: auto;
-  min-height: 0;
-}
-.hm-reduced .hm-sticky {
-  height: 100svh;
-  min-height: 680px;
-  position: relative;
-}
-.hm-reduced .hm-manifesto {
-  display: none;
-}
-.hm-reduced .hm-page a,
-.hm-reduced a {
-  transition: none;
-}
-.hm-reduced .hm-primary:hover {
-  transform: none;
-}
-.hm-reduced .hm-atmosphere,
-.hm-reduced .hm-outline-wrap,
-.hm-reduced .hm-clouds-front,
-.hm-reduced .hm-glass-wrap {
-  will-change: auto;
-}
-@media (min-width: 1800px) {
-  .hm-intro {
-    bottom: 10%;
-  }
-}
-@media (max-width: 1000px) {
-  .hm-header {
-    min-height: 86px;
-    padding-block: 16px;
-  }
-  .hm-header nav {
-    gap: 22px;
-  }
-  .hm-header-brand {
-    width: 105px;
-  }
-  .hm-header-brand img {
-    width: 105px;
-  }
-  .hm-intro {
-    bottom: 12%;
-    gap: 25px;
-  }
-  .hm-intro h1 {
-    font-size: clamp(40px, 5vw, 50px);
-  }
-  .hm-primary {
-    gap: 24px;
-    font-size: 14px;
-    padding: 15px 20px;
-  }
+
+.hm-reduced .hm-journey, .hm-short .hm-journey { height: auto; min-height: 0; }
+.hm-reduced .hm-sticky, .hm-short .hm-sticky { position: relative; }
+.hm-reduced .hm-manifesto, .hm-short .hm-manifesto { display: none; }
+.hm-reduced .hm-atmosphere, .hm-reduced .hm-signature-stage,
+.hm-reduced .hm-clouds-front { will-change: auto; }
+
+@media (min-width: 701px) and (max-width: 1050px) {
+  .hm-sticky { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .hm-intro h1 { font-size: clamp(36px, 4.7vw, 48px); }
 }
 @media (max-width: 700px) {
-  .hm-page {
-    --hm-gutter: 24px;
-    --hm-header-scrolled-height: 78px;
-  }
-  .hm-header {
-    gap: 12px;
-    min-height: 78px;
-    padding-block: 16px;
-  }
-  .hm-header nav {
-    margin-left: auto;
-    gap: 12px;
-  }
-  .hm-header .nxt5-language-display > svg:first-child {
-    display: none;
-  }
-  .hm-header nav > a {
-    font-size: 12px;
-    gap: 7px;
-    min-height: 44px;
-  }
-  .hm-header .hm-nav-features {
-    display: none;
-  }
-  .hm-header .hm-demo-link {
-    padding: 7px 12px;
-  }
-  .hm-header-brand {
-    position: absolute;
-    width: 80px;
-    left: 24px;
-  }
-  .hm-header-brand img {
-    width: 80px;
-  }
-  .hm-header.is-scrolled nav > a:not(.hm-demo-link) {
-    display: none;
-  }
-  .hm-header.is-scrolled nav {
-    max-width: calc(100% - 96px);
-  }
-  .hm-journey {
-    height: 210svh;
-    min-height: 1300px;
-  }
+  .hm-page { --hm-gutter: clamp(17px, 5.6vw, 30px); --hm-header-scrolled-height: 70px; }
+  .hm-header { gap: 8px; padding-block: 9px; background: linear-gradient(#070a14ef, #070a1470, transparent); }
+  .hm-header-brand img { width: 64px; }
+  .hm-header nav { gap: clamp(8px, 2.5vw, 18px); }
+  .hm-header nav > a { font-size: 12px; gap: 4px; white-space: nowrap; }
+  .hm-header .hm-nav-features, .hm-header .nxt5-language-display > svg:first-child { display: none; }
+  .hm-header .hm-demo-link { padding: 5px 8px; }
+  .hm-header .hm-demo-link svg { width: 14px; }
+  .hm-journey { height: 195svh; }
   .hm-sticky {
-    min-height: 640px;
+    grid-template: minmax(0, 1fr) auto auto minmax(0, .8fr) auto / minmax(0,1fr);
+    gap: clamp(12px, 2svh, 20px);
+    min-height: 590px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
+  .hm-signature-stage {
+    grid-area: 2 / 1;
+    justify-self: center;
+    width: min(96vw, 570px);
+  }
+  .hm-intro { grid-area: 3 / 1; margin-top: clamp(26px, 5svh, 48px); }
+  .hm-intro .hm-audience { margin-bottom: 8px; font-size: 13px; }
+  .hm-intro h1 { font-size: clamp(32px, 8.5vw, 47px); }
+  .hm-intro-actions { margin-top: 16px; }
+  .hm-primary { min-height: 48px; padding: 12px 18px; gap: 30px; font-size: 14px; }
+  .hm-hero-controls { grid-area: 5 / 1; padding-top: 4px; }
+  .hm-horizon { background: linear-gradient(to bottom, #070a1433 4%, transparent 38%, #070a1444 55%, #070a14e8 76%, var(--nxt5-bg) 97%); }
   .hm-atmosphere {
-    inset: -2% -65%;
-    background-position: center;
+    /* This plate is 768 × 880. Its waterline sits 28% above the
+       bottom, about 32vw, while the sculpture's foot is 10% above its box. */
+    grid-area: 2 / 1 / 3 / 2;
+    inset: auto calc(50% - 50vw) calc(10% - 32vw);
+    aspect-ratio: 768 / 880;
+    background-image: url("/assets/brand/prisme/monolithe-horizon-mobile.webp");
+    mask-image: linear-gradient(transparent, #000 15%, #000 78%, transparent);
   }
-  .hm-clouds-front {
-    inset: 0 -65%;
-    mask-image: linear-gradient(
-      transparent 35%,
-      #0008 50%,
-      #000a 63%,
-      transparent 73%
-    );
-  }
-  .hm-ground-shade {
-    background: linear-gradient(
-      transparent 37%,
-      #070a1420 53%,
-      #070a14ee 76%,
-      var(--nxt5-bg) 100%
-    );
-  }
-  .hm-horizon::after {
-    bottom: 30%;
-    height: 18%;
-    opacity: .43;
-  }
-  .hm-intro {
-    bottom: 11%;
-    display: block;
-  }
-  .hm-signature {
-    font-size: 13px;
-    margin-bottom: 13px !important;
-  }
-  .hm-intro h1 {
-    font-size: clamp(36px, 7.3vw, 44px);
-    line-height: 1.06;
-  }
-  .hm-intro-actions {
-    align-items: flex-start;
-    gap: 9px;
-    margin-top: 25px;
-  }
-  .hm-primary {
-    min-height: 52px;
-    font-size: 14px;
-    gap: 30px;
-    padding: 14px 20px;
-  }
-  .hm-intro-actions p {
-    font-size: 13px;
-  }
-  .hm-scroll-cue {
-    bottom: 3%;
-    left: auto;
-    right: 24px;
-    transform: none;
-    min-width: 44px;
-    align-items: flex-end;
-  }
-  .hm-scroll-cue span {
-    display: none;
-  }
-  .hm-manifesto {
-    inset: 15% 24px 15%;
-  }
-  .hm-manifesto > p {
-    font-size: clamp(36px, 10.3vw, 72px);
-  }
-  .hm-manifesto-note {
-    font-size: 14px;
-    margin-top: 28px !important;
-    max-width: 275px;
-  }
-  .hm-motion-toggle.nxt5-cyber-button {
-    font-size: 9px !important;
-    min-height: 44px !important;
-    bottom: 10px;
-    right: 12px;
-  }
-  .hm-reduced .hm-sticky {
-    min-height: 640px;
-  }
+  .hm-ground-shade { background: linear-gradient(0deg, var(--nxt5-bg), transparent 45%); }
+  .hm-manifesto { inset: 14% var(--hm-gutter); }
+  .hm-manifesto > p { font-size: clamp(40px, 11vw, 72px); }
+  .hm-manifesto-note { font-size: 14px; margin-top: 22px !important; }
 }
-@media (max-width: 360px) {
-  .hm-page {
-    --hm-gutter: 19px;
-  }
-  .hm-primary {
-    gap: 22px;
-  }
-  .hm-header {
-    padding-inline: 19px;
-  }
-  .hm-header nav {
-    gap: 13px;
-  }
-  .hm-header-brand {
-    left: 19px;
-  }
-}
-@media (max-width: 359px) {
-  .hm-header nav {
-    gap: 8px;
-  }
-  .hm-header nav > a {
-    font-size: 11px;
-    white-space: nowrap;
-  }
-  .hm-header .hm-demo-link {
-    gap: 5px;
-    padding-inline: 8px;
-  }
-}
-@media (max-height: 680px) and (min-width: 701px) {
-  .hm-sticky {
-    min-height: 560px;
-  }
-  .hm-intro {
-    bottom: 9%;
-  }
-  .hm-intro h1 {
-    font-size: clamp(32px, 3.5vw, 44px);
-  }
-  .hm-signature {
-    font-size: 10px;
-  }
-  .hm-header {
-    min-height: 75px;
-    padding-block: 12px;
-  }
-  .hm-manifesto > p {
-    font-size: clamp(48px, 7.2vw, 100px);
-  }
-  .hm-manifesto-note {
-    margin-top: 20px !important;
-    font-size: 14px;
-  }
-  .hm-scroll-cue {
-    bottom: 2%;
-  }
-}
-@media (max-width: 700px) {
-  .hm-outline path {
-    stroke-width: 1.5px;
-  }
-  .hm-outline-wrap {
-    left: 3%;
-    width: 76%;
-    top: 13%;
-  }
-  .hm-glass-wrap {
-    width: 88%;
-    right: -5%;
-    top: 11%;
-    height: 65%;
-  }
-  .hm-scroll-cue {
-    bottom: 4.5%;
-    right: auto;
-    left: 24px;
-    align-items: flex-start;
-  }
-}
-/* Tall narrow phones (375 × 812): a smaller sculpture lifts the title and the main
-   action higher in the first screen, keeping NXT top-left and the 5 below it on the
-   right without touching the T. Shorter screens keep the approved composition. */
-@media (max-width: 399px) and (min-height: 780px) {
-  .hm-glass-wrap {
-    width: 76%;
-    top: 15%;
-    height: 46%;
-  }
-  .hm-intro {
-    top: 55%;
-    bottom: auto;
-  }
-}
-@media (max-width: 340px) {
-  .hm-outline-wrap {
-    top: 12%;
-  }
-  .hm-glass-wrap {
-    width: 78%;
-    height: 55%;
-    top: 13%;
-  }
-  /* Wrapped translations grow below the signature, clear of the sculpture. */
-  .hm-intro {
-    top: 59.5%;
-    bottom: auto;
-  }
-  .hm-scroll-cue {
-    display: none;
-  }
-}
-.hm-short .hm-journey {
-  height: auto;
-  min-height: 0;
-}
-.hm-short .hm-sticky {
-  position: relative;
-  height: 640px;
-  min-height: 0;
-}
-.hm-short .hm-manifesto {
-  display: none;
+@media (max-width: 370px) {
+  .hm-header-brand img { width: 48px; }
+  .hm-header { gap: 4px; }
+  .hm-header nav { gap: 6px; }
+  .hm-header nav > a { font-size: 11px; }
+  .hm-header .hm-demo-link { padding-inline: 9px; }
+  .hm-header .hm-demo-link svg { display: none; }
+  .hm-scroll-cue { gap: 6px; font-size: 12px; }
+  .hm-motion-toggle.nxt5-cyber-button { padding-inline: 0 !important; }
+  .hm-hero-controls { gap: 6px; }
 }
 @media (max-height: 600px) and (min-width: 600px) {
-  .hm-short .hm-sticky {
-    height: max(390px, 100svh);
+  .hm-atmosphere {
+    grid-area: auto;
+    aspect-ratio: auto;
+    inset: 0 0 10%;
+    background-image: url("/assets/brand/prisme/monolithe-horizon-1664.webp");
   }
-  .hm-short .hm-glass-wrap {
-    transform-origin: 50% 100%;
-  }
-  .hm-short .hm-intro {
-    display: flex;
-    align-items: flex-end;
-    bottom: 12%;
-    gap: 25px;
-  }
-  .hm-short .hm-intro h1 {
-    font-size: clamp(28px, 4vw, 36px);
-  }
-  .hm-short .hm-signature {
-    font-size: 9px;
-  }
-  .hm-short .hm-intro-actions {
-    margin-top: 0;
-  }
-  .hm-short .hm-intro-actions p {
-    max-width: 180px;
-    text-align: center;
-  }
+  .hm-horizon { background: linear-gradient(90deg, #070a14dd 0%, #070a1488 38%, transparent 70%); }
+  .hm-sticky { min-height: 365px; grid-template: minmax(0,1fr) auto / minmax(0,.92fr) minmax(0,1.08fr); gap: 16px; padding-bottom: 6px; }
+  .hm-signature-stage { grid-area: 1 / 2; width: 100%; }
+  .hm-intro { grid-area: 1 / 1; margin-top: 0; }
+  .hm-intro .hm-audience { margin-bottom: 6px; font-size: 12px; }
+  .hm-intro h1 { font-size: clamp(27px, 3.8vw, 40px); }
+  .hm-intro-actions { margin-top: 12px; }
+  .hm-primary { min-height: 44px; padding: 10px 16px; font-size: 14px; }
+  .hm-hero-controls { grid-area: 2 / 1 / 3 / -1; padding-top: 1px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hm-page * {
-    scroll-behavior: auto !important;
-    transition: none !important;
-    animation: none !important;
-  }
-  .hm-primary:hover {
-    transform: none;
-  }
+  .hm-page * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
-
-/* Both renderers share one aspect ratio: drifting the model on scroll is
-   independent from the resting joint between the glass and the bar of the T. */
-@media (min-width: 701px), (min-width: 600px) and (max-height: 600px) {
-  .hm-signature-stage {
-    display: block;
-    position: absolute;
-    z-index: 3;
-    width: min(94vw, 156svh);
-    aspect-ratio: 3.25;
-    left: 53%;
-    top: 43%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-  }
-  .hm-signature-stage .hm-outline-wrap {
-    left: 0;
-    top: auto;
-    bottom: 8%;
-    width: 71.5%;
-  }
-  .hm-signature-stage .hm-glass-wrap {
-    inset: auto auto 2.5% 60%;
-    width: 34%;
-    height: 100%;
-    scale: none;
-  }
-}
-@media (min-width: 600px) and (max-height: 600px) {
-  .hm-short .hm-signature-stage {
-    top: 41%;
-    width: min(80vw, 134svh);
-  }
-}
-
-/* Keep the motion control compact on phones and short screens. */
-@media (max-width: 700px), (max-height: 600px) {
-  .hm-motion-toggle.nxt5-cyber-button {
-    width: 44px;
-    min-height: 44px !important;
-    padding: 0 !important;
-    justify-content: center;
-    gap: 0;
-  }
-  .hm-motion-toggle svg { width: 18px; height: 18px; }
-  .hm-motion-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
+.hm-reduced .hm-primary:hover { transform: none; }

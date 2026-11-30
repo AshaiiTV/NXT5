@@ -3,21 +3,34 @@ import { subscribeGlassPointer } from "./glass-pointer.js";
 import { afterLoadAndIdle, engineConstrained, subscribeEngineConstraints } from "./glass-engine-gate.js";
 import "./glass-scene.css";
 
-let engineModule;
-const loadEngine = () => engineModule ??= import("../../pages/home/glass-scene.js").catch(error => {
-  engineModule = undefined;
-  throw error;
-});
+const CLASSIC_FIVE = {
+  load: () => import("../../pages/home/glass-scene.js").then(module => module.createGlassScene),
+  poster: "/assets/brand/prisme/classic-poster.webp",
+  srcSet: "/assets/brand/prisme/classic-poster.webp 729w, /assets/brand/prisme/classic-poster@2x.webp 1458w, /assets/brand/prisme/classic-poster@3x.webp 2187w",
+  sizes: "(max-width: 760px) 90vw, (max-width: 1600px) 50vw, 900px",
+  width: 729,
+  height: 665,
+};
+
+const SIGNATURE = {
+  load: () => import("../../pages/home/wordmark-scene.js").then(module => module.createWordmarkScene),
+  poster: "/assets/brand/prisme/monolithe-signature-3d-960.webp",
+  srcSet: "/assets/brand/prisme/monolithe-signature-3d-960.webp 960w, /assets/brand/prisme/monolithe-signature-3d-1920.webp 1920w",
+  sizes: "(max-width: 700px) 96vw, (max-width: 1720px) 57vw, 960px",
+  width: 960,
+  height: 360,
+};
 
 // Start a scene shortly before it scrolls into view so its first frame is ready on arrival.
 const NEAR_VIEWPORT = "200px 0px";
 
 /**
- * One sculpture and motion system for every NXT5 scene, at every viewport size.
+ * The hero wordmark and the standalone 5 share one rendering lifecycle.
  * The poster is painted first (LCP); three.js only loads after `load` and idle time,
  * near the viewport, and never with reduced motion, data saving, a slow network or little memory.
  */
-export default function GlassScene({ className = "", posterClassName = "", canvasClassName = "", motionEnabled = true, priority = false }) {
+export default function GlassScene({ className = "", posterClassName = "", canvasClassName = "", motionEnabled = true, priority = false, variant = "five" }) {
+  const model = variant === "wordmark" ? SIGNATURE : CLASSIC_FIVE;
   const sceneRef = useRef(null);
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);
@@ -88,11 +101,10 @@ export default function GlassScene({ className = "", posterClassName = "", canva
       };
 
       afterLoadAndIdle(request.abort.signal)
-        .then(() => (isCurrent() ? loadEngine() : null))
-        .then(async engine => {
-          if (!engine || !isCurrent()) return;
-          const { createGlassScene } = engine;
-          const scene = await createGlassScene({
+        .then(() => (isCurrent() ? model.load() : null))
+        .then(async createScene => {
+          if (!createScene || !isCurrent()) return;
+          const scene = await createScene({
             canvas,
             signal: request.abort.signal,
             onReady: () => { if (isCurrent()) setReady(true); },
@@ -113,12 +125,31 @@ export default function GlassScene({ className = "", posterClassName = "", canva
         });
     };
 
-    const unsubscribePointer = subscribeGlassPointer((x, y) => {
-      if (active()) {
-        pointer = [x, y];
-        controller?.setPointer(x, y);
-      }
-    });
+    const setPointer = (x, y) => {
+      if (!active()) return;
+      pointer = [x, y];
+      controller?.setPointer(x, y);
+    };
+    const unsubscribePointer = subscribeGlassPointer(setPointer);
+
+    // The decorative wordmark follows a finger locally. Native vertical scrolling
+    // and pinch zoom still take precedence and cancel the gesture.
+    const touchPosition = event => {
+      if (event.pointerType !== "touch" || !event.isPrimary) return;
+      const { left, top, width, height } = element.getBoundingClientRect();
+      if (!width || !height) return;
+      const normalize = value => Math.max(-1, Math.min(1, value * 2 - 1));
+      setPointer(normalize((event.clientX - left) / width), normalize((event.clientY - top) / height));
+    };
+    const releaseTouch = event => {
+      if (event.pointerType === "touch") setPointer(0, 0);
+    };
+    if (model === SIGNATURE) {
+      element.addEventListener("pointerdown", touchPosition, { passive: true });
+      element.addEventListener("pointermove", touchPosition, { passive: true });
+      element.addEventListener("pointerup", releaseTouch);
+      element.addEventListener("pointercancel", releaseTouch);
+    }
     const preferences = new MutationObserver(update);
     preferences.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     const unsubscribeConstraints = subscribeEngineConstraints(update);
@@ -136,6 +167,12 @@ export default function GlassScene({ className = "", posterClassName = "", canva
       disposed = true;
       currentRequest?.abort.abort();
       unsubscribePointer();
+      if (model === SIGNATURE) {
+        element.removeEventListener("pointerdown", touchPosition);
+        element.removeEventListener("pointermove", touchPosition);
+        element.removeEventListener("pointerup", releaseTouch);
+        element.removeEventListener("pointercancel", releaseTouch);
+      }
       unsubscribeConstraints();
       preferences.disconnect();
       intersection?.disconnect();
@@ -144,16 +181,15 @@ export default function GlassScene({ className = "", posterClassName = "", canva
       document.removeEventListener("visibilitychange", update);
       controller?.dispose();
     };
-  }, [motionEnabled]);
+  }, [model, motionEnabled]);
 
   return (
     <div ref={sceneRef} className={`nxt5-glass-scene ${className}${ready ? " is-ready" : ""}`} aria-hidden="true">
-      <img className={`nxt5-glass-poster ${posterClassName}`} src="/assets/brand/prisme/classic-poster.webp"
-        srcSet="/assets/brand/prisme/classic-poster.webp 729w, /assets/brand/prisme/classic-poster@2x.webp 1458w, /assets/brand/prisme/classic-poster@3x.webp 2187w"
-        sizes="(max-width: 760px) 90vw, (max-width: 1600px) 50vw, 900px"
-        width="729" height="665" alt="" decoding="async" draggable="false"
+      <img className={`nxt5-glass-poster ${posterClassName}`} src={model.poster}
+        srcSet={model.srcSet} sizes={model.sizes}
+        width={model.width} height={model.height} alt="" decoding="async" draggable="false"
         fetchPriority={priority ? "high" : undefined} loading={priority ? "eager" : undefined} />
-      <canvas ref={canvasRef} className={`nxt5-glass-canvas ${canvasClassName}`} width="729" height="665" />
+      <canvas ref={canvasRef} className={`nxt5-glass-canvas ${canvasClassName}`} width={model.width} height={model.height} />
     </div>
   );
 }
