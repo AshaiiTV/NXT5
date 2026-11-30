@@ -1040,48 +1040,46 @@
   background: #d898d8;
 }
 .ps-final {
+  --ps-final-photo: url("/assets/brand/prisme/monolithe-horizon-1664.webp");
   position: relative;
   isolation: isolate;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template: "copy sculpture actions" auto / minmax(0, 1.6fr) minmax(0, .8fr) auto;
   align-items: center;
-  gap: 50px;
-  padding-block: 74px 90px;
-  border-top: 1px solid #c4b5fd29;
-  overflow: hidden;
-}
-.ps-final > div:not(.ps-final-track) {
-  position: relative;
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+  padding-block: clamp(2.25rem, 4vw, 4.5rem);
+  border-top: 1px solid var(--ps-line);
+  background-color: var(--nxt5-bg);
 }
 .ps-final::before {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 0;
-  z-index: -2;
   pointer-events: none;
   background:
-    linear-gradient(90deg, #070a14 8%, #070a1466 70%, #070a14aa),
-    url("/assets/home-motion/atmosphere.webp") center 58% / cover;
-  opacity: 0.7;
-  mask-image: linear-gradient(transparent, #000 35%, #000 75%, transparent);
+    linear-gradient(90deg, #070a14eb 4%, #070a1499 40%, #070a1429 70%, #070a1470),
+    var(--ps-final-photo) center 74% / cover no-repeat;
+  mask-image: linear-gradient(transparent, #000 22%, #000 73%, transparent);
 }
-.ps-final > div > p {
-  color: #c4b5fd;
-  font-size: 15px;
-  margin-bottom: 20px;
+.ps-final-copy { grid-area: copy; }
+.ps-final-copy > p {
+  color: var(--ps-violet);
+  font-size: var(--nxt5-font-ui);
+  margin-bottom: 1rem;
 }
 .ps-final h2 {
-  font-size: clamp(36px, 5.3vw, 76px);
-  line-height: 1.06;
+  font-size: clamp(2.75rem, 4.65vw, 4.75rem);
+  line-height: 1.05;
   font-weight: 600;
-  letter-spacing: -0.055em;
+  letter-spacing: -.05em;
 }
 .ps-final-actions {
+  grid-area: actions;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 15px;
-  flex-shrink: 0;
+  gap: .5rem;
 }
 .ps-primary {
   display: inline-flex;
@@ -1106,15 +1104,11 @@
   background: var(--nxt5-action-active) var(--nxt5-primary-gradient-active);
 }
 .ps-final-track {
-  position: absolute;
-  z-index: -1;
-  width: 500px;
-  height: 540px;
-  top: -80px;
-  right: 17%;
+  grid-area: sculpture;
+  justify-self: center;
+  width: min(100%, 16.5rem);
+  aspect-ratio: 1;
   pointer-events: none;
-  opacity: 0.38;
-  mask-image: linear-gradient(#000 45%, transparent 98%);
 }
 .ps-final-glass { width: 100%; height: 100%; }
 @keyframes ps-copy-in {
@@ -1303,13 +1297,13 @@
     min-height: 190px;
   }
   .ps-final {
-    padding-block: 58px 68px;
-    gap: 28px;
+    grid-template: "copy sculpture" auto "actions sculpture" auto / minmax(0, 1.4fr) minmax(8rem, .65fr);
+    gap: 1.25rem 2rem;
   }
   .ps-final h2 {
     font-size: 47px;
   }
-  .ps-final > div > p {
+  .ps-final-copy > p {
     font-size: 13px;
   }
   .ps-primary {
@@ -1337,8 +1331,7 @@
 }
 @media (max-width: 580px) {
   .ps-product,
-  .ps-team,
-  .ps-final {
+  .ps-team {
     padding-inline: 24px;
   }
   .ps-product {
@@ -1666,12 +1659,13 @@
     flex-shrink: 0;
   }
   .ps-final {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-block: 44px 55px;
-    gap: 30px;
+    --ps-final-photo: url("/assets/brand/prisme/monolithe-horizon-mobile.webp");
+    grid-template: "copy copy" auto "actions sculpture" auto / minmax(0, 1fr) minmax(5rem, 27%);
+    gap: 1.25rem .75rem;
+    padding-block: 2.25rem 1.75rem;
   }
-  .ps-final > div > p {
+  .ps-final::before { background-position: center, center 72%; }
+  .ps-final-copy > p {
     font-size: 12px;
     margin-bottom: 17px;
   }
@@ -1689,19 +1683,14 @@
   .ps-final-actions .ps-text-link {
     font-size: 13px;
   }
-  .ps-final-track {
-    width: 280px;
-    top: -85px;
-    right: -65px;
-    opacity: 0.24;
-  }
 }
 @media (max-width: 359px) {
   .ps-product,
-  .ps-team,
-  .ps-final {
+  .ps-team {
     padding-inline: 18px;
   }
+  .ps-final h2 { font-size: 2rem; }
+  .ps-final-actions .ps-primary { gap: .625rem; padding-inline: .75rem; }
   .ps-scene {
     padding-inline: 13px;
   }

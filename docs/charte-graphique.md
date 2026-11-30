@@ -23,7 +23,7 @@ NXT5 accompagne les équipes et les coachs de League of Legends dans trois momen
 
 | Situation | Ce que le lecteur doit retenir | Choix de mise en page |
 | --- | --- | --- |
-| Un joueur découvre NXT5 | Le nom et l’univers compétitif de la marque | Une sculpture dominante, un message court, de l’air autour du sujet. |
+| Un joueur découvre NXT5 | Le nom et l’univers compétitif de la marque | Sur ordinateur, titre et action à gauche, sculpture dans la lumière à droite. Sur téléphone, la scène précède le titre et son action. |
 | Un coach présente une analyse | La partie, un fait de jeu et la décision qui en découle | Une capture ou des données datées, des chiffres alignés et des annotations courtes. |
 | Une équipe prépare sa prochaine séance | L’action à entreprendre et qui elle concerne | Identité de l’équipe en premier, libellés concrets, un bouton principal dans le groupe d’actions. |
 
@@ -172,7 +172,7 @@ Dans le produit, un badge, un titre et un bouton ne doivent pas répéter la mê
 
 ### Construire un écran
 
-1. **Accueil public.** Garder la scène historique du 5 en vraie 3D et sa réponse au pointeur et au défilement. La ligature NXT vient au contact du volume mobile. Sur téléphone, NXT s’aligne en haut à gauche, le grand 5 en dessous à droite, puis l’introduction et son action. À 320 px, le titre et le 5 gardent chacun leur espace. La photographie Monolithe signe une campagne ou une ouverture éditoriale.
+1. **Accueil public.** Garder la scène historique du 5 en vraie 3D et sa réponse au pointeur et au défilement. La ligature NXT vient au contact du volume mobile. Sur téléphone, NXT s’aligne en haut à gauche, le grand 5 en dessous à droite, puis l’introduction et son action. À 320 px, le titre et le 5 gardent chacun leur espace. Le décor de pluie et d’eau à lumière adoucie accompagne le volume interactif et le poster. Le titre et « Créer mon espace » se lisent ensemble sur une zone nuit.
 2. **Espace connecté.** Donner le premier rôle à l’équipe, au joueur ou à la partie. Placer le titre et l’action dans le même axe que les données. Utiliser une surface de lecture opaque pour les notes, les tableaux et les formulaires. Pour un cadre d’introduction, une seule arête ou une facette périphérique, à 4–10 % de lavande, suffit.
 3. **Importer.** Reprendre la petite signature couleur, les états et l’action principale. Respecter les espaces Exporter, Collecte automatique, Historique et Paramètres, leur propre navigation et leurs dimensions. Vérifier la fenêtre étroite sur les plateformes concernées. Les fournisseurs d’identité portent leurs signes officiels.
 
@@ -730,7 +730,7 @@ Sur mobile, conserver les noms et les actions entiers, permettre le retour à la
 
 ### Pages d’information et pied de page
 
-Évolution autorisée le 14 septembre 2026 : limiter le footer à trois accès textuels, sans boutons encadrés ni succession de sept titres : « Cadre légal », « Données & cookies » et « Réseaux & contact ». Conserver la signature discrète et la mention de non-affiliation à Riot Games.
+Évolution autorisée le 14 septembre 2026 : limiter le footer à trois accès textuels, sans boutons encadrés ni succession de sept titres : « Cadre légal », « Données & cookies » et « Réseaux & contact ». Aligner la petite signature et ces trois liens sur la grille de la page. « Découvrir NXT5 » regroupe les guides et destinations complémentaires dans un volet natif. La gestion des cookies et la mention de non-affiliation à Riot Games restent visibles. Sur l’accueil, les reflets de l’eau s’atténuent sous les commandes.
 
 - La navigation publique reprend ces trois rubriques et indique la rubrique courante. Mentions légales, CGU et règlement restent accessibles dans Cadre légal ; confidentialité et cookies partagent leur navigation. Toutes les adresses existantes restent disponibles et les textes juridiques ne sont pas modifiés par cette évolution visuelle.
 - Les documents présentent une introduction ouverte, une navigation latérale sur grand écran, un sommaire repliable et un seul `Surface` de lecture. Les sections numérotées sont séparées par des filets ; le texte courant reste à 16 px, de graisse normale, avec une longueur de ligne maîtrisée. Sur mobile, la navigation précède le document sans colonne latérale.
