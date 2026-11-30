@@ -3,6 +3,7 @@ import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
 import React, { useEffect, useState } from "react";
 import { BarChart3, Crown, Settings, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { positionIconPath } from "../../utils/roster.js";
 import { cx } from "../../app/helpers.js";
 import "./brand.css";
 
@@ -97,12 +98,9 @@ export function RoleIcon({ role, className = "h-7 w-7", lightweight = false }) {
     const Icon = staffIcon;
     return <Icon className={cx("text-cyan-100", className)} />;
   }
-  const key = { TOP: "top", JGL: "jungle", MID: "middle", ADC: "bottom", SUP: "utility" }[roleKey];
-  if (!key) return <Users className={cx("text-slate-300", className)} />;
-  const sources = [
-    `/assets/roles/position-${key}.svg`,
-  ];
-  const source = sources[sourceIndex];
+  const position = positionIconPath(roleKey);
+  if (!position) return <Users className={cx("text-slate-300", className)} />;
+  const source = sourceIndex === 0 && position;
   if (!source) return <span className={cx("inline-flex items-center justify-center text-[0.62rem] font-black text-cyan-100", className)}>{roleKey}</span>;
   return <img src={source} alt={roleKey} className={cx("nxt5-role-icon object-contain", className)} loading="lazy" decoding="async" onError={() => setSourceIndex((index) => index + 1)} />;
 }
