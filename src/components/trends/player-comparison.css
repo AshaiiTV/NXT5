@@ -13,7 +13,7 @@
 .player-comparison-toolbox, .player-comparison-results { min-width: 0; }
 .player-comparison-toolbox { padding: 0 32px 24px; }
 .player-comparison-filter-toggle, .player-comparison-mobile-scope { display: none; }
-.player-comparison-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.player-comparison-controls { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; }
 .player-comparison-controls > * { min-width: 0; }
 .player-comparison-filter-help { margin-top: 8px; color: var(--nxt5-muted); font-size: var(--nxt5-font-small); line-height: 1.6; }
 .player-comparison-shortcuts { display: flex; gap: 6px; overflow-x: auto; padding: 4px 4px 8px; margin: 18px -4px -8px; scrollbar-width: thin; }
@@ -113,7 +113,7 @@ html.nxt5-low-gpu .player-comparison :is(button, .player-comparison-tower-reflec
   .player-comparison-mobile-scope { display: block; margin-top: 8px; color: var(--nxt5-muted); font-size: var(--nxt5-font-small); overflow-wrap: anywhere; }
   .player-comparison-filter-panel { display: none; margin-top: 16px; }
   .player-comparison-filter-panel[data-expanded="true"] { display: block; }
-  .player-comparison-controls { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .player-comparison-controls { grid-auto-flow: row; gap: 12px; }
   .player-comparison-results { padding: 0 10px 20px; }
   .player-comparison-chart { padding: 24px 16px 16px; }
   .player-comparison-caption h4 { font-size: 26px; }

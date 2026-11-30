@@ -86,7 +86,7 @@ function GlassTower({ amount, id }) {
   </svg>;
 }
 
-export function PlayerComparison({ matches = EMPTY, players = EMPTY, categories = EMPTY, category = "", onCategoryChange }) {
+export function PlayerComparison({ matches = EMPTY, players = EMPTY, categories = EMPTY, category = "", onCategoryChange, subsection }) {
   useLanguage();
   const locale = getLocale();
   const id = useId();
@@ -97,10 +97,11 @@ export function PlayerComparison({ matches = EMPTY, players = EMPTY, categories 
   const plotRef = useRef(null);
   const [plotOverflows, setPlotOverflows] = useState(false);
   const model = useMemo(() => buildPlayerComparison(matches, players), [matches, players]);
-  const theme = THEMES.find((item) => item.id === themeId) || THEMES[0];
+  const theme = THEMES.find((item) => item.id === (subsection || themeId)) || THEMES[0];
   const visibleMetrics = METRICS.filter((item) => theme.metrics.includes(item.id));
-  const shortcuts = themeId === "all" ? QUICK_METRICS : theme.metrics;
-  const metric = METRICS.find((item) => item.id === metricId) || METRICS[0];
+  const tableMetrics = subsection ? METRICS : visibleMetrics;
+  const shortcuts = theme.id === "all" ? QUICK_METRICS : theme.metrics;
+  const metric = visibleMetrics.find((item) => item.id === metricId) || visibleMetrics[0];
   const MetricIcon = METRIC_ICONS[metric.id];
   const changeTheme = (nextId) => {
     const nextTheme = THEMES.find((item) => item.id === nextId);
@@ -144,7 +145,7 @@ export function PlayerComparison({ matches = EMPTY, players = EMPTY, categories 
     <header className="player-comparison-heading">
       <div className="player-comparison-heading-copy">
         <h3 id={`${id}-title`}><span className="player-comparison-heading-icon"><BarChart3 aria-hidden="true" /></span>{t("Comparer les joueurs")}</h3>
-        <p>{t("Vision, combat et farm : les contributions de chacun sur la sélection actuelle.")}</p>
+        {!subsection && <p>{t("Vision, combat et farm : les contributions de chacun sur la sélection actuelle.")}</p>}
       </div>
       <div className="player-comparison-sample"><span><UsersRound aria-hidden="true" />{t(model.players.length === 1 ? "{0} joueur" : "{0} joueurs", [model.players.length])}</span><span>{t(model.games === 1 ? "{0} partie sélectionnée" : "{0} parties sélectionnées", [model.games])}</span></div>
     </header>
@@ -160,9 +161,9 @@ export function PlayerComparison({ matches = EMPTY, players = EMPTY, categories 
           {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </SelectInput>}
         {model.players.length > 0 && <>
-        <SelectInput label="Thème des statistiques" value={theme.id} onChange={changeTheme}>
+        {!subsection && <SelectInput label="Thème des statistiques" value={theme.id} onChange={changeTheme}>
           {THEMES.map((item) => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
-        </SelectInput>
+        </SelectInput>}
         <SelectInput label="Statistique" value={metric.id} onChange={setMetricId}>
           {visibleMetrics.map((item) => <option key={item.id} value={item.id}>{t(item.label)}</option>)}
         </SelectInput>
@@ -170,7 +171,7 @@ export function PlayerComparison({ matches = EMPTY, players = EMPTY, categories 
       </div>}
       {onCategoryChange && <p id={`${id}-category-help`} className="player-comparison-filter-help">{t("La catégorie et la période d’analyse définissent les parties comparées.")}</p>}
     </div>
-      {model.players.length > 0 && <div className="player-comparison-shortcuts" role="group" aria-label={t(themeId === "all" ? "Statistiques principales" : "Statistiques du thème")}>
+      {!subsection && model.players.length > 0 && <div className="player-comparison-shortcuts" role="group" aria-label={t(theme.id === "all" ? "Statistiques principales" : "Statistiques du thème")}>
         {shortcuts.map((key) => {
           const Icon = METRIC_ICONS[key];
           return <button key={key} type="button" aria-pressed={metric.id === key} aria-controls={`${id}-chart`} onClick={() => setMetricId(key)}><Icon aria-hidden="true" /><span>{t(METRICS.find((item) => item.id === key).label)}</span></button>;
@@ -218,16 +219,16 @@ export function PlayerComparison({ matches = EMPTY, players = EMPTY, categories 
       <p className="player-comparison-note"><Info aria-hidden="true" /><span>{t("Les rôles ont des contributions différentes. Compare les chiffres avec leur contexte ; ils ne constituent pas un classement de performance.")}</span></p>
 
       <details className="player-comparison-details">
-        <summary><span><Table2 aria-hidden="true" />{t(themeId === "all" ? "Voir toutes les statistiques" : "Voir les statistiques de ce thème")}</span><ChevronDown aria-hidden="true" /></summary>
+        <summary><span><Table2 aria-hidden="true" />{t(subsection || theme.id === "all" ? "Voir toutes les statistiques" : "Voir les statistiques de ce thème")}</span><ChevronDown aria-hidden="true" /></summary>
         <p>{t("Chaque cellule indique la valeur et le nombre de parties mesurées. Une donnée absente reste « — ».")}</p>
         <div className="player-comparison-table-scroll nxt5-responsive-scroll" role="region" tabIndex={0} aria-label={t("Tableau comparatif des joueurs")}>
           <table>
             <caption className="sr-only">{t("Statistiques des joueurs sur la sélection actuelle")}</caption>
-            <thead><tr><th scope="col">{t("Joueur")}</th><th scope="col">{t("Parties")}</th>{visibleMetrics.map((item) => <th scope="col" key={item.id} data-selected={item.id === metric.id}>{t(item.label)}<span>{t(item.unit)}</span></th>)}</tr></thead>
+            <thead><tr><th scope="col">{t("Joueur")}</th><th scope="col">{t("Parties")}</th>{tableMetrics.map((item) => <th scope="col" key={item.id} data-selected={item.id === metric.id}>{t(item.label)}<span>{t(item.unit)}</span></th>)}</tr></thead>
             <tbody>{rows.map((row) => <tr key={row.id}>
               <th scope="row"><strong>{playerName(row)}</strong><span>{t(roleLabel(row.role))}</span></th>
               <td>{row.games}</td>
-              {visibleMetrics.map((item) => <td key={item.id} data-selected={item.id === metric.id}><strong>{metricValue(item, row.metrics[item.id].value, locale)}</strong><span>{coverage(row.metrics[item.id].count, row.games)}</span></td>)}
+              {tableMetrics.map((item) => <td key={item.id} data-selected={item.id === metric.id}><strong>{metricValue(item, row.metrics[item.id].value, locale)}</strong><span>{coverage(row.metrics[item.id].count, row.games)}</span></td>)}
             </tr>)}</tbody>
           </table>
         </div>

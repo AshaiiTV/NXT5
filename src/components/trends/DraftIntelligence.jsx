@@ -129,7 +129,7 @@ function BanBar({ row, phase }) {
   </span></span>;
 }
 
-export function DraftBanIntelligence({ model, camp, onOpenDraft, draftLabel }) {
+export function DraftBanIntelligence({ model, camp, onOpenDraft, draftLabel, visible = true }) {
   useLanguage();
   const [phase, setPhase] = useState("all");
   const [query, setQuery] = useState("");
@@ -155,6 +155,7 @@ export function DraftBanIntelligence({ model, camp, onOpenDraft, draftLabel }) {
     focusRequested.current = false;
     focusDetail();
   }, [selected?.champion]);
+  if (!visible) return null;
   const affectedPlayers = new Set(allRows.filter((row) => row.observed > 0).flatMap((row) => row.poolPlayers || []).map((player) => player.id));
   const updateFilter = (setter) => (value) => { setter(value); setSelectedChampion(""); setExpanded(false); };
   const activeFilters = [phase !== "all" && t("Phase {0}", [phase]), role].filter(Boolean).join(" · ");
@@ -202,9 +203,10 @@ export function DraftBanIntelligence({ model, camp, onOpenDraft, draftLabel }) {
   </Surface>;
 }
 
-export function DraftRotations({ model, onOpenDraft, draftLabel }) {
+export function DraftRotations({ model, onOpenDraft, draftLabel, visible = true }) {
   useLanguage();
   const [position, setPosition] = useState("opening");
+  if (!visible) return null;
   const rotations = model.rotations.filter((row) => row.id.startsWith(position) && row.total > 0);
   return <Surface className="draft-intelligence"><div className="draft-intelligence-section-heading"><div><h3>{t("Nos rotations de picks")}</h3><p className="drafter-muted">{t("Picks consécutifs avant de rendre la main. Rang de sélection ≠ rôle joué.")}</p></div>
     <Segmented label={t("Notre position dans la sélection")} value={position} onChange={setPosition} options={[["opening", t("Premier pick")], ["responding", t("Réponse au premier pick")]]} /></div>

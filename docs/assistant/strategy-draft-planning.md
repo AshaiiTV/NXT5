@@ -2,7 +2,7 @@
 
 ## Analyses
 
-`/tendances` compare les parties sélectionnées. Vérifier le nombre de parties et rouvrir les sources avant de retenir une piste. Drafts & bans étudie les drafts Drafter enregistrées avec ses propres filtres ; les fréquences ne prouvent pas l’efficacité d’un choix.
+`/tendances` compare les parties sélectionnées. Choisir une rubrique, puis un de ses sous-onglets. Vérifier le nombre de parties et rouvrir les sources avant de retenir une piste. Dans **Drafts & bans**, consulter le classement dans **Bans**, les picks consécutifs dans **Rotations** et la chronologie d’une draft dans **Relecture**. Ces trois vues partagent les filtres des drafts enregistrées.
 
 ## Champions et compositions
 

@@ -49,6 +49,17 @@ describe("draft detail data and entry links", () => {
     expect(buildDraftTrendModel(matches.slice(0, 2)).ally.allDuos).toHaveLength(3);
   });
 
+  it.each([
+    ["apercu", []],
+    ["compositions", ["profil", "compositions", "duos"]],
+    ["champions", ["pick-repere", "confort", "a-revoir", "roles"]],
+  ])("shows only its own content and annexes in %s", (subsection, ids) => {
+    mount(<DraftTrendsModule subsection={subsection} model={buildDraftTrendModel(games())} detailHref={(id) => `/tendances/draft/${id}`} />);
+    const annexes = renderer.root.findAllByType("a").filter((link) => link.props.href?.startsWith("/tendances/draft/"));
+    expect(annexes.map((link) => link.props.href)).toEqual(ids.map((id) => `/tendances/draft/${id}`));
+    expect(renderer.root.findAllByProps({ className: "draft-overview" })).toHaveLength(subsection === "apercu" ? 1 : 0);
+    expect(renderer.root.findAllByType("details").some((item) => item.props.className?.includes("draft-analysis-disclosure"))).toBe(false);
+  });
   it("provides seven named links to distinct annex pages with the current scope", () => {
     const onNavigateDetail = vi.fn();
     mount(<DraftTrendsModule model={buildDraftTrendModel(games())} detailHref={(id) => `/tendances/draft/${id}?contexte=scrim&periode=5`} onNavigateDetail={onNavigateDetail} />);

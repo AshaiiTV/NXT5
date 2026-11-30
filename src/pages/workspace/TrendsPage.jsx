@@ -5,7 +5,7 @@ import { importedGameSide } from "../../utils/imported-games.js";
 import { resultSummary, resultLabel, winrateLabel, sideLabel, sideResults, comparableSides, matchSideLabel } from "../../utils/statistics.js";
 import { MILESTONE_TOLERANCE_MS } from '../../../shared/timeline-milestones.js';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Activity, AlertTriangle, ArrowLeft, BarChart3, Compass, Crown, Eye, Flame, Gauge, Image as ImageIcon, RefreshCw, Shield, Target, Trophy, Upload } from "lucide-react";
+import { Activity, AlertTriangle, ArrowLeft, Eye, Flame, Image as ImageIcon, RefreshCw, Shield, Target, Trophy, Upload } from "lucide-react";
 import { openAppPath } from "../../app/routing.js";
 import { Button, EmptyState, SkeletonRows, Surface, PageHeader, SelectInput } from "../../components/ui/Core.jsx";
 import { matchDisplayName, matchHasCategory } from "../../utils/matches.js";
@@ -21,6 +21,7 @@ import { TrendSourcesDialog, TrendContractsDialog } from "../../components/trend
 import "../../components/trends/trends-page.css";
 import { PNG_THEME, pngAccent, pngFitText, pngLine, pngPanel, pngBackground, pngHeader, pngMetricStrip, pngFooter, pngLoadImage, pngImageCover, pngImageContain, pngDownload, pngNumber, pngPercent, pngMean, pngDateRange, pngCreateCanvas } from "../../utils/png-report.js";
 
+import { TREND_PANELS } from "../../app/trends-navigation.js";
 import { useTrendsNavigation } from "../../hooks/useTrendsNavigation.js";
 import { DraftTrendDetails } from "../../components/trends/DraftTrendDetails.jsx";
 import { buildDraftTrendModel, DRAFT_DETAIL_SECTIONS, DraftTrendsModule } from "../../components/trends/DraftTrends.jsx";
@@ -231,18 +232,8 @@ function TrendsPage({ data, selectedTeamId }) {
   const detailSection = DRAFT_DETAIL_SECTIONS.find((section) => section.id === draftDetail);
   const previousDetail = useRef(draftDetail);
   const detailHeading = useRef(null);
-  const restoreNavigationFocus = useRef(false);
-  const changeTrendPanel = (id) => {
-    restoreNavigationFocus.current = trendPanel !== id && (id === "drafts" || trendPanel === "drafts");
-    setTrendPanel(id);
-  };
-  useEffect(() => {
-    if (!restoreNavigationFocus.current) return;
-    restoreNavigationFocus.current = false;
-    const picker = document.getElementById("trend-section-picker");
-    const target = picker?.getClientRects().length ? picker : document.getElementById(`trend-tab-${trendPanel}`);
-    target?.focus();
-  }, [trendPanel]);
+  const panel = TREND_PANELS.find(({ id }) => id === trendPanel);
+  const subsection = navigation.subsection || panel.sections[0].id;
   const [trendSourceModal, setTrendSourceModal] = useState(null);
 
   const focusPlaystyle = useRef(false);
@@ -340,35 +331,29 @@ function TrendsPage({ data, selectedTeamId }) {
       allyObjectiveCount: allyEvents.length,
     };
   }), [matches]);
+  const returnSection = detailSection && panel.sections.find(({ id }) => id === subsection);
   const detailHeader = detailSection && <>
-    <nav aria-label={t("Retour aux analyses")} className="trends-detail-breadcrumb"><a className="trends-text-action" href={navigation.detailHref("")} onClick={(event) => navigation.onNavigate(event)}><ArrowLeft aria-hidden="true" />{t(" Retour aux choix des champions")}</a></nav>
-    <div ref={detailHeading} tabIndex={-1} className="trends-detail-heading" role="group" aria-label={t(detailSection.title)}><PageHeader eyebrow={t("Analyses · Choix des champions")} title={t(detailSection.title)} subtitle={detailSection.description} /></div>
+    <nav aria-label={t("Retour aux analyses")} className="trends-detail-breadcrumb"><a className="trends-text-action" href={navigation.detailHref("")} onClick={(event) => navigation.onNavigate(event)}><ArrowLeft aria-hidden="true" />{t("Revenir à « {0} »", [t(returnSection.label)])}</a></nav>
+    <div ref={detailHeading} tabIndex={-1} className="trends-detail-heading" role="group" aria-label={t(detailSection.title)}><PageHeader title={t(detailSection.title)} subtitle={detailSection.description} /></div>
   </>;
 
-  const trendPanelOptions = [
-    ["coach", "Synthèse", Gauge, "Préparer le débrief"],
-    ["evolution", "Évolution", Activity, "Suivre partie après partie"],
-    ["comparison", "Comparer", RefreshCw, "Voir ce qui a changé"],
-    ["statistics", "Statistiques", BarChart3, "Comparer les joueurs"],
-    ["draft", "Champions", Crown, "Choix et compositions"],
-    ["drafts", "Drafts & bans", Shield, "Priorités et ordre de sélection"],
-    ["playstyle", "Style de jeu", Compass, "Habitudes et pistes de travail"],
-  ];
-
-  if (trendPanel === "drafts") return <div className="nxt5-data-dense nxt5-trends-page">
-    <PageHeader className="trends-drafts-header" eyebrow={t("Analyses de l’équipe")} title={t("Drafts & bans")}>
-      <TrendNavigation compact items={trendPanelOptions} activeId={trendPanel} onChange={changeTrendPanel} />
-    </PageHeader>
-    <DrafterAnalysis key={selectedTeamId} teamId={selectedTeamId} matches={baseMatches} players={data.players || []} championPool={data.championPool || []} />
+  const renderAnalysis = (content, actions) => <div className="nxt5-data-dense nxt5-trends-page">
+    <PageHeader title={t("Analyses de l’équipe")}>{actions}</PageHeader>
+    <TrendNavigation panel={panel} subsection={subsection} onPanelChange={setTrendPanel} onSubsectionChange={navigation.setSubsection}>
+      {content}
+    </TrendNavigation>
   </div>;
 
-  if (!matches.length && (trendPanel !== "comparison" || !baseMatches.length)) return <div className="nxt5-data-dense nxt5-trends-page">
-    {detailHeader || <PageHeader eyebrow={t("Comprendre l’équipe")} title={t("Analyses de l’équipe")} subtitle={t("Compare les parties et repère les tendances.")} />}
-    <TrendNavigation items={trendPanelOptions} activeId={trendPanel} onChange={changeTrendPanel} />
+  if (trendPanel === "drafts") return renderAnalysis(
+    <DrafterAnalysis key={selectedTeamId} teamId={selectedTeamId} matches={baseMatches} players={data.players || []} championPool={data.championPool || []}
+      subsection={subsection} draftId={navigation.draftId} onSubsectionChange={navigation.setSubsection} />
+  );
+
+  if (!matches.length && (trendPanel !== "comparison" || !baseMatches.length)) return renderAnalysis(<>
+    {detailHeader}
     {baseMatches.length > 0 && <div className="trends-filters"><div className="trends-filter-controls"><SelectInput label={t("Catégorie")} value={selectedCategoryId} onChange={setSelectedCategoryId}><option value="">{t("Toutes les parties")}</option>{matchCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</SelectInput><TrendPeriodFilter value={trendPeriod} onChange={setTrendPeriod} /></div></div>}
-    <div id={`trend-panel-${trendPanel}`} role="tabpanel" aria-labelledby={`trend-tab-${trendPanel}`} tabIndex={0}><Surface><EmptyState icon={Activity} title={baseMatches.length ? t("Aucune partie dans cette sélection") : t("Vos analyses commencent ici")} text={baseMatches.length ? t("Choisis une autre période ou catégorie pour retrouver les analyses de l’équipe.") : t("Importe tes premières parties pour suivre les résultats et repérer les points à travailler.")} /><div className="mt-4 flex justify-center"><Button type="button" icon={baseMatches.length ? RefreshCw : Upload} onClick={() => { if (baseMatches.length) { navigation.resetFilters(); } else openAppPath("/games?import=1"); }}>{baseMatches.length ? t("Voir toutes les parties") : t("Importer une partie")}</Button></div></Surface></div>
-    {trendPanelOptions.filter(([id]) => id !== trendPanel).map(([id]) => <div key={id} id={`trend-panel-${id}`} role="tabpanel" aria-labelledby={`trend-tab-${id}`} hidden />)}
-  </div>;
+    <Surface><EmptyState icon={Activity} title={baseMatches.length ? t("Aucune partie dans cette sélection") : t("Vos analyses commencent ici")} text={baseMatches.length ? t("Choisis une autre période ou catégorie pour retrouver les analyses de l’équipe.") : t("Importe tes premières parties pour suivre les résultats et repérer les points à travailler.")} /><div className="mt-4 flex justify-center"><Button type="button" icon={baseMatches.length ? RefreshCw : Upload} onClick={() => { if (baseMatches.length) { navigation.resetFilters(); } else openAppPath("/games?import=1"); }}>{baseMatches.length ? t("Voir toutes les parties") : t("Importer une partie")}</Button></div></Surface>
+  </>);
 
   const avg = (value) => value / Math.max(1, matches.length);
   const avgInt = (value) => Math.round(avg(value));
@@ -1034,10 +1019,9 @@ function TrendsPage({ data, selectedTeamId }) {
     setTrendPanel("playstyle");
   };
 
-  return <div className="nxt5-data-dense nxt5-trends-page">
-    {detailHeader || <PageHeader eyebrow={t("Comprendre l’équipe")} title={t("Analyses de l’équipe")} subtitle={t("Compare les parties et repère les tendances.")}>
-      {trendPanel !== "comparison" && <Button type="button" variant="ghost" icon={ImageIcon} disabled={exportState === "loading"} onClick={exportTrends}>{exportState === "loading" ? t("Export en cours…") : t("Exporter la synthèse")}</Button>}
-    </PageHeader>}
+  const exportAction = !detailSection && trendPanel !== "comparison" && <Button type="button" variant="ghost" icon={ImageIcon} disabled={exportState === "loading"} onClick={exportTrends}>{exportState === "loading" ? t("Export en cours…") : t("Exporter la synthèse")}</Button>;
+  return renderAnalysis(<>
+    {detailHeader}
     {exportState === "error" && <p role="alert" className="trends-export-status">{t("L’export n’a pas abouti. Réessaie avec le bouton « Exporter la synthèse ».")}</p>}
     {exportState === "done" && <p role="status" className="trends-export-status">{t("La synthèse PNG a été téléchargée.")}</p>}
     {trendPanel !== "comparison" && <div className="trends-filters">
@@ -1050,22 +1034,17 @@ function TrendsPage({ data, selectedTeamId }) {
     </div>}
     {trendPanel !== "comparison" && matches.length < 5 && <p className="trends-sample-note"><AlertTriangle aria-hidden="true" /><span>{t("Peu de parties : les répétitions restent à confirmer. Ces observations portent sur ")}{matches.length}{t(matches.length > 1 ? " parties" : " partie")}.</span></p>}
     {detailSection ? <DraftTrendDetails key={draftDetail} sectionId={draftDetail} model={draftTrendModel} onOpenSources={openTrendSources} sourceGamesForMatches={sourceGamesForMatches} /> : <>
-    <TrendNavigation items={trendPanelOptions} activeId={trendPanel} onChange={changeTrendPanel} />
-    {trendPanelOptions.map(([id, label]) => <div key={id} id={`trend-panel-${id}`} role="tabpanel" aria-label={t(label)} tabIndex={0} hidden={trendPanel !== id} className="trends-tab-content">
-      {trendPanel === id && <>
-        {id === "coach" && <TrendsOverview objective={teamAiObjective} plan={primaryTeamModelCard} roles={roleSystemRows} briefs={coachBriefs} alerts={staffAlerts} onOpenSources={openTrendSources} onPlaystyle={showPlaystyle} />}
-        {id === "evolution" && <TrendEvolution matches={matches} onOpenMatch={openSourceGame} />}
-        {id === "comparison" && <Suspense fallback={<Surface><p className="mb-3 text-sm font-semibold text-slate-300" role="status">{t("Chargement de la comparaison…")}</p><SkeletonRows /></Surface>}><BlockComparisonPanel matches={baseMatches} categories={matchCategories} /></Suspense>}
-        {id === "draft" && <DraftTrendsModule key={selectedTeamId} model={draftTrendModel} onOpenSources={openTrendSources} sourceGamesForMatches={sourceGamesForMatches} detailHref={navigation.detailHref} onNavigateDetail={navigation.onNavigate} />}
-        {id === "statistics" && <Surface className="player-comparison-surface"><PlayerComparison key={selectedTeamId} matches={matches} players={teamProfiles} categories={matchCategories} category={selectedCategoryId} onCategoryChange={setSelectedCategoryId} /></Surface>}
-        {id === "playstyle" && <PlaystyleAnalysis matches={matches} players={teamProfiles} sourceGames={sourceGames} onOpenSources={openTrendSources} onOpenContracts={() => setProfileContractsOpen(true)} />}
-      </>}
-    </div>)}
+      {trendPanel === "coach" && <TrendsOverview subsection={subsection} objective={teamAiObjective} plan={primaryTeamModelCard} roles={roleSystemRows} briefs={coachBriefs} alerts={staffAlerts} onOpenSources={openTrendSources} onPlaystyle={showPlaystyle} />}
+      {trendPanel === "evolution" && <TrendEvolution subsection={subsection} matches={matches} onOpenMatch={openSourceGame} />}
+      {trendPanel === "comparison" && <Suspense fallback={<Surface><p className="mb-3 text-sm font-semibold text-slate-300" role="status">{t("Chargement de la comparaison…")}</p><SkeletonRows /></Surface>}><BlockComparisonPanel subsection={subsection} matches={baseMatches} categories={matchCategories} /></Suspense>}
+      {trendPanel === "draft" && <DraftTrendsModule subsection={subsection} key={selectedTeamId} model={draftTrendModel} onOpenSources={openTrendSources} sourceGamesForMatches={sourceGamesForMatches} detailHref={navigation.detailHref} onNavigateDetail={navigation.onNavigate} />}
+      {trendPanel === "statistics" && <Surface className="player-comparison-surface"><PlayerComparison subsection={subsection} key={selectedTeamId} matches={matches} players={teamProfiles} categories={matchCategories} category={selectedCategoryId} onCategoryChange={setSelectedCategoryId} /></Surface>}
+      {trendPanel === "playstyle" && <PlaystyleAnalysis subsection={subsection} matches={matches} players={teamProfiles} sourceGames={sourceGames} onOpenSources={openTrendSources} onOpenContracts={() => setProfileContractsOpen(true)} />}
     </>}
     <details className="trends-reading-help"><summary>{t("Comment lire ces informations ?")}</summary><div><p>{t("La catégorie et la période d’analyse sont communes à Synthèse, Évolution, Statistiques, Champions et Style de jeu. Comparer et Drafts & bans ont leurs propres sélections.")}</p><p>{t("Les écarts d’or, de dégâts et de vision comparent notre équipe aux adversaires à la fin des parties : une valeur par partie dans Évolution, des moyennes par bloc dans Comparer. Une valeur positive indique un avantage sur cette mesure.")}</p><p>{t("KP : participation aux éliminations de l’équipe. CS10 / CS20 : nombre de sbires et monstres tués à 10 / 20 minutes ; dans une comparaison, l’écart est calculé face au rôle adverse. WR : taux de victoire. « — » indique une donnée indisponible.")}</p><p>{t("Les plans de jeu et objectifs sont des pistes à vérifier dans les parties sources. Une répétition ou une évolution ne suffit pas à prouver sa cause.")}</p></div></details>
     {profileContractsOpen && <TrendContractsDialog objectives={profileAiObjectives} onClose={() => setProfileContractsOpen(false)} onOpenSources={openTrendSources} />}
     {trendSourceModal && <TrendSourcesDialog source={trendSourceModal} onClose={() => setTrendSourceModal(null)} onOpenGame={openSourceGame} signals={sourceGameSignals} read={sourceGameRead} />}
-  </div>;
+  </>, exportAction);
 }
 
 export { TrendsPage, BlockComparisonPanel };
