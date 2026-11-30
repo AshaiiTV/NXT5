@@ -69,8 +69,6 @@ function TeamDrafterAnalysis({ teamId, matches, players, championPool }) {
   const matchNames = useMemo(() => new Map(matches.map((match) => [String(match.id), matchDisplayName(match)])), [matches]);
   const opponentNames = useMemo(() => new Map(state.opponents.map((opponent) => [opponent.id, opponent.name])), [state.opponents]);
   const draftLabel = (draft) => `${opponentNames.get(draft.opponentId) || draft.snapshot[draft.allySide === "blue" ? "redName" : "blueName"]} · ${t("Game {0}", [draft.gameNumber])} · ${draft.snapshot.source === "nxt5" ? "NXT5" : draft.sourceId}`;
-  const changeOpponent = (value) => { setOpponentId(value); setSelectedId(""); };
-  const changeScope = (value) => { setScope(value); setSelectedId(""); };
   const inspectDraft = (id) => {
     setSelectedId(id);
     if (chronologyRef.current) chronologyRef.current.open = true;
@@ -82,31 +80,51 @@ function TeamDrafterAnalysis({ teamId, matches, players, championPool }) {
   if (state.loading) return <Surface><p role="status">{t("Chargement des drafts…")}</p><SkeletonRows /></Surface>;
   if (state.error) return <Surface><p role="alert">{t(state.error)}</p><Button type="button" variant="ghost" icon={RefreshCw} onClick={() => setReload((value) => value + 1)}>{t("Réessayer")}</Button></Surface>;
   if (!state.drafts.length) return <Surface><EmptyState icon={ListOrdered} title={t("Les drafts importées commencent l’analyse")} text={t("Ajoute un lien Drafter dans le détail d’une partie pour retrouver ses picks, ses bans et leur ordre. Le lien vers une équipe adverse reste facultatif.")} /><Button type="button" icon={ArrowRight} onClick={() => openAppPath("/games")}>{t("Ouvrir les parties")}</Button></Surface>;
+  const sideOptions = [["", t("Les deux")], ["blue", t("Bleu"), "blue"], ["red", t("Rouge"), "red"]];
+  const scopeFields = [
+    { label: "Équipe adverse liée", value: opponentId, change: setOpponentId, options: [
+      ["", t("Toutes les équipes et sans équipe")], ["unassigned", t("Sans équipe liée")], ...state.opponents.map((team) => [team.id, team.name]),
+    ] },
+    { label: "Drafts incluses", value: scope, change: setScope, options: [
+      ["all", t("Toutes les drafts")], ["linked", t("Liées à une partie")], ["unlinked", t("Sans partie liée")],
+    ] },
+    { label: "Patch de la draft", value: patch, change: setPatch, options: [
+      ["", t("Tous les patchs")], ["unknown", t("Patch non renseigné")], ...patches.map((value) => [value, value]),
+    ] },
+    { label: "Format de draft", value: mode, change: setMode, options: [
+      ["", t("Tous les formats")], ["standard", t("Standard")], ["fearless", "Fearless"], ["ironman", "Ironman"], ["unknown", t("Non renseigné")],
+    ] },
+  ];
+  const activeScope = [side && sideOptions.find(([value]) => value === side)?.[1],
+    ...scopeFields.map(({ value, options }) => options.slice(1).find(([key]) => key === value)?.[1]),
+  ].filter(Boolean).join(" · ");
   const warnings = [...new Set([...normalized.warnings, ...model.warnings, ...(intelligence.warnings || [])])].map((warning) => t(warning));
   if (intelligence.patches.length > 1 || intelligence.modes.length > 1) warnings.push(t("Plusieurs patchs ou formats mélangés : affine le périmètre pour comparer."));
   if (intelligence.coverage.mismatched > 0) warnings.push(t("{0} liens de parties ont des champions absents ou différents : leurs rôles ne sont pas attribués à ces drafts.", [intelligence.coverage.mismatched]));
   return <div className="drafter-analysis">
     <Surface>
-      <div className="drafter-analysis-heading"><div className="drafter-analysis-title"><h3>{t("Drafts & bans")}</h3><p className="drafter-sample" role="status" aria-atomic="true"><strong>{model.total}</strong> {t("Drafts analysées")}</p></div><Button type="button" variant="ghost" icon={RefreshCw} onClick={() => setReload((value) => value + 1)}>{t("Actualiser")}</Button></div>
-      <div className="drafter-filters">
+      <div className="drafter-overview-controls">
+        <div className="drafter-sample-controls">
+          <p className="drafter-sample" role="status" aria-atomic="true"><strong>{model.total}</strong> {t(model.total === 1 ? "draft analysée" : "drafts analysées")}</p>
+          <Button type="button" variant="ghost" icon={RefreshCw} onClick={() => setReload((value) => value + 1)}>{t("Actualiser")}</Button>
+        </div>
         <Segmented label={t("Bans à analyser")} value={camp} onChange={setCamp} options={[["enemy", t("Contre nous")], ["ally", t("Les nôtres")]]} />
-        <Segmented label={t("Côté de notre équipe")} value={side} onChange={(value) => { setSide(value); setSelectedId(""); }} options={[["", t("Les deux")], ["blue", t("Bleu"), "blue"], ["red", t("Rouge"), "red"]]} />
-        <SelectInput label={t("Équipe adverse liée")} value={opponentId} onChange={changeOpponent}><option value="">{t("Toutes les équipes et sans équipe")}</option><option value="unassigned">{t("Sans équipe liée")}</option>{state.opponents.map((opponent) => <option key={opponent.id} value={opponent.id}>{opponent.name}</option>)}</SelectInput>
       </div>
-      <dl className="drafter-coverage" aria-label={t("Qualité des données")}>
-        <Coverage label={t("Ordre disponible")} count={model.ordered} total={model.total} />
-        <Coverage label={t("Liées à une partie")} count={model.linked} total={model.total} />
-        <Coverage label={t("Bans complets")} count={banStats.coverage.bans} total={model.total} />
-        <div><dt>{t("Retraits en phase 2")}</dt><dd>{phaseTwoCount}<span>{t("sur {0} drafts exploitables", [banStats.coverage.phase2])}</span></dd></div>
-      </dl>
       {warnings.length > 0 && <ul className="drafter-warnings">{warnings.map((warning) => <li key={warning}><AlertTriangle aria-hidden="true" /><span>{warning}</span></li>)}</ul>}
       <div className="drafter-disclosures">
-        <details className="draft-intelligence-disclosure"><summary>{t("Affiner le périmètre")}</summary><div className="drafter-filters">
-          <SelectInput label={t("Drafts incluses")} value={scope} onChange={changeScope}><option value="all">{t("Toutes les drafts")}</option><option value="linked">{t("Liées à une partie")}</option><option value="unlinked">{t("Sans partie liée")}</option></SelectInput>
-          <SelectInput label={t("Patch de la draft")} value={patch} onChange={(value) => { setPatch(value); setSelectedId(""); }}><option value="">{t("Tous les patchs")}</option><option value="unknown">{t("Patch non renseigné")}</option>{patches.map((value) => <option key={value} value={value}>{value}</option>)}</SelectInput>
-          <SelectInput label={t("Format de draft")} value={mode} onChange={(value) => { setMode(value); setSelectedId(""); }}><option value="">{t("Tous les formats")}</option><option value="standard">{t("Standard")}</option><option value="fearless">Fearless</option><option value="ironman">Ironman</option><option value="unknown">{t("Non renseigné")}</option></SelectInput>
+        <details className="draft-intelligence-disclosure"><summary>{t("Affiner le périmètre")} {activeScope && <span className="draft-filter-summary">{activeScope}</span>}</summary><div className="drafter-filters">
+          <Segmented label={t("Côté de notre équipe")} value={side} onChange={(value) => { setSide(value); setSelectedId(""); }} options={sideOptions} />
+          {scopeFields.map(({ label, value, change, options }) => <SelectInput key={label} label={label} value={value} onChange={(next) => { change(next); setSelectedId(""); }}>
+            {options.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+          </SelectInput>)}
         </div></details>
-        <details className="draft-intelligence-disclosure drafter-data-details"><summary><Info aria-hidden="true" />{t("Comprendre les données")}</summary><ul>
+        <details className="draft-intelligence-disclosure drafter-data-details"><summary><Info aria-hidden="true" />{t("Comprendre les données")}</summary>
+          <dl className="drafter-coverage" aria-label={t("Qualité des données")}>
+            <Coverage label={t("Ordre disponible")} count={model.ordered} total={model.total} />
+            <Coverage label={t("Liées à une partie")} count={model.linked} total={model.total} />
+            <Coverage label={t("Bans complets")} count={banStats.coverage.bans} total={model.total} />
+            <div><dt>{t("Retraits en phase 2")}</dt><dd>{phaseTwoCount}<span>{t("sur {0} drafts exploitables", [banStats.coverage.phase2])}</span></dd></div>
+          </dl><ul>
           <li>{t("Les filtres portent sur toutes les drafts enregistrées, liées ou non à une partie.")}</li>
           <li>{t("Les fréquences décrivent cet échantillon, pas une préférence durable ni l’efficacité d’un choix. Les données incomplètes sont exclues du calcul concerné.")}</li>
           <li>{t("Phase 1 : avant les picks. Phase 2 : après trois picks de chaque côté. Un ban retire le champion aux deux équipes.")}</li>

@@ -230,6 +230,18 @@ function TrendsPage({ data, selectedTeamId }) {
   const detailSection = DRAFT_DETAIL_SECTIONS.find((section) => section.id === draftDetail);
   const previousDetail = useRef(draftDetail);
   const detailHeading = useRef(null);
+  const restoreNavigationFocus = useRef(false);
+  const changeTrendPanel = (id) => {
+    restoreNavigationFocus.current = trendPanel !== id && (id === "drafts" || trendPanel === "drafts");
+    setTrendPanel(id);
+  };
+  useEffect(() => {
+    if (!restoreNavigationFocus.current) return;
+    restoreNavigationFocus.current = false;
+    const picker = document.getElementById("trend-section-picker");
+    const target = picker?.getClientRects().length ? picker : document.getElementById(`trend-tab-${trendPanel}`);
+    target?.focus();
+  }, [trendPanel]);
   const [trendSourceModal, setTrendSourceModal] = useState(null);
 
   const focusPlaystyle = useRef(false);
@@ -343,16 +355,15 @@ function TrendsPage({ data, selectedTeamId }) {
   ];
 
   if (trendPanel === "drafts") return <div className="nxt5-data-dense nxt5-trends-page">
-    <PageHeader eyebrow={t("Comprendre l’équipe")} title={t("Analyses de l’équipe")} subtitle={t("Picks et bans des drafts importées.")} />
-    <TrendNavigation items={trendPanelOptions} activeId={trendPanel} onChange={setTrendPanel} />
-    {trendPanelOptions.map(([id]) => <div key={id} id={`trend-panel-${id}`} role="tabpanel" aria-labelledby={`trend-tab-${id}`} hidden={id !== "drafts"} tabIndex={0}>
-      {id === "drafts" && <DrafterAnalysis key={selectedTeamId} teamId={selectedTeamId} matches={baseMatches} players={data.players || []} championPool={data.championPool || []} />}
-    </div>)}
+    <PageHeader className="trends-drafts-header" eyebrow={t("Analyses de l’équipe")} title={t("Drafts & bans")}>
+      <TrendNavigation compact items={trendPanelOptions} activeId={trendPanel} onChange={changeTrendPanel} />
+    </PageHeader>
+    <DrafterAnalysis key={selectedTeamId} teamId={selectedTeamId} matches={baseMatches} players={data.players || []} championPool={data.championPool || []} />
   </div>;
 
   if (!matches.length && (trendPanel !== "comparison" || !baseMatches.length)) return <div className="nxt5-data-dense nxt5-trends-page">
     {detailHeader || <PageHeader eyebrow={t("Comprendre l’équipe")} title={t("Analyses de l’équipe")} subtitle={t("Compare les parties et repère les tendances.")} />}
-    <TrendNavigation items={trendPanelOptions} activeId={trendPanel} onChange={setTrendPanel} />
+    <TrendNavigation items={trendPanelOptions} activeId={trendPanel} onChange={changeTrendPanel} />
     {baseMatches.length > 0 && <div className="trends-filters"><div className="trends-filter-controls"><SelectInput label={t("Catégorie")} value={selectedCategoryId} onChange={setSelectedCategoryId}><option value="">{t("Toutes les parties")}</option>{matchCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</SelectInput><TrendPeriodFilter value={trendPeriod} onChange={setTrendPeriod} /></div></div>}
     <div id={`trend-panel-${trendPanel}`} role="tabpanel" aria-labelledby={`trend-tab-${trendPanel}`} tabIndex={0}><Surface><EmptyState icon={Activity} title={baseMatches.length ? t("Aucune partie dans cette sélection") : t("Vos analyses commencent ici")} text={baseMatches.length ? t("Choisis une autre période ou catégorie pour retrouver les analyses de l’équipe.") : t("Importe tes premières parties pour suivre les résultats et repérer les points à travailler.")} /><div className="mt-4 flex justify-center"><Button type="button" icon={baseMatches.length ? RefreshCw : Upload} onClick={() => { if (baseMatches.length) { navigation.resetFilters(); } else openAppPath("/games?import=1"); }}>{baseMatches.length ? t("Voir toutes les parties") : t("Importer une partie")}</Button></div></Surface></div>
     {trendPanelOptions.filter(([id]) => id !== trendPanel).map(([id]) => <div key={id} id={`trend-panel-${id}`} role="tabpanel" aria-labelledby={`trend-tab-${id}`} hidden />)}
@@ -1038,7 +1049,7 @@ function TrendsPage({ data, selectedTeamId }) {
     </div>}
     {trendPanel !== "comparison" && matches.length < 5 && <p className="trends-sample-note"><AlertTriangle aria-hidden="true" /><span>{t("Peu de parties : les répétitions restent à confirmer. Ces observations portent sur ")}{matches.length}{t(matches.length > 1 ? " parties" : " partie")}.</span></p>}
     {detailSection ? <DraftTrendDetails key={draftDetail} sectionId={draftDetail} model={draftTrendModel} onOpenSources={openTrendSources} sourceGamesForMatches={sourceGamesForMatches} /> : <>
-    <TrendNavigation items={trendPanelOptions} activeId={trendPanel} onChange={setTrendPanel} />
+    <TrendNavigation items={trendPanelOptions} activeId={trendPanel} onChange={changeTrendPanel} />
     {trendPanelOptions.map(([id, label]) => <div key={id} id={`trend-panel-${id}`} role="tabpanel" aria-label={t(label)} tabIndex={0} hidden={trendPanel !== id} className="trends-tab-content">
       {trendPanel === id && <>
         {id === "coach" && <TrendsOverview objective={teamAiObjective} plan={primaryTeamModelCard} roles={roleSystemRows} briefs={coachBriefs} alerts={staffAlerts} onOpenSources={openTrendSources} onPlaystyle={showPlaystyle} />}

@@ -128,6 +128,18 @@ describe("Drafter analysis interface", () => {
     choose("Équipe adverse liée", ""); choose("Drafts incluses", "unlinked"); expect(text()).toContain("Aucune draft dans cette sélection");
     choose("Drafts incluses", "linked"); expect(text()).toContain("Ordre des picks et des bans");
   });
+  it("keeps the selected scope and ranking filters readable in the closed summaries", async () => {
+    apiFetch.mockResolvedValue(payload); await mount();
+    const summary = (label) => renderer.root.findAllByType("summary").find((node) => content(node).startsWith(label));
+    expect(summary("Affiner le périmètre").parent.props.open).toBeFalsy();
+    expect(summary("Filtrer le classement").parent.props.open).toBeFalsy();
+    choose("Côté de notre équipe", "blue"); choose("Équipe adverse liée", "opif");
+    choose("Phase des bans", "2"); choose("Rôle concerné", "SUP");
+    expect(content(summary("Affiner le périmètre"))).toContain("Bleu · OPIF");
+    expect(content(summary("Filtrer le classement"))).toContain("Phase 2 · SUP");
+    choose("Phase des bans", "all"); choose("Rôle concerné", "");
+    expect(content(summary("Filtrer le classement")).trim()).toBe("Filtrer le classement");
+  });
   it("analyses a game draft without requiring or inferring an opponent dossier", async () => {
     apiFetch.mockResolvedValue({ ...payload, drafts: [{ ...row, opponentId: null }] }); await mount();
     expect(text()).toContain("Aucune équipe adverse liée. Les noms ci-dessous sont ceux du Drafter.");
