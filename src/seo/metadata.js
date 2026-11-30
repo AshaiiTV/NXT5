@@ -12,7 +12,7 @@ const SOCIAL_IMAGE_ALT = "Le logo NXT5 en verre et en cristal indigo sur l’eau
 export const PUBLIC_METADATA = {
   "/": {
     title: "NXT5 — Analyse et préparation d’équipe League of Legends",
-    description: "NXT5 réunit les outils de travail de ton équipe League of Legends : analyse de parties, débriefs, préparation de draft et planning d’entraînement.",
+    description: "Avec NXT5, analyse tes parties de League of Legends, prépare les champions à choisir ou à bannir en draft et planifie les entraînements de ton équipe.",
     label: "Accueil",
   },
   "/fonctionnalites": {

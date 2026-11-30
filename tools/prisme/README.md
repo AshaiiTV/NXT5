@@ -8,7 +8,7 @@ Depuis la racine du dépôt avec ses dépendances installées, exécuter les com
 
 1. `npx playwright install chromium` installe le navigateur de fabrication associé à la version de Playwright du dépôt.
 2. `node tools/prisme/render-cristal-masters.mjs` lance un serveur Vite local et capture la première image du vrai moteur Three.js avec Chromium et SwiftShader. La signature et le 5 ont un fond transparent et le reflet dans l’eau est désactivé. Le PNG de la signature mesure 1 600 × 600. Le 5 compact s’inscrit dans 2 048 × 2 048. Les trois posters cadrés utilisent la fenêtre réelle de la scène, en 729 × 665, 1 458 × 1 330 et 2 187 × 1 995.
-3. `node tools/prisme/build-assets.mjs` fabrique les fichiers de diffusion depuis ces deux PNG maîtres. Il produit les signatures WebP de 320 à 1 280 px, les SVG autonomes avec matière intégrée, les tracés monochromes pour la gravure, les favicons, les icônes PWA et les ressources de l’Importer pour Windows et macOS.
+3. `node tools/prisme/build-assets.mjs` produit les signatures WebP de 320 à 1 280 px, les SVG autonomes, les tracés monochromes pour la gravure, les icônes PWA et les ressources de l’Importer. Pour les onglets du navigateur, `browser-favicon.mjs` reprend le contour et le biseau officiels du 5 en vectoriel. Il génère le SVG, les PNG de 16 et 32 px et les six tailles du fichier ICO.
 4. `node tools/prisme/build-campaign.mjs` compose la campagne 16:9 avec le poster du hero et son horizon.
 5. `node tools/generate-social-card.mjs` reconstruit le partage Open Graph.
 

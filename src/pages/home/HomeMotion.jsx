@@ -363,7 +363,7 @@ export default function HomeMotion({ navigate }) {
 
         <ProductStory reduced={reduced || shortViewport} motionEnabled={!reduced} navigate={navigate} />
       </main>
-      <LegalLinks navigate={navigate} />
+      <LegalLinks navigate={navigate} showDebriefGuide={false} />
     </div>
   );
 }

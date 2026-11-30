@@ -62,6 +62,7 @@ describe("published immersive home", () => {
     expect(html).toContain('aria-label="Moment de la partie"');
     for (const href of ["/connexion", "/creer-un-compte", "/demo", "/fonctionnalites", "/mentions-legales", "/confidentialite", "/contact"])
       expect(html).toContain(`href="${href}"`);
+    expect(html).not.toMatch(/d[ée]brief/i);
     expect(html).not.toContain("Maquette d’accueil");
     expect(html).not.toContain('href="https://nxt5.org/');
   });
@@ -142,7 +143,7 @@ describe("published immersive home", () => {
     expect(session).toContain("20:30");
     expect(session).toContain("21:15");
     expect(session).toContain("Jeudi 15 octobre");
-    expect(session).toContain("Review du scrim 3");
+    expect(session).toContain("Analyse du scrim 3");
     expect(content(root.findByProps({ className: "ps-scrim-focus" }))).toContain("Reprendre une séquence du scrim");
     expect(content(root.findByProps({ "aria-label": "Programme de la séance" }))).toContain("Retour des joueurs");
     expect(content(root.findByProps({ "aria-label": "Programme de la séance" }))).not.toContain("Bloc de scrims");
