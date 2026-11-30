@@ -157,17 +157,23 @@ export function DraftBanIntelligence({ model, camp, onOpenDraft, draftLabel }) {
   }, [selected?.champion]);
   const affectedPlayers = new Set(allRows.filter((row) => row.observed > 0).flatMap((row) => row.poolPlayers || []).map((player) => player.id));
   const updateFilter = (setter) => (value) => { setter(value); setSelectedChampion(""); setExpanded(false); };
+  const activeFilters = [phase !== "all" && t("Phase {0}", [phase]), role].filter(Boolean).join(" · ");
   return <Surface className="draft-intelligence" glow>
     <header className="draft-intelligence-section-heading"><div><h3>{t(camp === "enemy" ? "Bans contre nous" : "Nos bans")}</h3><p className="drafter-muted" role="status">{t("{0} champions dans cette vue", [rows.length])}</p></div><PhaseLegend /></header>
-    <div className="draft-intelligence-filters">
-      <Segmented label={t("Phase des bans")} value={phase} onChange={updateFilter(setPhase)} options={[["all", t("Toutes")], ["1", t("Phase 1"), "phase1"], ["2", t("Phase 2"), "phase2"]]} />
-      <fieldset className="draft-segmented draft-role-filter"><legend>{t("Rôle concerné")}</legend><div className="draft-segmented-options">
-        {["", ...ROLES].map((value) => <label key={value || "all"} title={value || undefined}>
-          <input type="radio" name={`ban-role-${camp}`} value={value} checked={role === value} onChange={(event) => updateFilter(setRole)(event.target.value)} />
-          <span>{value ? <><RoleIcon role={value} className="h-5 w-5" /><span className="sr-only">{value}</span></> : t("Tous")}</span>
-        </label>)}
-      </div></fieldset>
+    <div className="draft-ranking-tools">
       <TextInput label={t("Rechercher un champion banni")} value={query} onChange={updateFilter(setQuery)} type="search" />
+      <details className="draft-intelligence-disclosure">
+        <summary>{t("Filtrer le classement")} {activeFilters && <span className="draft-filter-summary">{activeFilters}</span>}</summary>
+        <div className="draft-intelligence-filters">
+          <Segmented label={t("Phase des bans")} value={phase} onChange={updateFilter(setPhase)} options={[["all", t("Toutes")], ["1", t("Phase 1"), "phase1"], ["2", t("Phase 2"), "phase2"]]} />
+          <fieldset className="draft-segmented draft-role-filter"><legend>{t("Rôle concerné")}</legend><div className="draft-segmented-options">
+            {["", ...ROLES].map((value) => <label key={value || "all"} title={value || undefined}>
+              <input type="radio" name={`ban-role-${camp}`} value={value} checked={role === value} onChange={(event) => updateFilter(setRole)(event.target.value)} />
+              <span>{value ? <><RoleIcon role={value} className="h-5 w-5" /><span className="sr-only">{value}</span></> : t("Tous")}</span>
+            </label>)}
+          </div></fieldset>
+        </div>
+      </details>
     </div>
     {!rows.length ? <p className="draft-note">{allRows.length ? t("Aucun ban ne correspond à ces filtres. Essaie un autre rôle, champion ou une autre phase.") : t("Aucun champion banni renseigné pour ce camp. Les bans non utilisés ne sont pas des données manquantes.")}</p> : <div className="draft-ban-layout">
       <div><ol className="draft-ban-list">{visibleRows.map((row, index) => {

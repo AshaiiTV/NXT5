@@ -458,8 +458,8 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
     keywords: ['drafts & bans', 'analyse drafter', 'analyser les drafts', 'ordre des picks', 'ordre des bans', 'ordre de sélection', 'premier pick global', 'phases de bans', 'drafts sans partie', 'fréquences de draft', 'bans contre nous', 'nos bans', 'rôle concerné', 'rotations', 'qui perd des options'],
     steps: [
       'Ouvre Analyses → Drafts & bans après avoir rattaché une draft depuis le détail d’une partie.',
-      'Choisis Équipe adverse liée, Bans à analyser (Bans contre nous ou Nos bans) et Côté de notre équipe. Affiner le périmètre filtre les drafts incluses, le patch et le format.',
-      'Filtre les bans par phase, Rôle concerné ou champion, puis ouvre un champion pour lire les observations, les options touchées et les drafts sources avec leur couverture.',
+      'Dans Bans à analyser, choisis Contre nous ou Les nôtres. Ouvre Affiner le périmètre pour choisir le côté, l’adversaire, le rattachement à une partie, le patch ou le format.',
+      'Recherche un champion banni ou ouvre Filtrer le classement pour choisir une phase ou un rôle. Sélectionne un champion pour consulter les observations et les drafts sources.',
       'Consulte les rotations de nos picks, puis déplie Ordre des picks et des bans pour choisir une Draft à revoir. Les rangs de sélection ne sont pas les rôles joués.'
     ],
     suggestions: ['Comment consulter l’ordre des picks et des bans ?', 'Pourquoi l’ordre de sélection est-il indisponible ?', 'Que signifient les fréquences et le premier pick global ?'],
@@ -487,7 +487,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment analyser les bans contre nous et les rôles concernés ?',
         triggers: ['bans contre nous', 'rôles concernés', 'rôle concerné', 'qui perd des options', 'pression sur les pools'],
-        answer: 'Dans Analyses → Drafts & bans, choisis Bans contre nous ou Nos bans, puis filtre par Phase des bans, Rôle concerné ou champion. Ouvre un champion pour voir les phases, les joueurs et rôles concernés, les choix observés au même poste et les drafts sources. Qui perd des options ? rapproche les bans des pools déclarés actuels, pas de leur état historique. Un rôle provient de parties compatibles ou, pour les bans adverses, des pools actuels ; les données ne prouvent ni l’intention du ban ni un remplacement garanti. Chaque taux garde son propre échantillon.'
+        answer: 'Dans Analyses → Drafts & bans, choisis Contre nous ou Les nôtres dans Bans à analyser. Recherche un champion ou ouvre Filtrer le classement pour régler Phase des bans et Rôle concerné. Ouvre un champion pour voir les phases, les joueurs et rôles concernés, les choix observés au même poste et les drafts sources. Qui perd des options ? rapproche les bans des pools déclarés actuels, pas de leur état historique. Un rôle provient de parties compatibles ou, pour les bans adverses, des pools actuels ; les données ne prouvent ni l’intention du ban ni un remplacement garanti. Chaque taux garde son propre échantillon.'
       },
       {
         question: 'Comment lire les rotations de picks ?',

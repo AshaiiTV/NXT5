@@ -50,9 +50,9 @@ export const GUIDE_SECTIONS = [
     path: "/tendances?rubrique=drafts", action: "Ouvrir Drafts & bans",
     steps: [
       "Ajouter d’abord un lien Drafter depuis le détail d’une partie, puis ouvrir Analyses > Drafts & bans.",
-      "Choisir Équipe adverse liée, Bans à analyser (Bans contre nous ou Nos bans) et Côté de notre équipe. Dans Affiner le périmètre, régler Drafts incluses, Patch de la draft et Format de draft.",
+      "Dans Bans à analyser, choisir Contre nous ou Les nôtres. Ouvrir Affiner le périmètre pour choisir le côté, l’adversaire, le rattachement à une partie, le patch ou le format.",
       "Lire les fréquences avec le nombre de drafts exploitables. Les données incomplètes sont exclues du calcul concerné ; les filtres peuvent mélanger plusieurs patchs ou formats.",
-      "Filtrer les bans par phase, rôle ou champion, puis sélectionner un champion pour consulter ses drafts sources et les pools actuels concernés. Ces rapprochements ne prouvent ni l’intention du ban ni l’efficacité d’une alternative.",
+      "Rechercher un champion banni ou ouvrir Filtrer le classement pour choisir une phase ou un rôle. Sélectionner un champion pour voir les drafts sources et les pools actuels concernés. Ces rapprochements ne prouvent ni l’intention du ban ni l’efficacité d’une alternative.",
       "Dans les rotations, choisir Nous avons le premier pick ou Nous répondons au premier pick. Vérifier les drafts sources : les rangs de sélection ne sont pas les rôles joués.",
       "Ouvrir Ordre des picks et des bans, choisir la Draft à revoir et utiliser le Tableau de draft : Revoir depuis le début, Étape précédente, Étape suivante ou Voir la draft finale.",
       "L’ordre est reconstitué depuis les emplacements finaux vérifiés de Drafter : il ne retrace ni les corrections ni leur heure et ne donne pas les rôles joués. La source Drafter et la partie liée permettent de vérifier les observations.",

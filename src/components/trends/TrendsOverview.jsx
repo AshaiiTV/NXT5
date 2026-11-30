@@ -9,7 +9,7 @@ import { roleLabel } from "../../pages/workspace/shell-shared.jsx";
 import { ROSTER_ROLE_ORDER } from "../../pages/workspace/workspace-shared.jsx";
 import { analysisCopy } from "./analysis-copy.js";
 
-export function TrendNavigation({ items, activeId, onChange }) {
+export function TrendNavigation({ items, activeId, onChange, compact = false }) {
   useLanguage();
   const move = (event, index) => {
     const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : event.key === "ArrowRight" ? (index + 1) % items.length : event.key === "ArrowLeft" ? (index + items.length - 1) % items.length : null;
@@ -18,14 +18,14 @@ export function TrendNavigation({ items, activeId, onChange }) {
     onChange(items[next][0]);
     event.currentTarget.parentElement.children[next]?.focus();
   };
-  return <div className="trends-navigation">
-    <label className="trends-mobile-navigation">{t("Rubrique")}<select aria-label={t("Rubrique")} value={activeId} onChange={(event) => onChange(event.target.value)}>{items.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</select>
+  return <div className={compact ? "trends-navigation-compact" : "trends-navigation"}>
+    <label className="trends-mobile-navigation">{t("Rubrique")}<select id="trend-section-picker" aria-label={t("Rubrique")} value={activeId} onChange={(event) => onChange(event.target.value)}>{items.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</select>
     </label>
-    <div className="trends-tabs" role="tablist" aria-label={t("Rubriques des analyses")}>
+    {!compact && <div className="trends-tabs" role="tablist" aria-label={t("Rubriques des analyses")}>
       {items.map(([id, label, Icon, description], index) => <button key={id} id={`trend-tab-${id}`} type="button" role="tab" aria-selected={id === activeId} aria-controls={`trend-panel-${id}`} tabIndex={id === activeId ? 0 : -1} onKeyDown={(event) => move(event, index)} onClick={() => onChange(id)}>
         <Icon aria-hidden="true" /><span><strong>{t(label)}</strong><small>{t(description)}</small></span>
       </button>)}
-    </div>
+    </div>}
   </div>;
 }
 
