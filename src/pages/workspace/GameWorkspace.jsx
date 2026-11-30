@@ -22,6 +22,8 @@ import "./match-timeline-reading.css";
 import "./match-deep-reading.css";
 import { MatchDrafting as DraftImpactPanel } from "../../components/games/MatchDrafting.jsx";
 import { ImportedGames } from "../../components/games/ImportedGames.jsx";
+import GameGroupList, { GroupRecord } from "../../components/games/GameGroupList.jsx";
+import { groupOverview, groupRecord } from "../../utils/group-overview.js";
 import { MatchVisualRecap } from "../../components/games/MatchVisualRecap.jsx";
 import DebriefAnalysis from "../../components/games/DebriefAnalysis.jsx";
 import AutoDebrief, { isGeneratedImportReport, plainCoachText } from "../../components/games/AutoDebrief.jsx";
@@ -1339,12 +1341,12 @@ function archiveMatchIds(archive) {
   return Array.isArray(archive?.match_ids) ? archive.match_ids : [];
 }
 
-function ScrimArchiveSummary({ matches, selectedMatchId = "", onSelectMatch, showGames = true }) {
+function ScrimArchiveSummary({ matches, overview = groupRecord(matches), selectedMatchId = "", onSelectMatch, showGames = true }) {
   useLanguage();
   const rows = matches.flatMap((match) => match.participants || []);
   const ally = rows.filter((row) => row.team_key === "ALLY");
   const enemy = rows.filter((row) => row.team_key === "ENEMY");
-  const wins = matches.filter((match) => match.result === "Victoire").length;
+  const known = overview.wins + overview.losses;
   const damageDiff = sumRows(ally, "damage") - sumRows(enemy, "damage");
   const goldDiff = sumRows(ally, "gold") - sumRows(enemy, "gold");
   const visionDiff = sumRows(ally, "vision") - sumRows(enemy, "vision");
@@ -1354,17 +1356,11 @@ function ScrimArchiveSummary({ matches, selectedMatchId = "", onSelectMatch, sho
   if (!matches.length) return null;
   return <Surface glow className="mt-5">
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <div className="flex flex-wrap items-center gap-2"><Badge tone="brand">{t("Analyse de groupe")}</Badge><Badge tone="neutral">{matches.length}{t(matches.length > 1 ? " games" : " game")}</Badge></div>
-        <h3 className="mt-3 text-2xl font-black text-white">{t("Résultats du groupe")}</h3>
-        <p className="mt-1 text-sm font-semibold text-slate-300">{t("Bilan des parties sélectionnées : résultats de la série, nombre de parties, écarts et observations communes.")}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={wins >= matches.length / 2 ? "success" : "danger"}>{wins}W / {matches.length - wins}L</Badge>
-      </div>
+      <h3 className="text-2xl font-black text-white">{t("Résultats du groupe")}</h3>
+      <GroupRecord overview={overview} />
     </div>
-    <div className="nxt5-kpi-grid mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4"><MetricCard icon={Trophy} label={t("Winrate bloc")} value={`${Math.round((wins / Math.max(1, matches.length)) * 100)}%`} hint={t("Sur les games du groupe")} tone={wins >= matches.length / 2 ? "green" : "red"} /><MetricCard icon={Flame} label={t("Écart dégâts")} value={(damageDiff >= 0 ? "+" : "") + formatPoints(damageDiff)} hint={t("Total série")} tone={diffTone(damageDiff)} sideMarker={winningTeamForDiff(damageDiff)} /><MetricCard icon={Gauge} label={t("Écart or")} value={formatGoldDiff(goldDiff)} hint={t("Total série")} tone={diffTone(goldDiff)} sideMarker={winningTeamForDiff(goldDiff)} /><MetricCard icon={Eye} label={t("Écart vision")} value={(visionDiff >= 0 ? "+" : "") + formatPoints(visionDiff)} hint={t("{0} morts alliées / {1} ennemies", [deaths, enemyDeaths])} tone={diffTone(visionDiff)} sideMarker={winningTeamForDiff(visionDiff)} /></div>
-    {showGames && <div className="nxt5-game-list mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{matches.map((match) => { const activeGame = String(selectedMatchId || "") === String(match.id || ""); return <div key={match.id} className={cx("relative overflow-hidden rounded-2xl border p-4 transition", activeGame ? "border-cyan-200/75 bg-cyan-400/14 " : "border-white/10 bg-black/25 hover:border-cyan-300/25 hover:bg-white/[0.055]")}><div className={cx("pointer-events-none absolute inset-y-4 left-0 w-1 rounded-r-full bg-cyan-200  transition", activeGame ? "opacity-100" : "opacity-0")} /><button type="button" aria-pressed={activeGame} onClick={() => onSelectMatch?.(activeGame ? "" : match.id)} className="w-full text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-200/60"><div className="flex flex-wrap items-center gap-2"><Badge tone={match.result === "Victoire" ? "success" : "danger"}>{t(match.result) || t("Analyse")}</Badge><Badge tone="neutral">{match.duration || "--:--"}</Badge>{activeGame && <Badge tone="info">{t("Sélectionnée")}</Badge>}</div><p className="mt-3 truncate font-black text-white">{matchDisplayName(match)}</p><p className={cx("mt-1 truncate text-xs font-semibold", activeGame ? "text-cyan-100" : "text-slate-300")}>{match.game_id || ""}</p></button></div>; })}</div>}
+    <div className="nxt5-kpi-grid mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4"><MetricCard icon={Trophy} label={t("Taux de victoire")} value={known ? `${Math.round(100 * overview.wins / known)} %` : "—"} hint={t("{0}/{1} résultats connus", [known, overview.total])} tone="cyan" /><MetricCard icon={Flame} label={t("Écart dégâts")} value={(damageDiff >= 0 ? "+" : "") + formatPoints(damageDiff)} hint={t("Total série")} tone={diffTone(damageDiff)} sideMarker={winningTeamForDiff(damageDiff)} /><MetricCard icon={Gauge} label={t("Écart or")} value={formatGoldDiff(goldDiff)} hint={t("Total série")} tone={diffTone(goldDiff)} sideMarker={winningTeamForDiff(goldDiff)} /><MetricCard icon={Eye} label={t("Écart vision")} value={(visionDiff >= 0 ? "+" : "") + formatPoints(visionDiff)} hint={t("{0} morts alliées / {1} ennemies", [deaths, enemyDeaths])} tone={diffTone(visionDiff)} sideMarker={winningTeamForDiff(visionDiff)} /></div>
+    {showGames && <div className="nxt5-game-list mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{matches.map((match) => { const activeGame = String(selectedMatchId || "") === String(match.id || ""); return <div key={match.id} className={cx("relative overflow-hidden rounded-2xl border p-4 transition", activeGame ? "border-cyan-200/75 bg-cyan-400/14 " : "border-white/10 bg-black/25 hover:border-cyan-300/25 hover:bg-white/[0.055]")}><div className={cx("pointer-events-none absolute inset-y-4 left-0 w-1 rounded-r-full bg-cyan-200  transition", activeGame ? "opacity-100" : "opacity-0")} /><button type="button" aria-pressed={activeGame} onClick={() => onSelectMatch?.(activeGame ? "" : match.id)} className="w-full text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-200/60"><div className="flex flex-wrap items-center gap-2"><Badge tone={match.result === "Victoire" ? "success" : match.result === "Défaite" ? "danger" : "neutral"}>{t(match.result) || t("Résultat inconnu")}</Badge><Badge tone="neutral">{match.duration || "--:--"}</Badge>{activeGame && <Badge tone="info">{t("Sélectionnée")}</Badge>}</div><p className="mt-3 truncate font-black text-white">{matchDisplayName(match)}</p><p className={cx("mt-1 truncate text-xs font-semibold", activeGame ? "text-cyan-100" : "text-slate-300")}>{match.game_id || ""}</p></button></div>; })}</div>}
   </Surface>;
 }
 
@@ -1382,12 +1378,13 @@ function GameWorkspace(props) {
 
 function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember, user, route, ensureHistory, loadNextPage, historyLoading = false, historyError = "" }) {
   useLanguage();
-  const baseMatches = (data.matches || []).filter((match) => match.team_id === selectedTeamId);
+  const baseMatches = useMemo(() => (data.matches || []).filter((match) => match.team_id === selectedTeamId), [data.matches, selectedTeamId]);
+  const matchesById = useMemo(() => new Map(baseMatches.map((match) => [String(match.id), match])), [baseMatches]);
   const historyComplete = data.historyComplete !== false && !data.pagination?.hasMore;
   const serverTotal = data.selectedTeamId === selectedTeamId ? data.totals?.games ?? data.pagination?.total : null;
   const totalMatches = Number.isSafeInteger(Number(serverTotal)) && Number(serverTotal) >= baseMatches.length ? Number(serverTotal) : baseMatches.length;
   const matchCategories = (data.matchCategories || []).filter((category) => category.team_id === selectedTeamId);
-  const archives = (data.matchArchives || []).filter((archive) => archive.team_id === selectedTeamId);
+  const archives = useMemo(() => (data.matchArchives || []).filter((archive) => archive.team_id === selectedTeamId), [data.matchArchives, selectedTeamId]);
   const selectedTeam = (data.teams || []).find((team) => String(team.id) === String(selectedTeamId));
   const selectedTeamName = selectedTeam?.name || "Notre équipe";
   const teamMember = currentMember?.team_id === selectedTeamId && currentMember?.user_id === user?.id ? currentMember : null;
@@ -1442,10 +1439,11 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const [savingArchive, setSavingArchive] = useState(false);
   const [archiveWorkspaceTab, setArchiveWorkspaceTab] = useState("select");
   const [archiveSearch, setArchiveSearch] = useState("");
-  const deferredArchiveSearch = useDeferredValue(archiveSearch);
-  const normalizeArchiveSearch = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr-FR");
-  const normalizedArchiveSearch = normalizeArchiveSearch(deferredArchiveSearch.trim());
-  const searchedArchives = normalizedArchiveSearch ? archives.filter((archive) => normalizeArchiveSearch([archive.name, archive.description, archive.created_by_name, archive.opponent_name].filter(Boolean).join(" ")).includes(normalizedArchiveSearch)) : archives;
+  const [archivePage, setArchivePage] = useState(1);
+  function searchArchives(value) {
+    setArchiveSearch(value);
+    setArchivePage(1);
+  }
   const importTriggerRef = useRef(null);
   const showImportActions = !selectedMatchId && !selectedArchiveId && workspaceView !== "teams";
   const importer = useImporterAutoLink({ teamId: showImportActions || importOpen ? selectedTeamId : null, busy: importBusy, pushToast, refreshKey: data.matches?.length, dialogOpen: importOpen });
@@ -1453,6 +1451,24 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const importIntro = canImport && !importDirty;
   const statsRef = useRef(null);
   const listRef = useRef(null);
+  const groupListRef = useRef(null);
+  const groupTitleRef = useRef(null);
+  const groupDetailTitleRef = useRef(null);
+  const previousGroup = useRef(selectedArchiveId);
+
+  useEffect(() => {
+    const prior = previousGroup.current;
+    previousGroup.current = selectedArchiveId;
+    if (prior === selectedArchiveId || workspaceView !== "groups" || archiveWorkspaceTab !== "select" || selectedMatchId) return;
+    let target = groupDetailTitleRef.current;
+    if (!selectedArchiveId) {
+      const rows = groupListRef.current?.querySelectorAll?.("[data-group-id]") || [];
+      target = Array.from(rows).find((row) => row.dataset.groupId === prior) || groupTitleRef.current;
+    }
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView?.({ block: "nearest", behavior: "instant" });
+  }, [selectedArchiveId, workspaceView, archiveWorkspaceTab, selectedMatchId]);
+
   const previousSelection = useRef("");
 
   useEffect(() => {
@@ -1649,34 +1665,21 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
     <div hidden={Boolean(selectedMatchId)}>
       <div className="games-library-toolbar">
         <TabNav idPrefix="games-library" panelId="games-library-panel" label={t("Bibliothèque de parties")} items={[{ id: "games", label: "Parties", meta: String(totalMatches) }, { id: "groups", label: "Groupes", meta: String(archives.length) }, { id: "teams", label: "Équipes", meta: teamCount === null ? "—" : String(teamCount) }]} activeId={workspaceView} onChange={selectView} columns="sm:grid-cols-3" />
-        {historyComplete && workspaceView !== "teams" && baseMatches.length > 0 && <p className="games-team-record"><span>{t("Équipe")}</span><strong>{wins} V · {losses} D</strong><span>{Math.round(wins / baseMatches.length * 100)}{t(" % de victoires")}</span></p>}
+        {historyComplete && workspaceView === "games" && baseMatches.length > 0 && <p className="games-team-record"><span>{t("Équipe")}</span><strong>{wins} V · {losses} D</strong><span>{Math.round(wins / baseMatches.length * 100)}{t(" % de victoires")}</span></p>}
       </div>
       <div id="games-library-panel" role="tabpanel" aria-labelledby={`games-library-tab-${workspaceView}`} tabIndex={0}>
       {workspaceView === "teams" && !selectedMatchId && <OpponentsWorkspace selectedTeamId={selectedTeamId} user={user} opponentId={query.get("opponent") || ""} onOpponentChange={(opponent) => updateLocation({ opponent })} refreshRevision={data.bootstrapRevision} onCountChange={updateOpponentCount} embedded />}
       {workspaceView === "groups" && !selectedArchive && <Surface className="mt-4">
-        <div className="games-group-heading"><div><h3>{t("Groupes de parties")}</h3><p>{t("Compare les parties d’une session ou d’une série.")}</p></div><Button type="button" variant="ghost" icon={archiveWorkspaceTab === "create" ? X : Plus} disabled={savingArchive} onClick={() => { resetArchiveForm(); setArchiveWorkspaceTab(archiveWorkspaceTab === "create" ? "select" : "create"); }}>{archiveWorkspaceTab === "create" ? t("Fermer") : t("Créer un groupe")}</Button></div>
-        {archiveWorkspaceTab === "select" ? <>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <div className="relative min-w-0 flex-1">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cyan-100/70" />
-                  <input type="text" inputMode="search" role="searchbox" aria-label={t("Rechercher un groupe")} value={archiveSearch} onChange={(event) => setArchiveSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setArchiveSearch(""); }} placeholder={t("Rechercher par nom, description, auteur...")} className="h-11 w-full rounded-xl border border-white/10 bg-black/25 pl-10 pr-10 text-sm font-semibold text-white outline-hidden placeholder:text-slate-500 focus:border-cyan-200/45 focus:ring-2 focus:ring-cyan-300/10" />
-                  {archiveSearch && <button type="button" onClick={() => setArchiveSearch("")} aria-label={t("Effacer la recherche de groupes")} title={t("Effacer la recherche")} className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition hover:bg-white/[0.07] hover:text-white"><X className="h-4 w-4" /></button>}
-                </div>
-                <p aria-live="polite" className="shrink-0 text-xs font-black uppercase tracking-[0.14em] text-slate-400">{searchedArchives.length}{t(" sur ")}{archives.length}{t(" groupes")}</p>
-              </div>
-<div className="games-group-list">
-          {searchedArchives.map((archive) => {
-            const groupMatches = baseMatches.filter((match) => archiveMatchIds(archive).includes(match.id));
-            const groupWins = groupMatches.filter((match) => match.result === "Victoire").length;
-            return <div key={archive.id} className="games-group-row">
-              <button type="button" className="games-group-open" onClick={() => selectArchive(archive.id)}><span><strong>{archive.name}</strong><span>{archive.description || t("{0} parties", [groupMatches.length])}</span></span><span>{groupWins} V · {groupMatches.filter((match) => match.result === "Défaite").length} D</span><ChevronRight aria-hidden="true" className="h-4 w-4" /></button>
-              {archive.opponent_id && archive.opponent_name ? <a className="games-group-opponent" href={`/games?view=teams&opponent=${encodeURIComponent(archive.opponent_id)}&team=${encodeURIComponent(selectedTeamId)}`} aria-label={t("Voir l’équipe : {0}", [archive.opponent_name])}><Shield aria-hidden="true" className="h-4 w-4" /><span>{archive.opponent_name}</span></a> : <span className="games-group-unlinked">{t("Équipe non liée")}</span>}
-              <div className="games-group-tools"><button type="button" className="ig-icon-button" aria-label={t("Modifier le groupe {0}", [archive.name])} onClick={() => editArchive(archive)} disabled={savingArchive}><Pencil aria-hidden="true" /></button><button type="button" className="ig-icon-button" aria-label={t("Supprimer le groupe {0}", [archive.name])} onClick={() => deleteArchive(archive)} disabled={savingArchive}><Trash2 aria-hidden="true" /></button></div>
-            </div>;
-          })}
-          {!archives.length && <EmptyState icon={FileText} title={t("Aucun groupe")} text={t("Rassemble les parties d’un entraînement ou d’une compétition pour lire leurs résultats ensemble.")} />}
-          {!!archives.length && !searchedArchives.length && <EmptyState icon={Search} title={t("Aucun groupe trouvé")} text={t("Essaie un autre nom, une description ou un auteur.")} />}
-        </div></> : <form onSubmit={saveArchive} className="games-group-form">
+        <div className="games-group-heading">
+          <h3 ref={groupTitleRef} tabIndex={-1}>{archiveWorkspaceTab === "select" ? t("Groupes de parties") : archiveForm.id ? t("Modifier le groupe") : t("Créer un groupe")}</h3>
+          <Button type="button" variant="ghost" icon={archiveWorkspaceTab === "create" ? X : Plus}
+            aria-label={archiveWorkspaceTab === "create" ? t("Fermer") : t("Créer un groupe")} disabled={savingArchive}
+            onClick={() => { resetArchiveForm(); setArchiveWorkspaceTab(archiveWorkspaceTab === "create" ? "select" : "create"); }}>
+            {archiveWorkspaceTab === "create" ? t("Fermer") : t("Créer")}
+          </Button>
+        </div>
+        {archiveWorkspaceTab === "select" ? <GameGroupList archives={archives} matchesById={matchesById} teamId={selectedTeamId}
+          onOpen={selectArchive} search={archiveSearch} onSearch={searchArchives} page={archivePage} onPageChange={setArchivePage} listRef={groupListRef} /> : <form onSubmit={saveArchive} className="games-group-form">
           <fieldset disabled={savingArchive}>
             <div className="games-group-fields"><TextInput label={t("Nom du groupe")} value={archiveForm.name} onChange={(name) => setArchiveForm((current) => ({ ...current, name }))} placeholder={t("Scrim vs BK — 08/09")} required /><TextInput label={t("Description")} value={archiveForm.description} onChange={(description) => setArchiveForm((current) => ({ ...current, description }))} placeholder={t("Session, objectif du bloc…")} /></div>
             <div className="games-group-heading"><p>{archiveForm.matchIds.length}{t(" partie(s) sélectionnée(s)")}</p><div className="flex flex-wrap gap-2"><Button type="button" variant="ghost" onClick={() => setArchiveForm((current) => ({ ...current, matchIds: matches.slice(0, 80).map((match) => match.id) }))} disabled={!matches.length}>{matches.length > 80 ? t("Sélectionner les 80 premières") : t("Tout sélectionner")}</Button><Button type="button" variant="ghost" onClick={() => setArchiveForm((current) => ({ ...current, matchIds: [] }))} disabled={!archiveForm.matchIds.length}>{t("Vider")}</Button></div></div>
@@ -1689,9 +1692,18 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
       </Surface>}
       {selectedArchive && <>
         <div className="games-detail-toolbar mt-4"><Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => selectArchive("")}>{t("Tous les groupes")}</Button><div className="games-detail-actions"><Button type="button" variant="ghost" icon={Download} onClick={() => downloadStatsPng(true)} disabled={!scopedMatches.length || exportingStats}>{t("Exporter le groupe PNG")}</Button>{!selectedMatchId && <DiscordGroupShare teamId={selectedTeamId} archiveId={selectedArchive.id} archiveName={selectedArchive.name} archiveRevision={JSON.stringify([selectedArchive.updated_at, selectedArchive.match_ids, data.bootstrapRevision])} canPublish={canPublishDiscord} />}{selectedArchiveReport && <Button type="button" variant="ghost" icon={FileText} onClick={() => openAppPath(`/notes?report=${encodeURIComponent(selectedArchiveReport.id)}`)}>{t("Ouvrir la note")}</Button>}</div></div>
-        <div className="games-detail-title"><h3>{selectedArchive.name}</h3>{selectedArchive.description && <p>{selectedArchive.description}</p>}</div>
+        <div className="games-detail-title">
+          <div className="games-group-detail-heading">
+            <h3 ref={groupDetailTitleRef} tabIndex={-1}>{selectedArchive.name}</h3>
+            {!selectedMatchId && (canManageTeam || (user?.id && selectedArchive.created_by === user.id)) && <div className="games-group-tools">
+              <button type="button" className="ig-icon-button" aria-label={t("Modifier le groupe {0}", [selectedArchive.name])} title={t("Modifier")} onClick={() => editArchive(selectedArchive)} disabled={savingArchive}><Pencil aria-hidden="true" /></button>
+              <button type="button" className="ig-icon-button" aria-label={t("Supprimer le groupe {0}", [selectedArchive.name])} title={t("Supprimer")} onClick={() => deleteArchive(selectedArchive)} disabled={savingArchive}><Trash2 aria-hidden="true" /></button>
+            </div>}
+          </div>
+          {selectedArchive.description && <p>{selectedArchive.description}</p>}
+        </div>
         {!selectedMatchId && <GroupOpponentPanel teamId={selectedTeamId} archive={selectedArchive} user={user} onChanged={() => refreshAll({ throwOnError: true })} onCountChange={updateOpponentCount} />}
-        <ScrimArchiveSummary matches={scopedMatches} showGames={false} />
+        <ScrimArchiveSummary matches={scopedMatches} overview={groupOverview(selectedArchive, matchesById)} showGames={false} />
       </>}
       {selectedArchiveId && !selectedArchive && <p role="status" className="games-load-state">{t("Ce groupe n’est plus disponible. Choisis un autre groupe.")}</p>}
       <div ref={listRef} hidden={workspaceView === "teams" || (workspaceView === "groups" && !selectedArchive)}>

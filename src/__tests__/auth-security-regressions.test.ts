@@ -129,6 +129,10 @@ beforeAll(async () => {
   await state.pg.exec(readFileSync(new URL('../../database/migrations/20260906_runtime_schema.sql', import.meta.url), 'utf8'));
   await state.pg.exec(readFileSync(new URL('../../database/migrations/20260928_team_activation_milestones.sql', import.meta.url), 'utf8'));
   await state.pg.exec(readFileSync(new URL('../../database/migrations/20260914_audience.sql', import.meta.url), 'utf8'));
+  // Bootstrap reads the linked opponents of matches and archives for every team role.
+  for (const migration of ['20261012_opponents_drafts.sql', '20261012_match_drafts.sql', '20261012_match_opponents.sql', '20261012_group_opponents.sql']) {
+    await state.pg.exec(readFileSync(new URL(`../../database/migrations/${migration}`, import.meta.url), 'utf8'));
+  }
   // The bootstrap report feed reads this column from 20260922_discord_bot_workflows.sql.
   await state.pg.exec("alter table reports add column if not exists discord_status text not null default 'published'");
   await state.pg.exec('create table app_schema_migrations(migration_key text primary key)');

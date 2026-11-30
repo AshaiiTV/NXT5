@@ -1,5 +1,12 @@
 // Group-to-opponent links and their server conflict messages.
 export const en = {
+  "Modifier le groupe": "Edit group",
+  "Ouvrir le groupe {0}": "Open group {0}",
+  "Adversaire non renseigné": "Opponent unknown",
+  "Groupe ou adversaire": "Group or opponent",
+  "1 groupe trouvé": "1 group found",
+  "{0} groupes trouvés": "{0} groups found",
+  "Essaie un autre groupe ou adversaire.": "Try another group or opponent.",
   "Équipe liée au groupe et à sa partie.": "Team linked to the group and its game.",
   "Toutes les parties du groupe doivent appartenir à cette équipe.": "All games in the group must belong to this team.",
   "Seul le propriétaire ou le staff peut modifier les parties d’un groupe lié à une équipe adverse.": "Only the owner or staff can change the games in a group linked to an opponent team.",
@@ -33,6 +40,13 @@ export const en = {
 };
 
 export const es = {
+  "Modifier le groupe": "Editar grupo",
+  "Ouvrir le groupe {0}": "Abrir el grupo {0}",
+  "Adversaire non renseigné": "Rival desconocido",
+  "Groupe ou adversaire": "Grupo o rival",
+  "1 groupe trouvé": "1 grupo encontrado",
+  "{0} groupes trouvés": "{0} grupos encontrados",
+  "Essaie un autre groupe ou adversaire.": "Prueba con otro grupo o rival.",
   "Équipe liée au groupe et à sa partie.": "Equipo vinculado al grupo y a su partida.",
   "Toutes les parties du groupe doivent appartenir à cette équipe.": "Todas las partidas del grupo deben pertenecer a este equipo.",
   "Seul le propriétaire ou le staff peut modifier les parties d’un groupe lié à une équipe adverse.": "Solo el propietario o el cuerpo técnico pueden modificar las partidas de un grupo vinculado a un equipo rival.",
