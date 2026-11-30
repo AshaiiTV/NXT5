@@ -224,13 +224,13 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
     title: 'Préparer les équipes adversaires',
     path: '/games?view=teams',
     actionLabel: 'Ouvrir les équipes adversaires',
-    summary: 'Dans Parties → Équipes, chaque fiche adverse propose Vue d’ensemble, Parties et Drafts avec les groupes rattachés, les champions observés et les notes du staff. Une partie ou un groupe peut être associé à une équipe adverse sans draft Drafter.',
+    summary: 'Dans Parties → Équipes, choisis un adversaire pour lire notre bilan contre lui, la dernière partie référencée et les champions joués ou bannis à plusieurs reprises. La fiche donne accès aux notes du staff, aux parties, aux groupes et aux drafts liées.',
     keywords: ['équipe adverse', 'équipes adversaires', 'fiche adversaire', 'fiches adversaires', 'dossier adversaire', 'rattacher une partie', 'associer un adversaire', 'enregistrer l’adversaire', 'équipe adverse du groupe', 'lien du groupe', 'sans drafter', 'scouting'],
     steps: [
       'Sélectionne ton équipe, puis ouvre Parties → Équipes. Le staff peut ajouter une fiche avec un nom et des notes facultatives.',
       'Dans le détail d’une partie, ouvre Équipe adverse et choisis une fiche existante ou Créer une équipe adverse.',
       'Clique sur Enregistrer l’adversaire. Pour une séance entière, ouvre le groupe dans Parties → Groupes, choisis Équipe adverse du groupe puis Enregistrer le lien.',
-      'Reviens dans Parties → Équipes : Vue d’ensemble présente les fréquences et leur couverture, Parties les groupes et résultats, Drafts les tableaux à revoir.'
+      'Dans Synthèse, consulte les choix répétés et leurs parties sources. Ouvre les classements complets pour retrouver aussi les champions observés une seule fois.'
     ],
     suggestions: ['Comment rattacher une partie à une équipe adverse ?', 'Faut-il un lien Drafter pour associer un adversaire ?', 'Que comptent les fréquences d’une fiche adversaire ?'],
     faq: [
@@ -262,7 +262,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment parcourir le dossier d’une équipe adverse ?',
         triggers: ['parcourir le dossier', 'onglets fiche adverse', 'résultats contre un adversaire', 'drafts du dossier'],
-        answer: 'Dans Parties → Équipes, recherche puis ouvre la fiche. Vue d’ensemble présente notre bilan contre eux, leurs champions joués, leurs bans contre nous et les notes du staff. Parties réunit les groupes et les parties avec un filtre sur le résultat de notre équipe. Drafts permet de revoir chaque tableau de picks et bans et de rouvrir sa source ou la partie liée. Ces observations ne prédisent pas la prochaine draft.'
+        answer: 'Dans Parties → Équipes, choisis un adversaire dans l’annuaire. Synthèse réunit le bilan de notre équipe, la dernière partie référencée et les champions joués ou bannis dans au moins deux parties documentées. Les classements complets incluent les apparitions uniques et indiquent la couverture de chaque fréquence. Ouvre Parties pour filtrer les résultats ou retrouver un groupe, et Drafts pour consulter les tableaux et leur source.'
       }
     ]
   },
