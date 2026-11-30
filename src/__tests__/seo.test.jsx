@@ -1,5 +1,5 @@
 import React from "react";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyDocumentMetadata, getMetadata, PUBLIC_METADATA, renderMetadata, serializeStructuredData, SITE_ORIGIN } from "../seo/metadata.js";
 import { createSeoDocument } from "./helpers/seo-document.js";
@@ -62,6 +62,28 @@ describe("public SEO and real component rendering", () => {
     expect(browser).toEqual(["https://discord.gg/esPcQAeNWu", env.VITE_SOCIAL_INSTAGRAM_URL, env.VITE_SOCIAL_YOUTUBE_URL, env.VITE_SOCIAL_LINKEDIN_URL]);
     for (const href of browser) expect(render("/reseaux")).toContain(`href="${href}"`);
     expect(JSON.stringify(config)).not.toContain("not-a-public-setting");
+  });
+
+  it("prefers the scalable browser favicon and retains versioned raster alternatives", () => {
+    const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+    const icons = html.match(/<link\b[^>]*\brel="(?:shortcut icon|icon)"[^>]*>/g);
+    expect(icons.map(tag => tag.match(/\bhref="([^"]+)"/)[1])).toEqual([
+      "/favicon.ico?v=cristal-2",
+      "/favicon-16x16.png?v=cristal-2",
+      "/favicon-32x32.png?v=cristal-2",
+      "/favicon.svg?v=cristal-2",
+    ]);
+    expect(icons.at(-1)).toContain('sizes="any"');
+    expect(icons.at(-1)).toContain('type="image/svg+xml"');
+  });
+
+  it("serves both historic brand favicon URLs from the root SVG", () => {
+    const redirects = redirectRules(privatePaths, dynamicPaths, isAppPath).split("\n");
+    for (const filename of ["favicon.svg", "cristal-favicon.svg"]) {
+      const path = `/assets/brand/prisme/${filename}`;
+      expect(redirects).toContain(`${path} /favicon.svg 200`);
+      expect(existsSync(new URL(`../../public${path}`, import.meta.url))).toBe(false);
+    }
   });
 
   it("keeps the French manifest aligned with the homepage and existing install icons", () => {

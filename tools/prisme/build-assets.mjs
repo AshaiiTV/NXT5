@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { writeBrowserFavicons } from './browser-favicon.mjs';
 import { SOUDE_CANVAS, SOUDE_CONTOUR, SOUDE_FIVE } from './soude-geometry.mjs';
 
 const publicDirectory = new URL('../../public/', import.meta.url);
@@ -185,14 +186,10 @@ for (const size of [16, 32, 48, 64, 128, 180, 192, 256, 512, 1024]) {
 const maskable = await tile(master, nativeBounds, 512, { maskable: true }).encode('png');
 await writeBrand('cristal-icon-maskable-512.png', maskable);
 await fs.writeFile(new URL('android-chrome-maskable-512x512.png', publicDirectory), maskable);
-const favicon = artworkSvg(await tile(small, smallBounds, 64).encode('png'), 64, 64);
-await writeBrand('cristal-favicon.svg', favicon);
-await fs.writeFile(new URL('favicon.svg', publicDirectory), favicon);
+await writeBrowserFavicons(publicDirectory, windowsIcon);
 const ico = windowsIcon([16, 32, 48, 64, 128, 256].map(size => ({ size, png: icons.get(size) })));
-await fs.writeFile(new URL('favicon.ico', publicDirectory), ico);
 await fs.writeFile(new URL('icon.ico', importer), ico);
 await fs.writeFile(new URL('icon.icns', importer), macIcon(icons));
 await fs.writeFile(new URL('prisme/cristal-icon-512.png', importer), icons.get(512));
 await fs.writeFile(new URL('apple-touch-icon.png', publicDirectory), await tile(master, nativeBounds, 180, { opaque: true }).encode('png'));
-for (const size of [16, 32]) await fs.writeFile(new URL(`favicon-${size}x${size}.png`, publicDirectory), icons.get(size));
 for (const size of [192, 512]) await fs.writeFile(new URL(`android-chrome-${size}x${size}.png`, publicDirectory), icons.get(size));

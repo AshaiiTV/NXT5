@@ -52,7 +52,8 @@ export const RETIRED_BRAND_ASSETS = [
     ...iconSizes.map(size => brandAlias(`${prefix}-${size}.png`, `cristal-icon-${size}.png`)),
     brandAlias(`${prefix}-maskable-512.png`, "cristal-icon-maskable-512.png"),
   ]),
-  brandAlias("favicon.svg", "cristal-favicon.svg"),
+  [`${BRAND}/favicon.svg`, "/favicon.svg"],
+  [`${BRAND}/cristal-favicon.svg`, "/favicon.svg"],
   ...["2048.png", "256.webp", "512.webp"].map(file => brandAlias(`nxt5-unified-5-${file}`, `cristal-cinq-${file}`)),
   ...[[729, ""], [1458, "@2x"], [2187, "@3x"]].map(([size, suffix]) =>
     brandAlias(`classic-poster${suffix}.webp`, `cristal-cinq-${size}.webp`)),

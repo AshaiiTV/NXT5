@@ -64,7 +64,8 @@ La signature se lit en un seul contour. N, X et T forment une ligature avec deux
 | --- | --- | --- |
 | Affiche, ouverture de présentation, grande signature | `Signatures/nxt5-cristal-source.png` ou `nxt5-cristal.svg` | Utiliser le master transparent 1 600 × 600. Les SVG couleur incorporent le rendu matriciel. Pour une grande impression, refaire le rendu à la taille nécessaire. |
 | Navigation, application, export, email | `Signatures/nxt5-cristal-interface.svg`, WebP 320/640 ou PNG 640 | Utiliser la variante d’interface à l’échelle réelle du header, de la fenêtre Importer ou du pied d’email. |
-| Favicon, icône installée ou avatar par défaut | `Icones/cristal-favicon.svg`, `cristal-icon-*.png` | Le 5 seul occupe la tuile nuit. À 16 et 32 px, utiliser les tailles optiques. La version masquable laisse la marge nécessaire au recadrage du système. |
+| Onglet de navigateur | `Icones/cristal-favicon.svg`, `favicon-16x16.png`, `favicon-32x32.png` et `favicon.ico` | Le 5 conserve son contour et son biseau officiels. Sur la tuile nuit, de larges facettes indigo et une arête lavande gardent les deux encoches lisibles à 16 px. |
+| Icône installée ou avatar par défaut | `Icones/cristal-icon-*.png` | Utiliser le rendu du 5 Cristal sur tuile nuit. La version masquable laisse la marge nécessaire au recadrage du système. |
 | Support clair | `Signatures/nxt5-cristal-clair.svg` | Vérifier le contraste du néon et des facettes sur le fond final. |
 | Production à une seule encre | `Signatures/nxt5-cristal-mono-nuit.svg` ou `nxt5-cristal-mono-blanc.svg` | Les deux silhouettes vectorielles reprennent le tracé officiel pour la gravure, la sérigraphie et la fabrication monochrome. |
 
