@@ -22,12 +22,12 @@ function game(day, overrides = {}) {
 let renderer;
 afterEach(() => { act(() => renderer?.unmount()); renderer = null; });
 const text = (node) => typeof node === "string" ? node : (node?.children || []).map(text).join("");
-function mount(matches) {
+function mount(matches, subsection) {
   const onOpenMatch = vi.fn();
-  act(() => { renderer = TestRenderer.create(<TrendEvolution matches={matches} onOpenMatch={onOpenMatch} />); });
+  act(() => { renderer = TestRenderer.create(<TrendEvolution matches={matches} subsection={subsection} onOpenMatch={onOpenMatch} />); });
   return {
     onOpenMatch,
-    update: (next) => act(() => renderer.update(<TrendEvolution matches={next} onOpenMatch={onOpenMatch} />)),
+    update: (next, nextSubsection = subsection) => act(() => renderer.update(<TrendEvolution matches={next} subsection={nextSubsection} onOpenMatch={onOpenMatch} />)),
     select: (label) => renderer.root.findAllByType("select").find((node) => node.props["aria-label"] === label),
     button: (label) => renderer.root.findAllByType("button").find((node) => node.props["aria-label"] === label || text(node).trim() === label),
   };
@@ -130,6 +130,22 @@ describe("trend evolution interactions", () => {
     expect(text(renderer.toJSON())).toContain("Donnée indisponible");
     app.update([]);
     expect(text(renderer.toJSON())).toContain("Aucune partie dans cette sélection");
+  });
+
+  it("carries the metric between the chart and the full list of matches", () => {
+    const games = [game(1), game(2)];
+    const app = mount(games, "courbe");
+    expect(renderer.root.findAllByType("figure")).toHaveLength(1);
+    expect(renderer.root.findAllByType("details")).toHaveLength(0);
+    act(() => app.select("Mesure à suivre").props.onChange({ target: { value: "deaths" } }));
+    app.update(games, "parties");
+    expect(renderer.root.findAllByType("figure")).toHaveLength(0);
+    expect(app.select("Partie à examiner")).toBeUndefined();
+    expect(app.select("Mesure à suivre").props.value).toBe("deaths");
+    const rows = renderer.root.findAllByType("li");
+    expect(rows).toHaveLength(2);
+    act(() => rows[1].findByType("button").props.onClick());
+    expect(app.onOpenMatch).toHaveBeenCalledWith(games[1]);
   });
 
   it("keeps a long series usable with a collapsed paginated source list", () => {

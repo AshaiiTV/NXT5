@@ -33,7 +33,7 @@ function SeriesChart({ series, selectedKey, onSelect }) {
   const { metric, dated, segments, availableCount } = series;
   if (!dated.length || !availableCount) return <div className="trend-series-empty">
     <h4>{!dated.length ? t("Aucune partie datée à tracer") : t("Aucune valeur disponible pour cette mesure")}</h4>
-    <p>{!dated.length ? t("Les parties sans date restent accessibles dans le sélecteur et le relevé ci-dessous.") : t("Choisis une autre mesure ou ouvre les parties pour consulter leurs données.")}</p>
+    <p>{!dated.length ? t("Les parties sans date restent accessibles dans le sélecteur.") : t("Choisis une autre mesure ou ouvre les parties pour consulter leurs données.")}</p>
   </div>;
   const maximum = Math.max(...dated.map(({ value }) => value === null ? 0 : Math.abs(value)), metric.signed ? 1 : 4);
   const magnitude = 10 ** Math.floor(Math.log10(maximum));
@@ -68,7 +68,7 @@ function SeriesChart({ series, selectedKey, onSelect }) {
   </figure>;
 }
 
-export function TrendEvolution({ matches = [], onOpenMatch }) {
+export function TrendEvolution({ subsection, matches = [], onOpenMatch }) {
   useLanguage();
   const [metricKey, setMetricKey] = useState("gold");
   const [selectedKey, setSelectedKey] = useState(null);
@@ -83,53 +83,57 @@ export function TrendEvolution({ matches = [], onOpenMatch }) {
   const currentPage = Math.min(page, Math.max(0, pageCount - 1));
   const currentRows = points.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const selectPoint = (key) => setSelectedKey(key);
+  const records = (subsection === "parties" || (!subsection && detailsOpen)) && <div className="trend-series-records">
+    <p>{t("Valeurs exactes de « ")}{t(metric.label)}{t(" ». Les parties sans date figurent à la fin.")}</p>
+    <ol start={currentPage * pageSize + 1}>{currentRows.map((point, rowIndex) => <li key={point.key}>
+      <div className="trend-series-record-identity"><strong>{currentPage * pageSize + rowIndex + 1}. {matchDisplayName(point.match)}</strong><span>{date(point, true)} · {t(resultLabel(point))}</span></div>
+      <span className="trend-series-record-value">{t(valueLabel(point, metric))}</span>
+      <Button variant="ghost" type="button" aria-label={t("Ouvrir {0}", [matchDisplayName(point.match)])} onClick={() => onOpenMatch?.(point.match)}>{t("Ouvrir")}</Button>
+    </li>)}</ol>
+    {pageCount > 1 && <div className="trend-series-pagination"><p aria-live="polite">{currentPage * pageSize + 1}–{Math.min((currentPage + 1) * pageSize, points.length)}{t(" sur ")}{points.length}</p><div><Button type="button" variant="ghost" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} aria-label={t("Page précédente du relevé")}>{t("Précédente")}</Button><Button type="button" variant="ghost" disabled={currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)} aria-label={t("Page suivante du relevé")}>{t("Suivante")}</Button></div></div>}
+  </div>;
 
   return <Surface className="trend-evolution-surface">
     <section aria-labelledby={headingId} className="trend-evolution">
       <div className="trend-evolution-heading">
         <div>
-          <p className="trend-evolution-eyebrow">{t("Trajectoire de l’équipe")}</p>
-          <h3 id={headingId}>{t("Une mesure, partie après partie")}</h3>
-          <p className="trend-evolution-description">{t("Repère les écarts et ouvre les parties concernées.")}</p>
+          {!subsection && <p className="trend-evolution-eyebrow">{t("Trajectoire de l’équipe")}</p>}
+          <h3 id={headingId}>{subsection === "parties" ? <>{t("Relevé des ")}{points.length}{t(points.length > 1 ? " parties" : " partie")}</> : t("Une mesure, partie après partie")}</h3>
+          {!subsection && <p className="trend-evolution-description">{t("Repère les écarts et ouvre les parties concernées.")}</p>}
         </div>
         <div className="trend-series-metric-control"><SelectInput label={t("Mesure à suivre")} value={metricKey} onChange={setMetricKey} aria-label={t("Mesure à suivre")}>{TREND_SERIES_METRICS.map(({ key, label }) => <option key={key} value={key}>{t(label)}</option>)}</SelectInput></div>
       </div>
       <p className="trend-series-definition">{t(analysisCopy(metric.description))}</p>
       {points.length ? <>
-        <SeriesChart series={series} selectedKey={selected?.key} onSelect={selectPoint} />
-        {undated.length > 0 && <p className="trend-series-date-note">{undated.length}{t(undated.length > 1 ? " parties" : " partie")}{t(undated.length > 1 ? " sans date : consultables" : " sans date : consultable")}{t(" ci-dessous, hors de la courbe.")}</p>}
-        <div className="trend-series-inspector"><div className="trend-series-navigation">
-          <SelectInput label={t("Partie à examiner")} value={selected.key} onChange={selectPoint} aria-label={t("Partie à examiner")}>
-            {dated.length > 0 && <optgroup label={t("Parties dans l’ordre chronologique")}>{dated.map((point, index) => <option key={point.key} value={point.key}>{index + 1}. {date(point, true)} · {matchDisplayName(point.match)}</option>)}</optgroup>}
-            {undated.length > 0 && <optgroup label={t("Date inconnue · hors courbe")}>{undated.map((point) => <option key={point.key} value={point.key}>{matchDisplayName(point.match)}{t(" · Date inconnue")}</option>)}</optgroup>}
-          </SelectInput>
-          <div className="trend-series-step-controls">
-            <Button variant="ghost" type="button" icon={ArrowLeft} onClick={() => selectPoint(points[selectedIndex - 1].key)} disabled={selectedIndex === 0} aria-label={t("Partie précédente")}>{t("Précédente")}</Button>
-            <Button variant="ghost" type="button" onClick={() => selectPoint(points[selectedIndex + 1].key)} disabled={selectedIndex === points.length - 1} aria-label={t("Partie suivante")}>{t("Suivante ")}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Button>
+        {subsection !== "parties" && <>
+          <SeriesChart series={series} selectedKey={selected?.key} onSelect={selectPoint} />
+          {undated.length > 0 && <p className="trend-series-date-note">{undated.length}{t(undated.length > 1 ? " parties" : " partie")}{t(undated.length > 1 ? " sans date : consultables" : " sans date : consultable")}{t(" ci-dessous, hors de la courbe.")}</p>}
+          <div className="trend-series-inspector"><div className="trend-series-navigation">
+            <SelectInput label={t("Partie à examiner")} value={selected.key} onChange={selectPoint} aria-label={t("Partie à examiner")}>
+              {dated.length > 0 && <optgroup label={t("Parties dans l’ordre chronologique")}>{dated.map((point, index) => <option key={point.key} value={point.key}>{index + 1}. {date(point, true)} · {matchDisplayName(point.match)}</option>)}</optgroup>}
+              {undated.length > 0 && <optgroup label={t("Date inconnue · hors courbe")}>{undated.map((point) => <option key={point.key} value={point.key}>{matchDisplayName(point.match)}{t(" · Date inconnue")}</option>)}</optgroup>}
+            </SelectInput>
+            <div className="trend-series-step-controls">
+              <Button variant="ghost" type="button" icon={ArrowLeft} onClick={() => selectPoint(points[selectedIndex - 1].key)} disabled={selectedIndex === 0} aria-label={t("Partie précédente")}>{t("Précédente")}</Button>
+              <Button variant="ghost" type="button" onClick={() => selectPoint(points[selectedIndex + 1].key)} disabled={selectedIndex === points.length - 1} aria-label={t("Partie suivante")}>{t("Suivante ")}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Button>
+            </div>
           </div>
-        </div>
-        <div className="trend-series-selected">
-          <div className="trend-series-selected-content" aria-live="polite" aria-atomic="true">
-            <div className="trend-series-selected-context"><span>{selected.timestamp === null ? t("Hors courbe") : t("Partie {0} sur {1}", [selectedIndex + 1, dated.length])}</span><Badge tone={selected.result === 100 ? "success" : selected.result === 0 ? "danger" : "neutral"}>{t(resultLabel(selected))}</Badge></div>
-            <h4>{matchDisplayName(selected.match)}</h4>
-            <p>{date(selected, true)}</p>
-            <dl><dt>{t(metric.label)}</dt><dd>{t(valueLabel(selected, metric))}</dd></dl>
+          <div className="trend-series-selected">
+            <div className="trend-series-selected-content" aria-live="polite" aria-atomic="true">
+              <div className="trend-series-selected-context"><span>{selected.timestamp === null ? t("Hors courbe") : t("Partie {0} sur {1}", [selectedIndex + 1, dated.length])}</span><Badge tone={selected.result === 100 ? "success" : selected.result === 0 ? "danger" : "neutral"}>{t(resultLabel(selected))}</Badge></div>
+              <h4>{matchDisplayName(selected.match)}</h4>
+              <p>{date(selected, true)}</p>
+              <dl><dt>{t(metric.label)}</dt><dd>{t(valueLabel(selected, metric))}</dd></dl>
+            </div>
+            <Button variant="ghost" type="button" onClick={() => onOpenMatch?.(selected.match)}>{t("Ouvrir cette partie ")}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Button>
           </div>
-          <Button variant="ghost" type="button" onClick={() => onOpenMatch?.(selected.match)}>{t("Ouvrir cette partie ")}<ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" /></Button>
-        </div>
-        </div>
-        <details className="trend-series-details" open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
+          </div>
+        </>}
+        {subsection === "parties" && records}
+        {!subsection && <details className="trend-series-details" open={detailsOpen} onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
           <summary>{t("Relevé des ")}{points.length}{t(points.length > 1 ? " parties" : " partie")}</summary>
-          {detailsOpen && <div className="trend-series-records">
-            <p>{t("Valeurs exactes de « ")}{t(metric.label)}{t(" ». Les parties sans date figurent à la fin.")}</p>
-            <ol start={currentPage * pageSize + 1}>{currentRows.map((point, rowIndex) => <li key={point.key}>
-              <div className="trend-series-record-identity"><strong>{currentPage * pageSize + rowIndex + 1}. {matchDisplayName(point.match)}</strong><span>{date(point, true)} · {t(resultLabel(point))}</span></div>
-              <span className="trend-series-record-value">{t(valueLabel(point, metric))}</span>
-              <Button variant="ghost" type="button" aria-label={t("Ouvrir {0}", [matchDisplayName(point.match)])} onClick={() => onOpenMatch?.(point.match)}>{t("Ouvrir")}</Button>
-            </li>)}</ol>
-            {pageCount > 1 && <div className="trend-series-pagination"><p aria-live="polite">{currentPage * pageSize + 1}–{Math.min((currentPage + 1) * pageSize, points.length)}{t(" sur ")}{points.length}</p><div><Button type="button" variant="ghost" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)} aria-label={t("Page précédente du relevé")}>{t("Précédente")}</Button><Button type="button" variant="ghost" disabled={currentPage === pageCount - 1} onClick={() => setPage(currentPage + 1)} aria-label={t("Page suivante du relevé")}>{t("Suivante")}</Button></div></div>}
-          </div>}
-        </details>
+          {records}
+        </details>}
         <p className="trend-evolution-note">{t("Les dates de partie sont utilisées en priorité, puis la date d’import si nécessaire. Chaque mesure exige les données des cinq joueurs concernés ; une absence de données ne vaut jamais zéro.")}</p>
       </> : <div className="trend-series-empty"><h4>{t("Aucune partie dans cette sélection")}</h4><p>{t("Élargis les filtres ou importe des parties pour suivre leur évolution.")}</p></div>}
     </section>

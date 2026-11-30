@@ -8,6 +8,11 @@ const ROSTER_STATUS_IDS = new Set(ROSTER_STATUS_OPTIONS.map((item) => item.id));
 const GAMEPLAY_ROLES = new Set(["TOP", "JGL", "MID", "ADC", "SUP", "SUB"]);
 const STAFF_ROLES = new Set(["COACH", "ASSISTANT", "ANALYST", "MANAGER", "BOARD"]);
 
+export function positionIconPath(role) {
+  const lane = { TOP: "top", JGL: "jungle", MID: "middle", ADC: "bottom", SUP: "utility" }[String(role || "").toUpperCase()];
+  return lane ? `/assets/roles/position-${lane}.svg` : "";
+}
+
 export function playerRosterStatus(player) {
   const role = String(player?.role || "").toUpperCase();
   const status = String(player?.roster_status || player?.rosterStatus || "").toUpperCase();

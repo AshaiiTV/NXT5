@@ -92,6 +92,9 @@ Un nouveau rapport s’écrit dans `docs/rapports/<sujet>-AAAA-MM-JJ.md` et s’
 | --- | --- |
 | 2026-11-30 | [Fiche adverse sans accordéons](rapports/fiche-adverse-sans-accordeons-2026-11-30.md) |
 | 2026-11-30 | [Comprendre la fiche adverse](rapports/comprendre-la-fiche-adverse-2026-11-30.md) |
+| 2026-11-30 | [Pools de l’équipe par niveau de maîtrise](rapports/pools-equipe-par-maitrise-2026-11-30.md) |
+| 2026-11-30 | [Portraits dans l’export des pools de champions](rapports/portraits-pools-equipe-2026-11-30.md) |
+| 2026-11-30 | [Onglets et sous-onglets des Analyses](rapports/onglets-analyses-2026-11-30.md) |
 | 2026-11-30 | [Lecture visuelle de la fiche adverse](rapports/fiche-adverse-visuelle-2026-11-30.md) |
 | 2026-11-30 | [Identité Cristal et chargement NXT5](rapports/identite-cristal-2026-11-30.md) |
 | 2026-11-30 | [Export PNG des pools de toute l’équipe](rapports/export-pools-equipe-2026-11-30.md) |

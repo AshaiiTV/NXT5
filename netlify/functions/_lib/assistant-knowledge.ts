@@ -460,19 +460,19 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       'Ouvre Analyses → Drafts & bans après avoir rattaché une draft depuis le détail d’une partie.',
       'Dans Bans à analyser, choisis Contre nous ou Les nôtres. Ouvre Affiner le périmètre pour choisir le côté, l’adversaire, le rattachement à une partie, le patch ou le format.',
       'Recherche un champion banni ou ouvre Filtrer le classement pour choisir une phase ou un rôle. Sélectionne un champion pour consulter les observations et les drafts sources.',
-      'Consulte les rotations de nos picks, puis déplie Ordre des picks et des bans pour choisir une Draft à revoir. Les rangs de sélection ne sont pas les rôles joués.'
+      'Ouvre Rotations pour examiner les picks consécutifs. Dans Relecture, choisis une Draft à revoir. Les rangs de sélection ne sont pas les rôles joués.'
     ],
     suggestions: ['Comment consulter l’ordre des picks et des bans ?', 'Pourquoi l’ordre de sélection est-il indisponible ?', 'Que signifient les fréquences et le premier pick global ?'],
     faq: [
       {
         question: 'Comment retrouver une draft sans partie liée ?',
         triggers: ['retrouver une draft sans partie liée', 'drafts sans partie liée', 'draft sans partie'],
-        answer: 'Dans Analyses → Drafts & bans, ouvre Affiner le périmètre puis choisis Sans partie liée dans Drafts incluses. Vérifie aussi le filtre Équipe adverse liée : Toutes les équipes et sans équipe ou Sans équipe liée permet de retrouver cet historique. Déplie Ordre des picks et des bans, choisis la Draft à revoir puis ouvre sa source Drafter. Remplacer ou détacher une draft conserve cet instantané ; aucune partie ni aucun résultat ne sont créés.'
+        answer: 'Dans Analyses → Drafts & bans, ouvre Affiner le périmètre puis choisis Sans partie liée dans Drafts incluses. Vérifie aussi le filtre Équipe adverse liée : Toutes les équipes et sans équipe ou Sans équipe liée permet de retrouver cet historique. Dans Relecture, choisis la Draft à revoir puis ouvre sa source Drafter. Remplacer ou détacher une draft conserve cet instantané ; aucune partie ni aucun résultat ne sont créés.'
       },
       {
         question: 'Comment consulter l’ordre des picks et des bans ?',
         triggers: ['ordre des picks', 'ordre des bans', 'chronologie de draft'],
-        answer: 'Dans Analyses → Drafts & bans, déplie Ordre des picks et des bans puis sélectionne une Draft à revoir. L’ordre est reconstitué depuis les emplacements finaux vérifiés de Drafter et le premier camp de sélection. Il ne décrit pas les corrections ni leurs horaires pendant la draft. Les phases de picks et bans sont affichées par côté ; les rôles réellement joués restent distincts. Tu peux rouvrir la source Drafter et la partie liée si elle existe.'
+        answer: 'Dans Analyses → Drafts & bans, ouvre Relecture puis sélectionne une Draft à revoir. L’ordre est reconstitué depuis les emplacements finaux vérifiés de Drafter et le premier camp de sélection. Il ne décrit pas les corrections ni leurs horaires pendant la draft. Les phases de picks et bans sont affichées par côté ; les rôles réellement joués restent distincts. Tu peux rouvrir la source Drafter et la partie liée si elle existe.'
       },
       {
         question: 'Pourquoi l’ordre de sélection est-il indisponible ?',

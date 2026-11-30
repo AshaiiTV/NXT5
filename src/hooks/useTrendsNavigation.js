@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { readTrendsRoute, trendsPath } from "../app/trends-navigation.js";
+import { detailSubsection, readTrendsRoute, trendsPath } from "../app/trends-navigation.js";
 
 const readLocation = () => readTrendsRoute(typeof window === "undefined" ? {} : { path: window.location.pathname, search: window.location.search });
 
@@ -33,14 +33,16 @@ export function useTrendsNavigation(selectedTeamId) {
     if (previousTeam.current !== selectedTeamId) {
       const hadTeam = Boolean(previousTeam.current);
       previousTeam.current = selectedTeamId;
-      if (hadTeam) updateSelection({ category: "", period: "all" });
+      if (hadTeam) updateSelection({ category: "", period: "all", draftId: "" });
     }
   }, [selectedTeamId]);
 
   const onNavigate = (event, detail = "") => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    updateSelection({ detail, panel: "draft" }, { replace: false });
+    const annex = detail || current.current.detail;
+    const subsection = annex ? detailSubsection(annex) : current.current.subsection;
+    updateSelection({ detail, panel: "draft", subsection, draftId: "" }, { replace: false });
   };
 
   return {
@@ -48,8 +50,12 @@ export function useTrendsNavigation(selectedTeamId) {
     setCategory: (category) => updateSelection({ category }),
     setPeriod: (period) => updateSelection({ period }),
     resetFilters: () => updateSelection({ category: "", period: "all" }),
-    setPanel: (panel) => updateSelection({ panel, detail: "" }),
-    detailHref: (detail) => trendsPath({ ...selection, panel: "draft", detail }),
+    setPanel: (panel) => {
+      if (panel !== current.current.panel || current.current.detail) updateSelection({ panel, detail: "", subsection: "", draftId: "" });
+    },
+    setSubsection: (subsection, draftId = "") => updateSelection({ subsection, draftId, detail: "" }),
+    detailHref: (detail) => trendsPath({ ...selection, panel: "draft", detail,
+      subsection: selection.detail ? detailSubsection(selection.detail) : selection.subsection }),
     onNavigate,
   };
 }

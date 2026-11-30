@@ -2,7 +2,7 @@ import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isAppPath, isKnownPath, pageFromPath } from "../app/routing.js";
-import { DRAFT_DETAIL_IDS, TREND_PANEL_IDS, readTrendsRoute, trendsPath } from "../app/trends-navigation.js";
+import { DRAFT_DETAIL_IDS, TREND_PANELS, TREND_PANEL_IDS, readTrendsRoute, trendsPath } from "../app/trends-navigation.js";
 import { useTrendsNavigation } from "../hooks/useTrendsNavigation.js";
 
 let renderer;
@@ -33,25 +33,53 @@ function mount(url, team = "team-1") {
 }
 
 describe("Analysis panel navigation", () => {
-  it.each(["statistics", "playstyle", "comparison"])("opens %s directly with its category and period intact", (panel) => {
-    const scope = { detail: "", panel, category: "scrims & review/équipe", period: "10" };
+  it.each(TREND_PANELS)("opens $label directly with its category and period intact", ({ id: panel, sections }) => {
+    const scope = { detail: "", panel, subsection: sections[0].id, category: "scrims & review/équipe", period: "10" };
     const url = new URL(trendsPath(scope), "https://nxt5.test");
-    expect(url.searchParams.get("rubrique")).toBe(panel);
+    expect(url.searchParams.get("rubrique")).toBe(panel === "coach" ? null : panel);
     expect(readTrendsRoute({ path: url.pathname, search: url.search })).toEqual(scope);
     const app = mount(`${url.pathname}${url.search}`);
     expect(app.nav).toMatchObject(scope);
   });
 
+  it.each(TREND_PANELS)("round-trips every subsection of $label and ignores unknown ones", ({ id: panel, sections }) => {
+    for (const { id: subsection } of sections) {
+      const scope = { detail: "", panel, subsection, category: "scrims & revue", period: "10" };
+      const url = new URL(trendsPath(scope), "https://nxt5.test");
+      expect(readTrendsRoute({ path: url.pathname, search: url.search })).toEqual(scope);
+    }
+    expect(readTrendsRoute({ search: `?rubrique=${panel}&vue=inconnue` }).subsection).toBe(sections[0].id);
+  });
+
+  it("restores the default subsection when switching to a different panel", () => {
+    const app = mount("/tendances?rubrique=drafts&vue=rotations&periode=5");
+    act(() => app.nav.setPanel("draft"));
+    expect(app.nav).toMatchObject({ panel: "draft", subsection: "apercu", period: "5" });
+    act(() => app.nav.setSubsection("champions"));
+    expect(window.location.search).toBe("?rubrique=draft&vue=champions&periode=5");
+  });
+
+  it("opens a bookmarked draft in Relecture and clears its ID when leaving or changing teams", () => {
+    const app = mount("/tendances?rubrique=drafts&vue=bans&draft=abc%2F12");
+    expect(app.nav).toMatchObject({ panel: "drafts", subsection: "relecture", draftId: "abc/12" });
+    act(() => app.nav.setSubsection("rotations"));
+    expect(window.location.search).toBe("?rubrique=drafts&vue=rotations");
+    act(() => app.nav.setSubsection("relecture", "other/56"));
+    expect(window.location.search).toBe("?rubrique=drafts&draft=other%2F56");
+    app.switchTeam("team-2");
+    expect(window.location.search).toBe("?rubrique=drafts&vue=relecture");
+  });
+
   it("keeps old objective bookmarks readable and emits the canonical playstyle URL", () => {
     const app = mount("/tendances?rubrique=ai-objectives&contexte=scrim&periode=5");
-    expect(app.nav).toMatchObject({ panel: "playstyle", category: "scrim", period: "5" });
+    expect(app.nav).toMatchObject({ panel: "playstyle", subsection: "entrainement", category: "scrim", period: "5" });
     expect(TREND_PANEL_IDS).toContain("statistics");
     expect(TREND_PANEL_IDS).toContain("playstyle");
     expect(TREND_PANEL_IDS).not.toContain("ai-objectives");
-    expect(trendsPath({ panel: "ai-objectives", category: "scrim", period: "5" })).toBe("/tendances?rubrique=playstyle&contexte=scrim&periode=5");
+    expect(trendsPath({ panel: "ai-objectives", category: "scrim", period: "5" })).toBe("/tendances?rubrique=playstyle&vue=entrainement&contexte=scrim&periode=5");
     act(() => app.nav.setPeriod("20"));
-    expect(window.location.search).toBe("?rubrique=playstyle&contexte=scrim&periode=20");
-    expect(app.nav).toMatchObject({ panel: "playstyle", category: "scrim", period: "20" });
+    expect(window.location.search).toBe("?rubrique=playstyle&vue=entrainement&contexte=scrim&periode=20");
+    expect(app.nav).toMatchObject({ panel: "playstyle", subsection: "entrainement", category: "scrim", period: "20" });
   });
 
   it("retains the selected scope when moving between statistics, playstyle and block comparison", () => {
@@ -75,7 +103,7 @@ describe("Analysis panel navigation", () => {
   });
 
   it("keeps Draft detail paths authoritative over a legacy panel query", () => {
-    expect(readTrendsRoute({ path: "/tendances/draft/duos", search: "?rubrique=ai-objectives&contexte=scrim&periode=5" })).toEqual({ detail: "duos", panel: "draft", category: "scrim", period: "5" });
+    expect(readTrendsRoute({ path: "/tendances/draft/duos", search: "?rubrique=ai-objectives&contexte=scrim&periode=5" })).toEqual({ detail: "duos", panel: "draft", subsection: "compositions", category: "scrim", period: "5" });
     expect(trendsPath({ detail: "duos", panel: "playstyle", category: "scrim", period: "5" })).toBe("/tendances/draft/duos?contexte=scrim&periode=5");
   });
 });
@@ -94,7 +122,7 @@ describe("Draft detail navigation", () => {
   });
 
   it("round-trips a scope containing special characters and ignores invalid periods", () => {
-    const scope = { detail: "duos", panel: "draft", category: "scrims & review/équipe", period: "10" };
+    const scope = { detail: "duos", panel: "draft", subsection: "compositions", category: "scrims & review/équipe", period: "10" };
     const url = new URL(trendsPath(scope), "https://nxt5.test");
     expect(readTrendsRoute({ path: url.pathname, search: url.search })).toEqual(scope);
     expect(readTrendsRoute({ path: "/tendances", search: "?rubrique=inconnu&periode=-5" })).toMatchObject({ panel: "coach", period: "all" });
@@ -102,8 +130,8 @@ describe("Draft detail navigation", () => {
 
   it("opens a direct link with its filters intact on first mount", () => {
     const app = mount("/tendances/draft/duos?contexte=scrim&periode=5");
-    expect(app.nav).toMatchObject({ detail: "duos", panel: "draft", category: "scrim", period: "5" });
-    expect(app.nav.detailHref("")).toBe("/tendances?rubrique=draft&contexte=scrim&periode=5");
+    expect(app.nav).toMatchObject({ detail: "duos", panel: "draft", subsection: "compositions", category: "scrim", period: "5" });
+    expect(app.nav.detailHref("")).toBe("/tendances?rubrique=draft&vue=compositions&contexte=scrim&periode=5");
   });
 
   it("restores Draft and its scope through browser back and forward", () => {
@@ -116,7 +144,7 @@ describe("Draft detail navigation", () => {
     act(() => app.history.back());
     expect(app.nav).toMatchObject({ detail: "", panel: "draft", category: "scrim", period: "10" });
     act(() => app.history.forward());
-    expect(app.nav).toMatchObject({ detail: "duos", panel: "draft", category: "scrim", period: "10" });
+    expect(app.nav).toMatchObject({ detail: "duos", panel: "draft", subsection: "compositions", category: "scrim", period: "10" });
   });
 
   it("keeps modified clicks native and retains the latest scope on the return link", () => {
@@ -127,7 +155,7 @@ describe("Draft detail navigation", () => {
       expect(event.preventDefault).not.toHaveBeenCalled();
     }
     act(() => { app.nav.setCategory("review"); app.nav.setPeriod("20"); });
-    expect(app.nav.detailHref("")).toBe("/tendances?rubrique=draft&contexte=review&periode=20");
+    expect(app.nav.detailHref("")).toBe("/tendances?rubrique=draft&vue=compositions&contexte=review&periode=20");
     act(() => app.nav.onNavigate({ button: 0, preventDefault: vi.fn() }));
     expect(app.nav).toMatchObject({ detail: "", panel: "draft", category: "review", period: "20" });
   });

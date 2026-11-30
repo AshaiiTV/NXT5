@@ -41,6 +41,8 @@ const change = (label, value) => act(() => controls(label)[0].props.onChange(val
 const comparison = () => renderer.root.findByType(PlayerComparison);
 const comparedGames = () => comparison().props.matches.map((match) => match.id);
 const clickTab = (panel) => act(() => renderer.root.findByProps({ id: `trend-tab-${panel}` }).props.onClick());
+const themeTab = (theme) => renderer.root.findByProps({ id: `trend-statistics-tab-${theme}` });
+const clickTheme = (theme) => act(() => themeTab(theme).props.onClick());
 
 function mount(search = "?rubrique=statistics&contexte=scrim&periode=5") {
   let location = new URL(`https://nxt5.test/tendances${search}`);
@@ -73,16 +75,22 @@ describe("player comparison filters in team analysis", () => {
     expect(text(comparison().findByProps({ className: "player-comparison-value" }).findByType("strong"))).toBe("5,0");
     expect(renderer.root.findAllByType(PlaystyleAnalysis)).toHaveLength(0);
     expect(renderer.root.findByProps({ id: "trend-tab-statistics" }).props["aria-selected"]).toBe(true);
+    expect(themeTab("vision").props["aria-selected"]).toBe(true);
+    expect(controls("Thème des statistiques")).toHaveLength(0);
     expect(text(renderer.root.findByProps({ className: "trends-scope" }))).toContain("5 parties analysées sur 7 · Entraînements");
   });
 
   it("updates the shared category from the chart and keeps its scope when navigating between analysis panels", () => {
     mount();
-    change("Thème des statistiques", "farm");
+    clickTheme("farm");
+    expect(controls("Statistique")[0].findAllByType("option").map((option) => option.props.value)).toEqual(["cs", "csPerMin"]);
+    expect(comparison().findAllByProps({ className: "player-comparison-shortcuts" })).toHaveLength(0);
+    expect(text(comparison().findByType("summary"))).toBe("Voir toutes les statistiques");
+    expect(comparison().findByType("thead").findAllByType("th")).toHaveLength(15);
     change("Statistique", "csPerMin");
     change("Catégorie", "official");
     expect(comparedGames()).toEqual(["official-3", "official-2", "official-1"]);
-    expect(controls("Thème des statistiques")[0].props.value).toBe("farm");
+    expect(themeTab("farm").props["aria-selected"]).toBe(true);
     expect(controls("Statistique")[0].props.value).toBe("csPerMin");
     expect(renderer.root.findAllByType(PlaystyleAnalysis)).toHaveLength(0);
     expect(window.location.search).toContain("contexte=official");
@@ -116,13 +124,15 @@ describe("player comparison filters in team analysis", () => {
     expect(window.location.search).toContain("periode=5");
   });
 
-  it("clears the previous team's scope and theme before showing the next team's players and categories", () => {
+  it("keeps the active theme and clears the previous team's scope and metric when switching teams", () => {
     mount();
-    change("Thème des statistiques", "combat");
+    clickTheme("combat");
+    change("Statistique", "assists");
     act(() => renderer.update(<TrendsPage data={data} selectedTeamId="other-team" />));
     expect(controls("Catégorie")[0].props.value).toBe("");
     expect(controls("Catégorie")[0].findAllByType("option").map((option) => option.props.value)).toEqual(["", "foreign"]);
-    expect(controls("Thème des statistiques")[0].props.value).toBe("all");
+    expect(themeTab("combat").props["aria-selected"]).toBe(true);
+    expect(controls("Statistique")[0].props.value).toBe("kills");
     expect(comparedGames()).toEqual(["foreign-game"]);
     expect(text(comparison().findByProps({ className: "player-comparison-identity" }).findByType("strong"))).toBe("Mira");
     expect(text(comparison())).not.toContain("Nova");
@@ -134,6 +144,7 @@ describe("player comparison filters in team analysis", () => {
   it("opens the old objectives link as playstyle while retaining its scope and keeping player comparison separate", () => {
     mount("?rubrique=ai-objectives&contexte=scrim&periode=5");
     expect(renderer.root.findByProps({ id: "trend-tab-playstyle" }).props["aria-selected"]).toBe(true);
+    expect(renderer.root.findByProps({ id: "trend-playstyle-tab-entrainement" }).props["aria-selected"]).toBe(true);
     expect(renderer.root.findAllByType(PlayerComparison)).toHaveLength(0);
     expect(renderer.root.findByType(PlaystyleAnalysis).props.matches.map(match => match.id)).toEqual(["scrim-7", "scrim-6", "scrim-5", "scrim-4", "scrim-3"]);
     expect(controls("Catégorie")).toHaveLength(1);
@@ -143,5 +154,27 @@ describe("player comparison filters in team analysis", () => {
     clickTab("statistics");
     expect(comparedGames()).toEqual(["official-3", "official-2", "official-1"]);
     expect(renderer.root.findAllByType(PlaystyleAnalysis)).toHaveLength(0);
+  });
+});
+
+describe("block comparison views", () => {
+  it("shows one set of results at a time and keeps the selected blocks available to swap", async () => {
+    mount("?rubrique=comparison");
+    await act(async () => { await import("../NextPhase.jsx"); });
+    const headings = () => renderer.root.findAllByType("h4").map(text);
+    const selectView = (view) => act(() => renderer.root.findByProps({ id: `trend-comparison-tab-${view}` }).props.onClick());
+    expect(headings()).toContain("Résultats de l’équipe");
+    expect(headings()).not.toContain("Taux de victoire par côté");
+    change("Bloc de référence", "category:scrim");
+    selectView("cotes");
+    expect(headings()).toContain("Taux de victoire par côté");
+    expect(headings()).not.toContain("Résultats de l’équipe");
+    expect(controls("Bloc de référence")[0].props.value).toBe("category:scrim");
+    act(() => renderer.root.findAllByType("button").find((button) => text(button) === "Inverser les blocs").props.onClick());
+    selectView("roles");
+    expect(headings()).toContain("Participation aux kills par rôle");
+    expect(headings()).not.toContain("Taux de victoire par côté");
+    expect(controls("Bloc observé")[0].props.value).toBe("category:scrim");
+    expect(controls("Bloc de référence")[0].props.value).toBe("recent");
   });
 });

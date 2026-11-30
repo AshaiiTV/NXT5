@@ -1,6 +1,6 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { csAtMinute } from "../utils/match-timeline.js";
 import { TrendsPage } from "../pages/workspace/TrendsPage.jsx";
 
@@ -74,7 +74,10 @@ describe("CS timing observations", () => {
 });
 
 describe("trend coach data confidence", () => {
-  it("shows unavailable timing when imported games have no timeline", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("shows unavailable timing in Débrief when imported games have no timeline", () => {
+    vi.stubGlobal("window", { location: new URL("https://nxt5.test/tendances?vue=debrief") });
     const html = renderToStaticMarkup(<TrendsPage selectedTeamId="team-1" data={{ matches: [gameWithoutTimeline("game-1")] }} />);
     expect(html).toContain("Timing indisponible");
     expect(html).not.toContain("0% avant 9:30");
