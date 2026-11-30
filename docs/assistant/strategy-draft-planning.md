@@ -6,7 +6,9 @@
 
 ## Champions et compositions
 
-`/draft/pool` contient les champions déclarés et leur maîtrise. `/draft/compositions` permet de préparer cinq postes, un côté et un plan de jeu ; un champion hors du pool du joueur peut être choisi dans **Autres champions** et porte le badge **Hors pool**. L’aide au choix rapproche le pool et les parties de l’équipe ; la maîtrise déclarée passe avant le nombre de parties. Le taux de victoire ne classe pas les suggestions et les chiffres Mobalytics ne sont pas importés dans NXT5.
+Dans **Draft & Pool → Champions des joueurs** (`/draft/pool`), **Exporter tous les pools en PNG** télécharge une image qui réunit les champions déclarés de chaque joueur et leur niveau de maîtrise. Les remplaçants et les joueurs inactifs figurent aussi dans le fichier. Les pools vides sont signalés. Le bouton est disponible dès qu’un joueur de l’équipe a déclaré un champion. Pour partager le pool du seul joueur sélectionné, choisir **Exporter la liste en PNG**.
+
+`/draft/compositions` permet de préparer cinq postes, un côté et un plan de jeu ; un champion hors du pool du joueur peut être choisi dans **Autres champions** et porte le badge **Hors pool**. L’aide au choix rapproche le pool et les parties de l’équipe ; la maîtrise déclarée passe avant le nombre de parties. Le taux de victoire ne classe pas les suggestions et les chiffres Mobalytics ne sont pas importés dans NXT5.
 
 ## Salle de draft
 

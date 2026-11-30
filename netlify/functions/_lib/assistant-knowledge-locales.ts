@@ -181,6 +181,11 @@ export const ASSISTANT_TRANSLATIONS: Record<string, Record<string, Translation>>
       keywords: ['champion pool', 'pool', 'champion', 'tier', 'mastery', 'confidence', 'situational', 'validation', 'development', 'locked', 'pick', 'level', 'practice', 'champions'],
       steps: ['Choose the player and position.', 'Add a champion and indicate the actual mastery level.', 'Use the status to distinguish a mastered, situational, unvalidated or practice pick.', 'Find these champions again in compositions.'],
       suggestions: ['How do I indicate a champion’s mastery level?', 'What are statuses for?', 'How do I use these champions in a composition?'],
+      faq: [{
+        question: 'How do I export all champion pools as a PNG?',
+        triggers: ['export all pools', 'export all champion pools', 'champion pools as a png'],
+        answer: 'In Draft & Pool → Players’ champions, choose Export all pools as PNG. The image includes the declared pools of the full roster, including substitutes and inactive players. The button becomes available when at least one player on the team has declared a champion.'
+      }],
     },
     compositions: {
       "title": "Preparing compositions",
@@ -555,6 +560,11 @@ export const ASSISTANT_TRANSLATIONS: Record<string, Record<string, Translation>>
       keywords: ['champion pool', 'pool', 'repertorio', 'campeón', 'tier', 'dominio', 'confianza', 'situacional', 'validación', 'desarrollo', 'selección', 'nivel', 'entrenamiento', 'campeones'],
       steps: ['Elige al jugador y su posición.', 'Añade un campeón e indica su nivel de dominio real.', 'Utiliza el estado para distinguir una elección dominada, situacional, por validar o en entrenamiento.', 'Encuentra estos campeones después en las composiciones.'],
       suggestions: ['¿Cómo indico el nivel de dominio de un campeón?', '¿Para qué sirven los estados?', '¿Cómo utilizo estos campeones en una composición?'],
+      faq: [{
+        question: '¿Cómo exporto todos los repertorios de campeones en PNG?',
+        triggers: ['exportar todos los repertorios', 'exporto todos los repertorios', 'repertorios de campeones en png'],
+        answer: 'En Draft & Pool → Campeones de los jugadores, elige Exportar todos los repertorios en PNG. La imagen reúne los repertorios declarados de toda la plantilla, incluidos los suplentes y los jugadores inactivos. El botón se activa cuando al menos un jugador del equipo ha declarado un campeón.'
+      }],
     },
     compositions: {
       "title": "Preparar composiciones",

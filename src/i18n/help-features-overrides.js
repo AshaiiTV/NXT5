@@ -1,5 +1,12 @@
 // Guide and assistant content for opponent dossiers, draft imports and champion pick assistance.
 export const en = {
+  "Pools de champions de l’équipe": "Team champion pools",
+  "Draft & Pool · Champions des joueurs": "Draft & Pool · Players’ champions",
+  "Les champions déclarés par tous les joueurs de l’effectif, réunis dans une image.": "The declared champion pools of every player on the roster in a single image.",
+  "Joueurs et rôles": "Players and roles",
+  "Niveaux de maîtrise déclarés": "Declared mastery levels",
+  "Joueurs sans champion déclaré": "Players with no declared champions",
+  "Choisir « Exporter tous les pools en PNG » pour télécharger les listes de toute l’équipe dans une image.": "Choose “Export all pools as PNG” to download every player’s list in a single image.",
   "Associer les cinq joueurs alliés à cinq profils distincts ou créer les profils manquants depuis le fichier.": "Link the five allied players to five different profiles, or create any missing profiles from the file.",
   "Équipes adverses": "Opponent teams",
   "Retrouver les parties d’un adversaire": "Find an opponent's matches",
@@ -62,6 +69,13 @@ export const en = {
 };
 
 export const es = {
+  "Pools de champions de l’équipe": "Repertorios de campeones del equipo",
+  "Draft & Pool · Champions des joueurs": "Draft & Pool · Campeones de los jugadores",
+  "Les champions déclarés par tous les joueurs de l’effectif, réunis dans une image.": "Los repertorios de campeones declarados por todos los jugadores de la plantilla en una sola imagen.",
+  "Joueurs et rôles": "Jugadores y roles",
+  "Niveaux de maîtrise déclarés": "Niveles de dominio declarados",
+  "Joueurs sans champion déclaré": "Jugadores sin campeones declarados",
+  "Choisir « Exporter tous les pools en PNG » pour télécharger les listes de toute l’équipe dans une image.": "Selecciona «Exportar todos los repertorios en PNG» para descargar las listas de todo el equipo en una sola imagen.",
   "Associer les cinq joueurs alliés à cinq profils distincts ou créer les profils manquants depuis le fichier.": "Vincula los cinco jugadores aliados a cinco perfiles distintos o crea los perfiles que falten a partir del archivo.",
   "Équipes adverses": "Equipos rivales",
   "Retrouver les parties d’un adversaire": "Encuentra las partidas de un rival",

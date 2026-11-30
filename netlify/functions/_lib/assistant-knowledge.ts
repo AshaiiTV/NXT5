@@ -513,7 +513,12 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       "Comment indiquer le niveau de maîtrise d’un champion ?",
       "À quoi servent les statuts ?",
       "Comment utiliser ces champions dans une composition ?"
-    ]
+    ],
+    faq: [{
+      question: "Comment exporter tous les pools de champions en PNG ?",
+      triggers: ["exporter tous les pools", "tous les champion pools", "pools en png", "pools de champions en png"],
+      answer: "Dans Draft & Pool → Champions des joueurs, choisis Exporter tous les pools en PNG. L’image réunit les pools déclarés de l’effectif, y compris les remplaçants et les joueurs inactifs. Le bouton est disponible dès qu’un joueur de l’équipe a déclaré un champion."
+    }]
   },
   {
     "id": "compositions",

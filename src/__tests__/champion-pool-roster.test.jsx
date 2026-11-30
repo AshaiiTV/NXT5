@@ -2,8 +2,10 @@ import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiFetch } from "../api/client.js";
+import { exportTeamChampionPoolsPng } from "../pages/workspace/team-champion-pools-png.js";
 import { Champions } from "../pages/workspace/DraftWorkspace.jsx";
 
+vi.mock("../pages/workspace/team-champion-pools-png.js", () => ({ exportTeamChampionPoolsPng: vi.fn() }));
 vi.mock("../api/client.js", () => ({ apiFetch: vi.fn(), API_BASE: "/.netlify/functions" }));
 
 const player = (id, role, roster_status = "MAIN", extra = {}) => ({
@@ -184,5 +186,78 @@ describe("champion pool roster selection", () => {
 
     expect(selectedName()).toEqual([top.name]);
     expect(renderer.root.findAllByProps({ className: "nxt5-pool-other-players" })).toHaveLength(0);
+  });
+});
+
+function exportButton(label = "Exporter tous les pools en PNG") {
+  return renderer.root.find((node) => node.type === "button" && text(node) === label);
+}
+
+describe("team champion pool PNG action", () => {
+  it("includes the whole selected roster and its declared picks regardless of selection, filters, or editing rights", async () => {
+    const first = player("top-id", "TOP", "MAIN", { name: "Alex" });
+    const second = player("mid-id", "MID", "MAIN", { name: "Alex" });
+    const standIn = player("sub-id", "JGL", "SUB");
+    const coach = player("coach", "COACH");
+    const foreign = player("second-team", "MID", "MAIN", { team_id: "second" });
+    const pool = (id, extra) => ({ id, team_id: "team", champion: "Ornn", source: "manual", status: "lock", ...extra });
+    const players = [standIn, second, foreign, first, inactive, coach];
+    const championPool = [
+      pool("legacy-duplicate", { player_name: "Alex", role: "TOP", status: "pocket" }),
+      pool("top-pick", { player_id: first.id, player_name: "Old name" }),
+      pool("mid-pick", { player_name: "Alex", role: "MID", champion: "Azir", source: "riot_manual", status: "danger" }),
+      pool("unassigned", { player_name: "Alex", champion: "Hwei" }),
+      pool("other-roster", { player_id: "removed", player_name: "Alex", champion: "Zed" }),
+      pool("ignored", { player_id: standIn.id, champion: "LeeSin", source: "riot" }),
+      pool("other-team", { team_id: "second", player_id: foreign.id, champion: "Syndra" }),
+      pool("other-team-alias", { team_id: "second", player_id: first.id, champion: "Garen" }),
+      pool("staff", { player_id: coach.id, champion: "Jax" }),
+    ];
+    mount(players, {
+      data: { teams: [{ id: "team", name: "Aurore" }, { id: "second", name: "Sillage" }], players, championPool },
+      currentMember: { role: "player" }, user: { id: "unlinked-reader" },
+    });
+    choose(standIn.name);
+    const search = renderer.root.find((node) => node.type === "input" && node.props.placeholder === "Nom du champion…");
+    act(() => search.props.onChange({ target: { value: "Ahri" } }));
+    expect(exportButton("Exporter la liste en PNG").props.disabled).toBe(true);
+    expect(exportButton().props.disabled).toBe(false);
+    await act(async () => exportButton().props.onClick());
+    const [args] = exportTeamChampionPoolsPng.mock.calls[0];
+    expect(args.teamName).toBe("Aurore");
+    expect(args.pools.map(({ player, rows }) => [player.id, rows.map((row) => [row.id, row.status])])).toEqual([
+      [first.id, [["top-pick", "lock"]]], [second.id, [["mid-pick", "danger"]]], [standIn.id, []], [inactive.id, []],
+    ]);
+    update({ selectedTeamId: "second" });
+    await act(async () => exportButton().props.onClick());
+    expect(exportTeamChampionPoolsPng.mock.calls[1][0]).toMatchObject({
+      teamName: "Sillage", pools: [{ player: { id: foreign.id }, rows: [{ id: "other-team" }] }],
+    });
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+
+  it("enables export after a save, prevents duplicate downloads while busy, and allows retry", async () => {
+    mount([top]);
+    expect(exportButton().props.disabled).toBe(true);
+    const pick = { id: "pick", team_id: "team", player_id: top.id, role: "TOP", champion: "Ornn", status: "work", source: "manual" };
+    let finishSave;
+    apiFetch.mockReturnValueOnce(new Promise((resolve) => { finishSave = resolve; }));
+    let saving;
+    act(() => { saving = renderer.root.findByProps({ "aria-label": "Classer Ornn" }).props.onChange({ target: { value: "work" } }); });
+    expect(exportButton().props.disabled).toBe(true);
+    await act(async () => { finishSave({ pick }); await saving; });
+    expect(exportButton().props.disabled).toBe(false);
+
+    let finishExport;
+    exportTeamChampionPoolsPng.mockReturnValueOnce(new Promise((resolve) => { finishExport = resolve; }));
+    let exporting;
+    act(() => { exporting = exportButton().props.onClick(); exportButton().props.onClick(); });
+    expect(exportButton().props["aria-busy"]).toBe(true);
+    expect(exportButton().props.disabled).toBe(true);
+    expect(exportTeamChampionPoolsPng).toHaveBeenCalledOnce();
+    await act(async () => { finishExport(false); await exporting; });
+    expect(exportButton().props.disabled).toBe(false);
+    await act(async () => exportButton().props.onClick());
+    expect(exportTeamChampionPoolsPng).toHaveBeenCalledTimes(2);
   });
 });

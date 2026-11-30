@@ -158,6 +158,26 @@ describe("single-file PNG downloads", () => {
     expect(image.pixel(3, 261)).toEqual(GREEN);
   });
 
+  it("renders each deferred section once, releasing it before drawing the next", async () => {
+    const browser = browserDownloads();
+    let lastCanvas;
+    const pages = [RED, GREEN, BLUE].map(color => ({
+      width: 3, height: 150,
+      renderCanvas: vi.fn(() => {
+        if (lastCanvas) expect([lastCanvas.width, lastCanvas.height]).toEqual([0, 0]);
+        lastCanvas = sourceCanvas(3, 150, () => color);
+        return lastCanvas;
+      }),
+    }));
+    await pngDownloadPages(pages, "nxt5-pools-equipe.png");
+    expect(browser.downloads).toHaveLength(1);
+    const image = await decode(browser.downloads[0]);
+    expect([image.width, image.height]).toEqual([3, 450]);
+    expect([image.pixel(0, 0), image.pixel(0, 150), image.pixel(0, 449)]).toEqual([RED, GREEN, BLUE]);
+    pages.forEach(page => expect(page.renderCanvas).toHaveBeenCalledOnce());
+    expect([lastCanvas.width, lastCanvas.height]).toEqual([0, 0]);
+  });
+
   it("exports an image taller than 32767 pixels using bounded canvas strips", async () => {
     const browser = browserDownloads();
     const sources = Array.from({ length: 10 }, (_, index) => sourceCanvas(3, 4001, (_x, y) => y === 4000 ? GREEN : index % 2 ? BLUE : RED));
