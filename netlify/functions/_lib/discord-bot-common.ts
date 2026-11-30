@@ -1,3 +1,4 @@
+import { discordBrandFooter } from '../../../shared/brand-assets.js';
 import { createHash, randomBytes } from 'node:crypto';
 import { sql } from './db';
 import { discordError, assertDiscordArtifactEnvironment } from './discord-access';
@@ -34,7 +35,7 @@ export function botMessage(title: string, description: string, fields: any[] = [
     budget -= name.length + value.length;
     return value ? [{ name, value, inline: Boolean(field.inline) }] : [];
   });
-  return { embeds: [{ title: String(title).slice(0, 256), description: String(description).slice(0, 3900), color: 0x67e8f9, fields: safeFields }], allowed_mentions: { parse: [] } };
+  return { embeds: [{ title: String(title).slice(0, 256), description: String(description).slice(0, 3900), color: 0x67e8f9, fields: safeFields, footer: discordBrandFooter('NXT5', getDiscordConfig().siteUrl) }], allowed_mentions: { parse: [] } };
 }
 export function botLink(path: string) {
   const base = getDiscordConfig().siteUrl;

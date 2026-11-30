@@ -1,5 +1,5 @@
 /**
- * Render the share image from the Monolithe photograph used on the site.
+ * Render the share image from the Cristal campaign used on the site.
  * Usage: node tools/generate-social-card.mjs
  */
 import { writeFile } from 'node:fs/promises';
@@ -13,7 +13,7 @@ if (!GlobalFonts.registerFromPath(font, 'NXT5 Display')) {
   throw new Error('Could not load the local Chakra Petch display font.');
 }
 
-const photo = await loadImage(localPath('public/assets/brand/prisme/monolithe-1600.webp'));
+const photo = await loadImage(localPath('public/assets/brand/prisme/monolithe-cristal-campagne-1600.webp'));
 const canvas = createCanvas(1200, 630);
 const context = canvas.getContext('2d');
 const photoHeight = photo.height * canvas.width / photo.width;

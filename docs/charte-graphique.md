@@ -1,14 +1,14 @@
 # NXT5 — Charte graphique Prisme
 
-**Édition 4.0 · 25 novembre 2026**
+**Édition 4.1 · 30 novembre 2026**
 
-Direction de campagne **Monolithe** · Marque, produit et production
+Signature **Cristal** · Campagne **Monolithe**
 
-![Visuel de référence Monolithe. Le mot NXT5 en verre fumé et cristal indigo se dresse dans l’eau noire. Un contre-jour traverse la ligature et se reflète au premier plan.](assets/prisme-monolithe/monolithe-v1.png)
+![La sculpture NXT5 entière dans l’eau de nuit. L’arête cyan du N rejoint le 5 indigo et une lueur lavande traverse l’ouverture entre X et T.](assets/prisme-monolithe/campagne-cristal.png)
 
-*Monolithe, premier visuel choisi le 25 novembre. Cette image de campagne a été générée avec ImageGen à partir du master soudé de NXT5. Le cristal indigo, les reflets violets sur l’eau et le ciel sombre en haut à gauche en fixent la direction photographique.*
+*La campagne réunit le décor photographique de Monolithe et la pose au repos de la sculpture Cristal. Le même verre indigo sert au mot complet et au chiffre isolé.*
 
-**Fichiers de travail** · [Télécharger le kit de production](assets/prisme-monolithe/kit-nxt5-prisme-4.0.zip) · [Ouvrir l’image originale, 1 664 × 936 px](assets/prisme-monolithe/monolithe-v1.png) · [Ouvrir le master vectoriel officiel](https://github.com/AshaiiTV/NXT5/blob/1885126e3578d3020b951593caa28254a4a8ea9c/public/assets/brand/prisme/nxt5-soude.svg)
+**Fichiers de travail** · [Kit de production 4.1](assets/prisme-monolithe/kit-nxt5-prisme-4.1.zip) · [Visuel de campagne 1 920 × 1 080](assets/prisme-monolithe/campagne-cristal.png) · [Planche de la signature et du 5](assets/prisme-monolithe/signature-supports.png)
 
 ## Trouver la règle utile
 
@@ -30,7 +30,7 @@ NXT5 accompagne les équipes et les coachs de League of Legends dans trois momen
 
 **Trois usages d’intensité différente.** La campagne emploie toute la scène. Une page d’entrée peut en reprendre un bord lumineux ou un volume isolé. Sur les écrans de travail, la signature couleur, les titres et les contrôles suffisent. Un coach doit pouvoir lire une série de défaites, distinguer le côté de jeu ou retrouver une note sans traverser un décor.
 
-La présente édition acte le choix photographique du 25 novembre. Le dessin officiel est la ligature soudée du 23 novembre. Les boutons cyan–pervenche–lavande et la sculpture de la signature complète dans le hero reprennent les matières de Prisme. Les repères de cadrage, de cohabitation et de fabrication ci-dessous servent à produire de nouveaux supports.
+Le tracé officiel est la ligature soudée du 23 novembre. Depuis le 30 novembre, toutes les signatures couleur viennent de la sculpture Cristal de l’accueil. Le logo d’interface, le chiffre du chargement et l’icône d’application partagent sa pose au repos, ses biseaux et son éclairage.
 
 ## Campagne Monolithe
 
@@ -42,15 +42,15 @@ La caméra se tient au ras d’une eau noire peu profonde, avec une perspective 
 
 ### Cadrer et décliner
 
-- **Paysage de référence.** Conserver le 16:9 et l’assise dans l’eau. La ligne d’eau se situe vers les trois quarts de la hauteur. Le rayon principal passe près du centre, légèrement à droite. La pointe supérieure droite du 5 peut toucher le bord. Son angle inférieur et la soudure du T doivent rester identifiables.
-- **Zone de texte.** Sur la V1, prendre comme point de départ le rectangle allant d’environ 4 à 30 % de la largeur et de 6 à 28 % de la hauteur, mesuré depuis l’angle supérieur gauche. Tester la copie à la taille finale. Si elle empiète sur le métal ou le halo, raccourcir le titre ou lui réserver un bandeau nuit. Le fond d’écran choisi reste sans texte ajouté.
+- **Paysage de référence.** En 16:9, poser la signature entière sur la ligne d’eau, à environ 72 % de la hauteur. Garder dans le cadre l’extrémité du N, la pointe supérieure du 5 et l’encoche sous la barre du T.
+- **Zone de texte.** Sur la campagne, prendre comme point de départ le rectangle allant d’environ 4 à 30 % de la largeur et de 6 à 28 % de la hauteur, mesuré depuis l’angle supérieur gauche. Tester la copie à la taille finale. Si elle empiète sur le métal ou le halo, raccourcir le titre ou lui réserver un bandeau nuit. Le fond d’écran choisi reste sans texte ajouté.
 - **Portrait et carré.** Inscrire l’image paysage entière dans une bande, prolonger le fond nuit puis placer le titre et la date dans l’espace obtenu. Pour une affiche pleine hauteur, recomposer la scène à partir du master. Une découpe centrée du 16:9 en 9:16 ferait disparaître le N et le 5.
-- **Étalonnage.** Conserver un noir bleu profond, le léger grain, le reflet cyan à gauche et le magenta en bout de course. Le cœur blanc peut être très lumineux. Les facettes voisines doivent rester distinctes. Une seule source motive les rayons et les reflets.
-- **Retouche et déclinaisons générées.** Fournir le master soudé et la photo choisie. Comparer le résultat aux deux références à taille réelle et en vignette. Examiner la silhouette, les deux ouvertures N/X et X/T, l’encoche sous la barre du T, le pied du 5 et le sens de la lumière. Repartir du fichier vectoriel pour poser une marque exacte sur un autre support.
+- **Étalonnage.** Le contre-jour lavande reste doux et localisé dans l’ouverture X/T. Le cyan éclaire le bord du N et se fragmente dans l’eau sous son pied. Le magenta accroche l’extrémité du cristal.
+- **Déclinaisons.** Poser le master transparent du mot ou du chiffre. Contrôler à la taille finale les deux ouvertures, la jonction T–5 et la lisibilité des facettes. Sur les supports animés, utiliser la géométrie et le matériau de la scène.
 
 ![Planche de cadrage de la campagne, avec le ciel libre en haut à gauche et deux détails du contre-jour et de la jonction T–5.](assets/prisme-monolithe/campagne-cadrage.png)
 
-**Brief de production réutilisable.** « Photographier la signature NXT5 soudée comme une construction monumentale dans une eau noire de nuit. Caméra au ras de l’eau. NXT en verre fumé et métal brossé, tube cyan vers lavande, 5 en cristal indigo. Une source blanc-violet derrière X/T, brume dans les ouvertures, pluie et reflets ondulés. Réserver le haut gauche. Conserver le tracé et l’encoche du master. » Pour reproduire le fond d’écran approuvé, utiliser directement le PNG fourni. La photographie reste une image de campagne, avec sa perspective et ses reflets propres.
+**Fabrication de la campagne.** Placer le mot sur l’horizon Monolithe, aligner les pieds avec l’eau et la source avec l’ouverture X/T. La pose du hero fournit le reflet. Pour une interface, utiliser la pose transparente sans eau. [Composition de référence](../tools/prisme/build-campaign.mjs)
 
 ## Signature et cohabitation
 
@@ -62,13 +62,13 @@ La signature se lit en un seul contour. N, X et T forment une ligature avec deux
 
 | Besoin | Fichier dans le kit | Placement |
 | --- | --- | --- |
-| Affiche, ouverture de présentation, grande signature | `Signatures/nxt5-soude.svg` ou `nxt5-soude-source.png` | Utiliser le master 1 600 × 600, au ratio 8:3, sur un fond nuit uniforme. Le SVG supporte l’agrandissement. |
-| Navigation, application, export, email | `nxt5-soude-interface.svg`, WebP 320/640 ou PNG 640 | Le contour couleur renforcé et le même verre restent lisibles en petit. Contrôler aux largeurs réelles de 80 à 200 px. |
-| Favicon, icône installée ou avatar par défaut | `Icones/favicon.svg` et `soude-icon-*.png` | Le 5 seul occupe sa tuile nuit. Employer l’icône masquable dédiée pour les systèmes qui redécoupent l’image. |
-| Support clair | `nxt5-soude-clair.svg` | Contrôler le contour sombre sur la teinte réelle du support. Prévoir une surface de marque dédiée si le fond est chargé. |
-| Production à une seule encre | `nxt5-soude-mono-nuit.svg` ou `nxt5-soude-mono-blanc.svg` | Réserver à une contrainte de fabrication explicite. Les interfaces, emails, exports et petits logos courants restent en couleur. |
+| Affiche, ouverture de présentation, grande signature | `Signatures/nxt5-cristal-source.png` ou `nxt5-cristal.svg` | Utiliser le master transparent 1 600 × 600. Les SVG couleur incorporent le rendu matriciel. Pour une grande impression, refaire le rendu à la taille nécessaire. |
+| Navigation, application, export, email | `Signatures/nxt5-cristal-interface.svg`, WebP 320/640 ou PNG 640 | Utiliser la variante d’interface à l’échelle réelle du header, de la fenêtre Importer ou du pied d’email. |
+| Favicon, icône installée ou avatar par défaut | `Icones/cristal-favicon.svg`, `cristal-icon-*.png` | Le 5 seul occupe la tuile nuit. À 16 et 32 px, utiliser les tailles optiques. La version masquable laisse la marge nécessaire au recadrage du système. |
+| Support clair | `Signatures/nxt5-cristal-clair.svg` | Vérifier le contraste du néon et des facettes sur le fond final. |
+| Production à une seule encre | `Signatures/nxt5-cristal-mono-nuit.svg` ou `nxt5-cristal-mono-blanc.svg` | Les deux silhouettes vectorielles reprennent le tracé officiel pour la gravure, la sérigraphie et la fabrication monochrome. |
 
-**Protection.** Mesurer H sur la hauteur visible des lettres, en excluant les marges transparentes du fichier. Réserver au minimum H/4 entre la signature et tout texte, bord de panneau ou autre logo, et H/5 autour du signe compact. Exemple : pour H = 40 px, la respiration minimale est de 10 px autour du mot. Conserver les proportions dans les deux axes. La coupe photographique de la pointe du 5 s’applique à Monolithe ; la signature posée comme logo se présente entière.
+**Protection.** Mesurer H sur la hauteur visible des lettres, en excluant les marges transparentes du fichier. Réserver au minimum H/4 entre la signature et tout texte, bord de panneau ou autre logo, et H/5 autour du signe compact. Exemple : pour H = 40 px, la respiration minimale est de 10 px autour du mot. Conserver les proportions dans les deux axes. Présenter le mot et le signe en entier dans les interfaces et les versions de campagne actuelles.
 
 **En association.** Pour un partenariat annoncé, placer les deux logos dans des zones distinctes sur un même fond stable, les aligner par leur centre optique et conserver la plus grande des deux marges de protection. Sur un résultat de match, le nom et le blason des équipes ont priorité. NXT5 signe discrètement le support. Pour une connexion Google, Discord, Apple ou Riot, employer la signature du fournisseur et son libellé officiel.
 
@@ -203,9 +203,9 @@ Les boutons standards ont une hauteur minimale de 48 px et un interligne de 20 p
 | Contrôle ou retour bref | 120–180 ms | Opacité et couleur ou transformation légère. La cible reste sous le pointeur. |
 | Ouverture d’un panneau | 180–240 ms | Garder le contexte et placer le focus sur la première action utile. Le restituer à la fermeture. |
 | Entrée de marque | 400–600 ms au maximum | Séquence non bloquante. Le contenu arrive dès qu’il est prêt. |
-| Sculpture du hero | Inclinaison amortie au pointeur ou au toucher | Afficher une image de la pose au repos pendant le chargement. Charger le moteur à la demande et suspendre le rendu hors champ ou en arrière-plan. |
+| Sculpture du mot ou du 5 | Inclinaison amortie au pointeur | La pose au repos s’affiche pendant le chargement. Le moteur se charge à la demande et suspend le rendu hors champ ou en arrière-plan. Le hero complet répond aussi au toucher. |
 
-Le 5 autonome de la dernière invitation de l’accueil et des autres scènes garde sa silhouette élancée, ses biseaux, sa réfraction et ses animations. Un poste en mouvement réduit ou faible GPU reçoit un poster complet. Respecter `prefers-reduced-motion` et `html.nxt5-low-gpu`. Les scènes de connexion et d’accueil d’équipe conservent leur cycle de vie. Le chargement Ouverture / Connexion / Synchronisation affiche une phase une seule fois, une progression réelle ou un indicateur indéterminé. Un état vide chargé s’ouvre dès que les données sont prêtes.
+Le chargement, la connexion, l’accueil d’équipe et la dernière invitation du site affichent le 5 extrait de la signature Cristal. Le chiffre utilise la même géométrie et les mêmes facettes que le chiffre soudé au T. Son poster transparent s’affiche avant la première image 3D, en mouvement réduit et en mode économie. Le chargement conserve ses phases Ouverture, Connexion et Synchronisation, sa progression réelle et ses annonces accessibles.
 
 **Contrôles de lecture.** Concevoir à 390 px, vérifier 320, 360, 768, 1 024 et 1 440 px, le paysage court et jusqu’à 1 920 px pour le shell. À 200 % de zoom, garder chaque action et information accessible. Un tableau large défile dans son conteneur nommé. Une fenêtre modale conserve le focus, se ferme au clavier et rend le focus au déclencheur. Accompagner les erreurs et changements d’état asynchrones d’un texte lisible par les technologies d’assistance.
 
@@ -257,14 +257,14 @@ Le titre d’un partage est un texte éditable ou une métadonnée quand le cana
 
 | Usage | Fichier de départ | Point à valider avec le fabricant |
 | --- | --- | --- |
-| Affiche, fiche de présentation, dossier partenaire | Master vectoriel pour le logo et image Monolithe pour la photo | Format fini, fond perdu de l’imprimeur, taille effective de l’image, profil ICC et épreuve à la taille utile. |
+| Affiche, fiche de présentation, dossier partenaire | Master Cristal rendu à la définition de sortie ou campagne Monolithe | Format fini, fond perdu, taille effective du rendu, profil ICC et épreuve à la taille utile. |
 | Sérigraphie monochrome, gravure, marquage textile | Master mono clair ou nuit selon le support | Limite du trait, ouverture des contre-formes N/X et X/T et lisibilité de l’encoche T–5 sur un échantillon physique. |
 | Broderie ou très petit marquage | Signe compact ou version monochrome adaptée à la place disponible | Faire valider une broderie d’essai. Agrandir le signe si le fil remplit l’ouverture ou relie deux bords. |
-| Signalétique de grand format | SVG officiel pour le dessin ; photographie à la résolution adaptée à la distance | Contrôler à distance d’usage la lecture de NXT5, la soudure supérieure et la séparation des pieds. |
+| Signalétique de grand format | Tracé vectoriel pour une encre ou rendu couleur à la définition de fabrication | Contrôler à distance d’usage les deux ouvertures, la soudure supérieure et la séparation des pieds. |
 
 **Couleur imprimée.** Le cyan et le violet lumineux viennent d’un écran émissif. Convertir le fichier sRGB au profil fourni pour le papier et la machine. Comparer une épreuve physique au master, en priorité sur la séparation entre indigo et nuit, les biseaux et le détail de l’eau. Un ton direct ou une encre spéciale se décide sur un nuancier physique. Conserver dans le bon à tirer le support, le profil et le procédé retenus.
 
-**Résolution de la photo.** À 300 pixels par pouce, les 1 664 × 936 pixels du premier Monolithe couvrent environ **14,1 × 7,9 cm**. Pour une affiche plus grande, choisir avec l’imprimeur une résolution adaptée à la distance de lecture, commander un original plus défini ou placer la photo dans une bande plus petite. Pour le mot seul, utiliser le SVG. Garder les textes vectoriels ou éditables jusqu’à la fabrication.
+**Définition de fabrication.** À 300 pixels par pouce, le visuel de campagne de 1 920 × 1 080 pixels couvre environ 16,3 × 9,1 cm. Pour une plus grande pièce couleur, choisir la définition en fonction de la distance de lecture et rendre la sculpture à cette définition. Les textes et les silhouettes monochromes restent vectoriels.
 
 ## Fichiers et contrôle final
 
@@ -273,8 +273,8 @@ Le titre d’un partage est un texte éditable ou une métadonnée quand le cana
 | Dossier | À remettre |
 | --- | --- |
 | `Signatures/` | Les cinq SVG officiels, les PNG transparents et les WebP grand format et interface. |
-| `Icones/` | Favicon SVG, icônes aux tailles d’usage et déclinaison masquable. |
-| `Campagne/` | Le premier PNG Monolithe choisi, en 16:9, avec le cadrage et l’étalonnage d’origine. |
+| `Icones/` | Le 5 transparent en PNG et WebP, les icônes optiques, la version masquable et le favicon. |
+| `Campagne/` | La composition Cristal sur l’eau au format 16:9. |
 | `Couleurs/` | 23 nuances sRGB en Adobe Swatch Exchange (.ase) et GIMP Palette (.gpl), plus les variables CSS de référence du produit et les trois dégradés du bouton principal. |
 | `Polices/` | Inter et Chakra Petch 600 italique pour le web (WOFF2) et les logiciels de création (TTF), avec leurs licences OFL. Installer les TTF du dossier `Bureau/` de chaque famille avant de modifier les gabarits. |
 | `Gabarits/` | Deux annonces de scrim éditables en SVG, portrait 1 080 × 1 350 px et story 1 080 × 1 920 px. L’image Monolithe est incorporée à chaque fichier. |
@@ -285,16 +285,16 @@ Les signatures, les icônes et les polices web proviennent du dépôt NXT5. Les 
 ### Épreuve avant livraison
 
 - **Marque.** Lire « NXT5 » à la taille finale, puis vérifier la barre du T, l’encoche en dessous et le contour du 5. Contrôler la réserve de la signature complète. À 16 et 32 px, examiner le signe compact dédié.
-- **Image.** Comparer avec le premier Monolithe. Le reflet et la brume appartiennent à la même lumière. Aucun ajout ne masque les ouvertures ni la zone de lecture. Identifier dans le nom de livraison le canal, la dimension et la version.
+- **Image.** Comparer la composition avec le visuel Cristal sur l’eau. Le reflet et la brume appartiennent à la même lumière. Aucun ajout ne masque les ouvertures ni la zone de lecture. Identifier dans le nom de livraison le canal, la dimension et la version.
 - **Produit.** Vérifier les états du contrôle principal, les touches clavier, la réduction du mouvement, les noms longs et les écrans étroits. Lire le résultat et le côté sans couleur. Distinguer les données absentes des zéros.
 - **Diffusion.** Ouvrir l’export réel dans son contexte : miniature de partage, fenêtre de l’Importer, client email ou épreuve imprimée. Contrôler transparence, crop, fonds clairs/sombres, accents et liens. Conserver le fichier source ayant produit le support accepté.
 
 ### Sources de production et entretien
 
-- La géométrie de la signature est définie dans `tools/prisme/soude-geometry.mjs`. Les variantes sont produites par `tools/prisme/build-soude-signature.mjs` et les icônes par `tools/prisme/build-assets.mjs`. Les ressources servies sous `/assets/` ont un cache long : une signature modifiée reçoit un nouveau nom et les anciennes adresses utiles sont gérées dans `RETIRED_BRAND_ASSETS`. [Masters officiels](https://github.com/AshaiiTV/NXT5/tree/1885126e3578d3020b951593caa28254a4a8ea9c/public/assets/brand/prisme) · [Outils de construction](https://github.com/AshaiiTV/NXT5/tree/1885126e3578d3020b951593caa28254a4a8ea9c/tools/prisme)
-- Pour le site, lire `BrandAssets.jsx`, `Core.jsx`, `core.css`, `src/index.css` et les styles de la surface concernée. Le shell, les parcours légers et les scènes animées ont leurs propres consommateurs. Pour le PNG et le bot, prendre comme référence le générateur de la révision livrée. [Composants de marque](https://github.com/AshaiiTV/NXT5/tree/1885126e3578d3020b951593caa28254a4a8ea9c/src/components/brand) · [Rendus des publications](https://github.com/AshaiiTV/NXT5/tree/1885126e3578d3020b951593caa28254a4a8ea9c/shared/publications)
+- Le tracé soudé et le moteur Three.js fournissent la signature, le 5 et leurs poses de référence. Les ressources de marque utilisent des noms versionnés. Les anciennes adresses du CDN sont dirigées vers les équivalents courants. [Tracé](../tools/prisme/soude-geometry.mjs) · [Scène](../src/pages/home/wordmark-scene.js) · [Fabrication des rendus et des icônes](../tools/prisme/README.md)
+- Pour le site, lire `BrandAssets.jsx`, `Core.jsx`, `core.css`, `src/index.css` et les styles de la surface concernée. Le shell, les parcours légers et les scènes animées ont leurs propres consommateurs. Pour le PNG et le bot, prendre comme référence le générateur de la révision livrée. [Composants de marque](../src/components/brand) · [Rendus des publications](../shared/publications)
 - Les objectifs de contraste s’appuient sur les critères relatifs aux textes et aux éléments non textuels. La mesure d’un nuancier se complète par celle du rendu réel. [Contraste du texte](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [Contraste des éléments non textuels](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
-- Les décisions de cette édition prennent pour base la signature Prisme 3.0 du 23 novembre et le choix explicite du premier Monolithe du 25 novembre. Lors d’une évolution demandée, mettre à jour la règle, sa planche et le kit concerné au même endroit. Les autres checkouts conservent un lien vers cette source. [Charte de référence du 23 novembre](https://github.com/AshaiiTV/NXT5/blob/1885126e3578d3020b951593caa28254a4a8ea9c/docs/charte-graphique.md)
+- Le 30 novembre, la sculpture Cristal est devenue la source du logo et du chiffre sur tous les supports NXT5. La direction de campagne reprend l’horizon photographique de Monolithe choisi le 25 novembre. Les évolutions de marque sont reportées dans cette charte, ses planches et son kit.
 
 ## Annexe A — Contrats de parcours conservés
 
@@ -402,7 +402,7 @@ Dans une salle, les onglets Draft, Historique et Salle restent sur une ligne, y 
 
 ### Accueil public
 
-`HomeMotion.jsx` et `home-motion.css` portent l’accueil public immersif. Le logo du hero est un seul objet Three.js issu de la signature soudée. Un reflet discret prolonge sa ligne de pied dans l’eau et la présentation du produit suit au défilement natif. Le wordmark officiel conserve sa forme dans la navigation. « Créer mon espace », la démonstration et la connexion restent directement accessibles ; le lien pour passer l’introduction et le contrôle de mouvement font partie du parcours. Le poster et la composition statique restent complets sans WebGL ou en mouvement réduit.
+`HomeMotion.jsx` et `home-motion.css` portent l’accueil public immersif. Le logo du hero est un seul objet Three.js issu de la signature soudée. Le verre fumé et le cristal reprennent les reflets de l’horizon photographié. Le contre-jour lavande reste diffus dans l’ouverture X/T. Les rides de l’eau fragmentent le reflet au pied de chaque lettre. Le poster reprend cette même pose et la présentation du produit suit au défilement natif. Le wordmark officiel conserve sa forme dans la navigation. « Créer mon espace », la démonstration et la connexion restent directement accessibles ; le lien pour passer l’introduction et le contrôle de mouvement font partie du parcours. Le poster et la composition statique restent complets sans WebGL ou en mouvement réduit.
 
 `ProductStory.jsx` présente les trois aperçus interactifs Analyse, Draft et Planning, avec données fictives explicitement identifiées. L’instant sélectionné doit rester cohérent entre courbe, repères, valeurs et notes. Aucun chiffre de performance inventé, faux client ou exemple présenté comme une donnée réelle. Cette composition remplace l’ancien accueil à simple aperçu Games ; les textes, contrôles et navigation FR/EN/ES restent accessibles sur mobile.
 
@@ -714,6 +714,8 @@ Les emails de vérification, réinitialisation, rappel d’inactivité, import d
 ### Connexions Google, Discord, Apple et Riot
 
 Évolutions du 23 septembre 2026 : la connexion peut proposer Google, Discord, Apple et Riot lorsqu’ils sont activés, et l’inscription peut proposer Google, Discord et Apple. Présenter des boutons lisibles, avec le nom du service en entier, au-dessus du formulaire e-mail existant. Aucun bouton ne lance un service non configuré. Conserver la palette et les contrôles partagés ; ne pas transformer le logo NXT5 en icône d’un fournisseur. Les boutons Google et Apple respectent leurs marques officielles dans le panneau NXT5. Évolution explicite du 13 octobre 2026 : Google utilise la variante sombre officielle (fond `#131314`, texte `#E3E3E3`, contour `#8E918F`), avec son G en couleurs, Google Sans Medium, le rayon de 4 px et la hauteur de 52 px conservés. Le survol et la pression ajoutent un voile clair discret ; le focus reste visible. Cette règle s’applique à la connexion, à l’inscription et à l’association dans Paramètres. Apple conserve son fond blanc et son glyphe noir officiel. Ces exceptions concernent uniquement les actions d’authentification.
+
+Sur les formulaires de connexion et d’inscription, les logos Google et Discord occupent la même colonne de 20 px à gauche, à 12 px du bord intérieur. Chaque libellé est centré sur son bouton, sur ordinateur comme sur mobile.
 
 Après une première authentification Google, Discord ou Apple, demander le pseudo, l’adresse de récupération et l’acceptation des textes en vigueur avant de créer le compte. Aucune fusion de comptes ne se fait sur la seule correspondance d’e-mail. Les messages expliquent comment revenir au compte existant et associer un service depuis Paramètres.
 

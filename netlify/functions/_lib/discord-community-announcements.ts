@@ -1,3 +1,4 @@
+import { discordBrandFooter } from '../../../shared/brand-assets.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { sql } from './db';
 import { discordError } from './discord-access';
@@ -285,7 +286,7 @@ async function publishDestination(row: Row, setting: Row, deadline: number) {
     if (!isDiscordEnabled() || String(current?.config_version) !== String(setting.config_version)) {
       throw discordError('La sélection ou l’activation Discord a changé. Prépare à nouveau l’aperçu.', 409, 'DISCORD_ANNOUNCEMENT_PREVIEW_REQUIRED');
     }
-    const payload = { embeds: [{ description: row.content, color: 0x67e8f9, footer: { text: footer(row.reference) } }],
+    const payload = { embeds: [{ description: row.content, color: 0x67e8f9, footer: discordBrandFooter(footer(row.reference), getDiscordConfig().siteUrl) }],
       allowed_mentions: { parse: [], users: [], roles: [], replied_user: false },
       nonce: hash(`${row.application_id}:${row.guild_id}:${row.channel_id}:${row.reference}:${row.content_hash}`).slice(0, 24), enforce_nonce: true };
     attempted = true;

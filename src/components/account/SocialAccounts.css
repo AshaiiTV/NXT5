@@ -24,15 +24,20 @@
   font-display: swap;
 }
 
-.nxt5-provider-button {
+.nxt5-provider-button,
+.nxt5-control[data-provider="discord"] {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) 20px;
   align-items: center;
   gap: 10px;
+  padding-inline: 12px;
+}
+
+.nxt5-provider-button {
   width: 100%;
   min-width: 140px;
   height: 52px;
-  padding: 0 12px;
+  padding-block: 0;
   border: 1px solid #747775;
   border-radius: 4px;
   background: #fff;

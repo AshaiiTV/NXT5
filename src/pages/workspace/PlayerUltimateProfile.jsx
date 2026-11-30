@@ -1,3 +1,4 @@
+import { BRAND_WORDMARK_PNG } from "../../../shared/brand-assets.js";
 import { t } from "../../i18n/translate.js";
 import { getLocale, getLanguage, getRiotLocale, normalizeLanguage } from "../../i18n/locale.js";
 import { useLanguage } from "../../i18n/useLanguage.js";
@@ -109,7 +110,7 @@ async function renderPlayerProfilePng({ player, rows = [], category = "Toutes le
   const { canvas, ctx } = pngCreateCanvas(W, H);
   const fit = (text, x, y, maxWidth, options = {}) => pngFitText(ctx, text, x, y, maxWidth, { font: "500 22px Inter, Arial, sans-serif", min: 20, ...options });
   const images = new Map();
-  const logoPromise = pngLoadImage("/assets/brand/prisme/nxt5-soude-interface-640.png");
+  const logoPromise = pngLoadImage(BRAND_WORDMARK_PNG);
   const roleAsset = { TOP: "top", JGL: "jungle", MID: "middle", ADC: "bottom", SUP: "utility" }[normalizeProfileRole(player?.role)];
   const roleImagePromise = roleAsset ? pngLoadImage(`/assets/roles/position-${roleAsset}.svg`) : null;
   await Promise.all(champions.map(async (stat) => {

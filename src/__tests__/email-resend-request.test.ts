@@ -5,6 +5,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); vi.unstubAllGlobals(
 
 function stubResend() {
   vi.stubEnv('RESEND_API_KEY', 'test-provider-key');
+  vi.stubEnv('PUBLIC_SITE_URL', 'https://nxt5.test/');
   vi.stubEnv('RESET_EMAIL_FROM', 'NXT5 <no-reply@example.test>');
   const fetch = vi.fn(async () => new Response('{}', { status: 200 }));
   vi.stubGlobal('fetch', fetch);
@@ -22,6 +23,7 @@ describe('shared Resend request', () => {
     expect(options).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer test-provider-key', 'Content-Type': 'application/json' } });
     expect(options.signal).toBeInstanceOf(AbortSignal);
     const body = JSON.parse(String(options.body));
+    expect(body.html).toContain('src="https://nxt5.test/assets/brand/prisme/nxt5-cristal-interface-640.png" alt="NXT5"');
     expect(Object.keys(body)).toEqual(['from', 'reply_to', 'to', 'subject', 'text', 'html']);
     expect(body).toMatchObject({ from: 'NXT5 <no-reply@example.test>', reply_to: 'contact@nxt5.org', to: 'player@example.test' });
   });
@@ -34,6 +36,7 @@ describe('shared Resend request', () => {
     expect(options).not.toHaveProperty('signal');
     expect(options.headers).toEqual({ Authorization: 'Bearer test-provider-key', 'Content-Type': 'application/json' });
     const body = JSON.parse(String(options.body));
+    expect(body.html).toContain('src="https://nxt5.test/assets/brand/prisme/nxt5-cristal-interface-640.png" alt="NXT5"');
     expect(Object.keys(body)).toEqual(['from', 'reply_to', 'to', 'subject', 'text', 'html']);
     expect(body).toMatchObject({ from: 'NXT5 <no-reply@example.test>', reply_to: 'contact@nxt5.org', to: ['a@example.test'], subject: 'Review <prête>', text: 'Bonjour\nSuite' });
     expect(body.html).toContain('Review &lt;prête&gt;');
@@ -49,6 +52,7 @@ describe('shared Resend request', () => {
     await sendNotification({ to: 'a@example.test', subject: 'Review', html: '<p>x</p>' });
     expect(log).toHaveBeenCalledExactlyOnceWith('[mailer] Notification email not configured.');
     vi.stubEnv('RESEND_API_KEY', 'test-provider-key');
+  vi.stubEnv('PUBLIC_SITE_URL', 'https://nxt5.test/');
     await sendNotification({ to: 'a@example.test', subject: 'Review', html: '' });
     expect(fetch).not.toHaveBeenCalled();
   });

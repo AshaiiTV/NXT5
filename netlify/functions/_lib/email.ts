@@ -1,8 +1,17 @@
+import { BRAND_WORDMARK_PNG } from '../../../shared/brand-assets.js';
 import { escapeHtml } from './text';
 import { NXT5_CONTACT_EMAIL } from '../../../shared/legal.js';
 
 function env(name) {
   return (globalThis as any).Netlify?.env?.get?.(name) || process.env[name] || '';
+}
+
+function emailSiteUrl() {
+  return String(env('PUBLIC_SITE_URL') || 'https://nxt5.org').replace(/\/+$/, '');
+}
+
+function emailWordmark(siteUrl = emailSiteUrl()) {
+  return `<img src="${escapeHtml(siteUrl + BRAND_WORDMARK_PNG)}" alt="NXT5" width="176" height="66" style="display:block;margin:0 0 24px;border:0;color:#e5eefb" />`;
 }
 
 export function isPasswordEmailConfigured() {
@@ -54,7 +63,7 @@ async function sendResendEmail({ to, subject, text, html }) {
 }
 
 export async function sendEmailVerificationEmail({ to, token, purpose = 'signup' }: { to: string; token: string; purpose?: 'signup' | 'email-change' }) {
-  const siteUrl = String(env('PUBLIC_SITE_URL') || 'https://nxt5.org').replace(/\/+$/, '');
+  const siteUrl = emailSiteUrl();
   const verifyUrl = `${siteUrl}/verify-email?token=${encodeURIComponent(token)}`;
   const htmlVerifyUrl = escapeHtml(verifyUrl);
   const htmlSiteUrl = escapeHtml(siteUrl);
@@ -89,7 +98,7 @@ export async function sendEmailVerificationEmail({ to, token, purpose = 'signup'
                     <div style="height:6px;background:#7c3aed"></div>
                     <div style="padding:36px 34px 32px">
                       <div style="display:inline-block;margin:0 0 22px;padding:7px 12px;border:1px solid rgba(103,232,249,.32);border-radius:999px;background:rgba(8,145,178,.16);color:#a5f3fc;font-size:12px;font-weight:900;letter-spacing:.09em;text-transform:uppercase">Vérification e-mail</div>
-                      <img src="${htmlSiteUrl}/assets/brand/prisme/nxt5-soude-interface-640.png" alt="NXT5" width="176" height="66" style="display:block;margin:0 0 24px;border:0" />
+                      ${emailWordmark(siteUrl)}
                       <h1 style="margin:0;color:#ffffff;font-size:32px;line-height:1.08;font-weight:900">Active ton accès NXT5</h1>
                       <p style="margin:18px 0 0;color:#dbeafe;font-size:16px;line-height:1.7">Bienvenue sur NXT5. Confirme cette adresse e-mail pour sécuriser ton compte et recevoir les notifications importantes de ton équipe.</p>
 
@@ -144,7 +153,7 @@ export function maskEmail(email: string): string {
 export async function sendAccountSecurityEmail({ to, subject, title, paragraphs, action }: {
   to: string; subject: string; title: string; paragraphs: string[]; action?: { label: string; url: string };
 }) {
-  const siteUrl = String(env('PUBLIC_SITE_URL') || 'https://nxt5.org').replace(/\/+$/, '');
+  const siteUrl = emailSiteUrl();
   const supportUrl = `${siteUrl}/contact`;
   const footer = `Tu n’es pas à l’origine de cette action ? Réinitialise ton mot de passe et contacte le support NXT5 : ${supportUrl}`;
   const text = [...paragraphs, ...(action ? [`${action.label} : ${action.url}`] : []), footer].join('\n\n');
@@ -169,6 +178,7 @@ export async function sendAccountSecurityEmail({ to, subject, title, paragraphs,
                     <div style="height:6px;background:#7c3aed"></div>
                     <div style="padding:34px 34px 30px">
                       <div style="display:inline-block;margin:0 0 22px;padding:7px 11px;border:1px solid rgba(103,232,249,.30);border-radius:999px;background:rgba(8,145,178,.14);color:#9beafe;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Sécurité du compte</div>
+                      ${emailWordmark(siteUrl)}
                       <h1 style="margin:0;color:#ffffff;font-size:28px;line-height:1.15;font-weight:900">${escapeHtml(title)}</h1>
                       ${paragraphHtml}
                       ${actionHtml}
@@ -190,7 +200,7 @@ export async function sendAccountSecurityEmail({ to, subject, title, paragraphs,
 export async function sendPasswordResetEmail({ to, name, resetUrl }) {
   const subject = 'Réinitialisation de ton mot de passe NXT5';
   const safeName = name || 'joueur';
-  const siteUrl = String(env('PUBLIC_SITE_URL') || 'https://nxt5.org').replace(/\/+$/, '');
+  const siteUrl = emailSiteUrl();
   const supportUrl = `${siteUrl}/contact`;
   const htmlName = escapeHtml(safeName);
   const htmlResetUrl = escapeHtml(resetUrl);
@@ -211,6 +221,7 @@ export async function sendPasswordResetEmail({ to, name, resetUrl }) {
                       <div style="height:6px;background:#7c3aed"></div>
                       <div style="padding:34px 34px 30px">
                         <div style="display:inline-block;margin:0 0 22px;padding:7px 11px;border:1px solid rgba(103,232,249,.30);border-radius:999px;background:rgba(8,145,178,.14);color:#9beafe;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Sécurité du compte</div>
+                        ${emailWordmark(siteUrl)}
                         <h1 style="margin:0;color:#ffffff;font-size:30px;line-height:1.12;font-weight:900">Réinitialisation de ton mot de passe</h1>
                         <p style="margin:18px 0 0;color:#cbd5e1;font-size:16px;line-height:1.65">Salut ${htmlName},</p>
                         <p style="margin:10px 0 0;color:#e2e8f0;font-size:16px;line-height:1.65">On a reçu une demande pour modifier le mot de passe de ton compte NXT5. Utilise le bouton ci-dessous pour choisir un nouveau mot de passe.</p>
@@ -241,7 +252,7 @@ export async function sendPasswordResetEmail({ to, name, resetUrl }) {
 }
 
 export async function sendInactivityReminderEmail({ to, name }) {
-  const siteUrl = String(env('PUBLIC_SITE_URL') || 'https://nxt5.org').replace(/\/+$/, '');
+  const siteUrl = emailSiteUrl();
   const workspaceUrl = `${siteUrl}/mon-equipe`;
   const settingsUrl = `${siteUrl}/parametres`;
   const safeName = String(name || 'joueur').trim().slice(0, 80) || 'joueur';
@@ -264,6 +275,7 @@ export async function sendInactivityReminderEmail({ to, name }) {
                     <div style="height:6px;background:#7c3aed"></div>
                     <div style="padding:34px 34px 30px">
                       <div style="display:inline-block;margin:0 0 22px;padding:7px 11px;border:1px solid rgba(103,232,249,.30);border-radius:999px;background:rgba(8,145,178,.14);color:#9beafe;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Ton espace NXT5</div>
+                      ${emailWordmark(siteUrl)}
                       <h1 style="margin:0;color:#ffffff;font-size:30px;line-height:1.12;font-weight:900">Content de te revoir, ${htmlName}</h1>
                       <p style="margin:18px 0 0;color:#e2e8f0;font-size:16px;line-height:1.65">Cela fait environ trois mois que ton compte n'a pas été actif. Tes équipes et tes données sont toujours disponibles, exactement là où tu les as laissées.</p>
                       <div style="margin:28px 0 26px">
@@ -289,8 +301,10 @@ export async function sendSocialSignupEmail({ to, signupUrl }: { to: string; sig
   const text = signupUrl
     ? `Pour créer ton compte NXT5 et associer le service choisi, ouvre ce lien dans le navigateur où tu as commencé l’inscription :\n${signupUrl}\n\nCe lien est à usage unique et expire dans 15 minutes. Si tu n’as pas demandé cette inscription, ignore ce message.`
     : 'Une inscription sociale a été demandée avec ton adresse. Tu possèdes déjà un compte NXT5 : connecte-toi puis associe ce service dans Paramètres. Aucun compte n’a été créé ni associé. Si tu n’es pas à l’origine de cette demande, ignore ce message.';
-  await sendResendEmail({ to, subject: 'Ta demande d’inscription NXT5', text,
-    html: `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>${signupUrl ? `<p><a href="${escapeHtml(signupUrl)}">Confirmer mon inscription</a></p>` : ''}` });
+  const subject = 'Ta demande d’inscription NXT5';
+  const confirmation = signupUrl ? `<p><a href="${escapeHtml(signupUrl)}">Confirmer mon inscription</a></p>` : '';
+  const html = `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>${confirmation}`;
+  await sendResendEmail({ to, subject, text, html: notificationShell({ subject, html }) });
 }
 
 function notificationShell({ subject, html }) {
@@ -306,6 +320,7 @@ function notificationShell({ subject, html }) {
                   <div style="height:6px;background:#7c3aed"></div>
                   <div style="padding:34px 34px 30px">
                     <div style="display:inline-block;margin:0 0 22px;padding:7px 11px;border:1px solid rgba(103,232,249,.30);border-radius:999px;background:rgba(8,145,178,.14);color:#9beafe;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Notification NXT5</div>
+                    ${emailWordmark()}
                     <h1 style="margin:0;color:#ffffff;font-size:30px;line-height:1.12;font-weight:900">${safeSubject}</h1>
                     <div style="margin-top:18px;color:#e2e8f0;font-size:16px;line-height:1.65">${html}</div>
                   </div>

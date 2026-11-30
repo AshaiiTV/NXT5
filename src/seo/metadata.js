@@ -4,7 +4,7 @@ import { t } from "../i18n/translate.js";
 import { parseDemoPath } from "../app/demo-routes.js";
 
 export const SITE_ORIGIN = "https://nxt5.org";
-export const SOCIAL_IMAGE = "/og-nxt5.png?v=monolithe";
+export const SOCIAL_IMAGE = "/og-nxt5.png?v=cristal-1";
 const SOCIAL_IMAGE_ALT = "Le logo NXT5 en verre et en cristal indigo sur l’eau noire. « Analyse tes parties. Prépare ton équipe. »";
 
 // Public editorial metadata is shared by the generated HTML and SPA navigation.
@@ -151,7 +151,7 @@ export function getMetadata(path = "/", { noindex = false, title, socialLinks = 
         {
           "@type": "Organization", "@id": `${SITE_ORIGIN}/#organization`, name: "NXT5", url: `${SITE_ORIGIN}/`,
           description: translate("Projet indépendant d’analyse et de préparation pour les équipes League of Legends."),
-          logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/assets/brand/prisme/soude-icon-512.png` },
+          logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/assets/brand/prisme/cristal-icon-512.png` },
           sameAs: socialLinks.map(({ href }) => href),
         },
         {

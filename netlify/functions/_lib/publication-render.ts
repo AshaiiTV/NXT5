@@ -1,3 +1,4 @@
+import { BRAND_WORDMARK_PNG } from '../../../shared/brand-assets.js';
 import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -30,7 +31,7 @@ function prepareFont() {
 async function bundledLogo() {
   if (!logoPromise) {
     // Netlify included_files preserves this path. Never fetch a URL from a snapshot.
-    const filename = path.join(process.cwd(), 'public/assets/brand/prisme/nxt5-soude-interface-640.png');
+    const filename = path.join(process.cwd(), 'public', BRAND_WORDMARK_PNG.slice(1));
     logoPromise = readFile(filename).then((bytes) => loadImage(bytes));
     logoPromise.catch(() => { logoPromise = undefined; });
   }
