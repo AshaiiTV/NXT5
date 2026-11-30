@@ -3,10 +3,10 @@ import { subscribeGlassPointer } from "./glass-pointer.js";
 import { afterLoadAndIdle, engineConstrained, subscribeEngineConstraints } from "./glass-engine-gate.js";
 import "./glass-scene.css";
 
-const CLASSIC_FIVE = {
+const CRYSTAL_FIVE = {
   load: () => import("../../pages/home/glass-scene.js").then(module => module.createGlassScene),
-  poster: "/assets/brand/prisme/classic-poster.webp",
-  srcSet: "/assets/brand/prisme/classic-poster.webp 729w, /assets/brand/prisme/classic-poster@2x.webp 1458w, /assets/brand/prisme/classic-poster@3x.webp 2187w",
+  poster: "/assets/brand/prisme/cristal-cinq-729.webp",
+  srcSet: "/assets/brand/prisme/cristal-cinq-729.webp 729w, /assets/brand/prisme/cristal-cinq-1458.webp 1458w, /assets/brand/prisme/cristal-cinq-2187.webp 2187w",
   sizes: "(max-width: 760px) 90vw, (max-width: 1600px) 50vw, 900px",
   width: 729,
   height: 665,
@@ -30,7 +30,7 @@ const NEAR_VIEWPORT = "200px 0px";
  * near the viewport, and never with reduced motion, data saving, a slow network or little memory.
  */
 export default function GlassScene({ className = "", posterClassName = "", canvasClassName = "", motionEnabled = true, priority = false, variant = "five" }) {
-  const model = variant === "wordmark" ? SIGNATURE : CLASSIC_FIVE;
+  const model = variant === "wordmark" ? SIGNATURE : CRYSTAL_FIVE;
   const sceneRef = useRef(null);
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);

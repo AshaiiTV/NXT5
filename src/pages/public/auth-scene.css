@@ -36,15 +36,6 @@
   background: radial-gradient(ellipse at 50% 55%, #8b5cf63d, transparent 63%);
   pointer-events: none;
 }
-.nxt5-auth-art::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 17% -5% 2% 20%;
-  clip-path: polygon(54% 0, 100% 36%, 60% 100%, 0 64%);
-  background: linear-gradient(145deg, #c4b5fd40, #7858aa18 45%, #67e8f94d);
-  pointer-events: none;
-}
 .nxt5-auth-glass-scene { position: absolute; inset: -12% -8% -7%; }
 .nxt5-auth-horizon {
   position: absolute;

@@ -1,6 +1,10 @@
 import * as THREE from "three";
-import { SOUDE_BASELINE, SOUDE_CONTOUR, SOUDE_FIVE, SOUDE_FIVE_INNER } from "../../../tools/prisme/soude-geometry.mjs";
-import { glassDamping, glassPixelRatio } from "../../components/brand/glass-motion.js";
+import { SOUDE_BASELINE, SOUDE_CONTOUR, SOUDE_FIVE, SOUDE_FIVE_BOUNDS, SOUDE_FIVE_INNER } from "../../../tools/prisme/soude-geometry.mjs";
+import { BRAND_CONTOURS, BRAND_SHEAR } from "../../components/brand/brand-geometry.js";
+import { getGlassPose, GLASS_VIEW, GLASS_QUALITY, glassDamping, glassPixelRatio } from "../../components/brand/glass-motion.js";
+
+const neutral = new THREE.Euler(.13, -.275, 0);
+const originalFivePose = getGlassPose({ reduced: true });
 
 // Coordinates come from the paths used to build the official 1600 × 600 SVG.
 // Work in units of 100 artwork pixels, with the mark centred on the origin.
@@ -242,8 +246,11 @@ function createRim(rings, radius, depth) {
   return geometry;
 }
 
-function buildWordmark(model, probe) {
-  const rings = readRings(SOUDE_CONTOUR);
+function buildWordmark(model, probe, variant, separateLetter) {
+  const five = readRings(SOUDE_FIVE)[0];
+  const rings = separateLetter
+    ? [separateLetter.map(([x, y]) => new THREE.Vector2(x + y * BRAND_SHEAR, y))]
+    : variant === "five" ? [five] : readRings(SOUDE_CONTOUR);
   const shape = new THREE.Shape(rings[0]);
   shape.holes = rings.slice(1).map(ring => new THREE.Path(ring));
   const depth = .94;
@@ -260,7 +267,7 @@ function buildWordmark(model, probe) {
   }
   body.setAttribute("color", new THREE.Float32BufferAttribute(channels, 3));
   model.add(new THREE.Mesh(body, [studioMaterial(0, probe), studioMaterial(1, probe)]));
-  model.add(new THREE.Mesh(createCrystal(readRings(SOUDE_FIVE)[0], readRings(SOUDE_FIVE_INNER)[0]), studioMaterial(2, probe)));
+  if (!separateLetter) model.add(new THREE.Mesh(createCrystal(five, readRings(SOUDE_FIVE_INNER)[0]), studioMaterial(2, probe)));
   const halo = new THREE.ShaderMaterial({
     vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
@@ -362,7 +369,12 @@ function addWater(model, map, time, probe) {
   model.add(water);
 }
 
-export function createWordmarkScene({ canvas, signal, onReady, onError }) {
+/** The live hero includes water. Transparent production masters omit it. */
+export function createWordmarkScene({ canvas, signal, onReady, onError, variant = "wordmark", glyph = "5",
+  water = variant === "wordmark", maxPixels = variant === "five" ? GLASS_QUALITY.maxPixels : 2400000, warmupFrames = 0 }) {
+  const isolated = variant === "five";
+  // The existing fabrication bench also accepts the separate N, X and T.
+  const separateLetter = isolated && ["N", "X", "T"].includes(glyph) ? BRAND_CONTOURS[glyph] : null;
   const model = new THREE.Group();
   const probe = { value: null };
   const phase = { value: 0 };
@@ -370,11 +382,21 @@ export function createWordmarkScene({ canvas, signal, onReady, onError }) {
   let probeReady = false;
   const scene = new THREE.Scene();
   scene.add(model);
+  // Keep the optical rays from the full signature when isolating its 5.
+  // Reframe the camera's window rather than moving the eye or the lights.
+  const centre = new THREE.Vector3();
+  if (isolated && !separateLetter) {
+    const { x0, x1, y0, y1 } = SOUDE_FIVE_BOUNDS;
+    centre.set((x0 + x1 - 1600) / 200, (600 - y0 - y1) / 200, -.32);
+  }
+  scene.position.copy(centre).applyEuler(neutral);
   const camera = new THREE.OrthographicCamera(-8, 8, 3, -3, .1, 80);
   camera.position.z = 24;
-  let renderer, observer, intersection;
+  let renderer, observer, intersection, motion, image;
+  let maxDimension = 4096;
   let frame = 0, previousTime = 0, elapsed = 0;
-  let active = false, visible = true, disposed = false, ready = false;
+  let active = false, visible = true, disposed = false, ready = false, contextLost = false;
+  let warmup = warmupFrames, targetProgress = 0, progress = 0;
   let targetX = 0, targetY = 0, pointerX = 0, pointerY = 0;
 
   function stop() {
@@ -389,8 +411,11 @@ export function createWordmarkScene({ canvas, signal, onReady, onError }) {
     intersection?.disconnect();
     signal?.removeEventListener("abort", dispose);
     canvas.removeEventListener("webglcontextlost", lost);
+    canvas.removeEventListener("webglcontextrestored", restored);
     document.removeEventListener("visibilitychange", visibilityChange);
+    motion?.removeEventListener("change", motionChange);
     window.removeEventListener("resize", resize);
+    if (image) image.onload = image.onerror = null;
     model.traverse(object => {
       object.geometry?.dispose();
       if (object.material) {
@@ -407,51 +432,88 @@ export function createWordmarkScene({ canvas, signal, onReady, onError }) {
   }
   function lost(event) {
     event.preventDefault();
-    fail(new Error("WebGL context lost"));
+    if (contextLost) return;
+    contextLost = true;
+    stop();
+    onError?.(new Error("WebGL context lost"));
+  }
+  function restored() {
+    contextLost = false;
+    ready = false;
+    warmup = warmupFrames;
+    resize();
   }
   function schedule() {
-    if (probeReady && !disposed && active && visible && !document.hidden && !frame) frame = requestAnimationFrame(paint);
+    if (probeReady && !disposed && !contextLost && active && visible && !document.hidden && !frame) frame = requestAnimationFrame(paint);
   }
   function visibilityChange() {
     if (document.hidden) stop();
     else schedule();
   }
+  function motionChange() {
+    if (motion.matches) {
+      elapsed = progress = pointerX = pointerY = 0;
+      stop();
+    }
+    schedule();
+  }
   function paint(time) {
     frame = 0;
     const delta = previousTime ? Math.min(.08, (time - previousTime) / 1000) : 0;
-    elapsed += delta;
+    const reduced = motion?.matches;
+    if (!reduced && ready) elapsed += delta;
     previousTime = time;
-    const ease = glassDamping(delta);
+    const ease = reduced ? 0 : glassDamping(delta);
     pointerX += (targetX - pointerX) * ease;
     pointerY += (targetY - pointerY) * ease;
     phase.value = elapsed;
-    const breath = Math.sin(elapsed * .59);
-    model.rotation.set(.13 - .068 * pointerY + breath * .012, -.275 + .125 * pointerX + breath * .018, .006 * pointerX);
+    if (isolated) {
+      progress += (targetProgress - progress) * ease;
+      const pose = getGlassPose({ elapsed: elapsed * 1000, progress, pointerX, pointerY, reduced });
+      model.rotation.set(neutral.x + (pose.rotation[0] - originalFivePose.rotation[0]),
+        neutral.y + (pose.rotation[1] - originalFivePose.rotation[1]), neutral.z + (pose.rotation[2] - originalFivePose.rotation[2]));
+      model.position.set(...pose.position);
+    } else {
+      const breath = Math.sin(elapsed * .59);
+      model.rotation.set(neutral.x - .068 * pointerY + breath * .012, neutral.y + .125 * pointerX + breath * .018, .006 * pointerX);
+    }
     try {
       renderer.render(scene, camera);
-      if (!ready) { ready = true; onReady?.(); }
+      if (warmup > 0) warmup--;
+      else if (!ready) { ready = true; onReady?.(); }
     } catch (error) { fail(error); }
-    schedule();
+    if (!ready || !reduced) schedule();
   }
   function resize() {
     if (!renderer || disposed) return;
-    const width = Math.max(1, canvas.clientWidth), height = Math.max(1, canvas.clientHeight);
+    const bounds = canvas.getBoundingClientRect();
+    const width = Math.max(1, isolated ? Math.round(bounds.width) : canvas.clientWidth);
+    const height = Math.max(1, isolated ? Math.round(bounds.height) : canvas.clientHeight);
     const aspect = width / height;
-    const viewWidth = Math.max(16.25, 6.09375 * aspect);
-    camera.left = -viewWidth / 2;
-    camera.right = viewWidth / 2;
-    camera.top = viewWidth / aspect / 2;
-    camera.bottom = -camera.top;
+    const viewWidth = isolated ? Math.max(6.35, 6.35 / GLASS_VIEW.aspect * aspect) : Math.max(16.25, 6.09375 * aspect);
+    camera.left = scene.position.x - viewWidth / 2;
+    camera.right = scene.position.x + viewWidth / 2;
+    camera.top = scene.position.y + viewWidth / aspect / 2;
+    camera.bottom = scene.position.y - viewWidth / aspect / 2;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(glassPixelRatio({ width, height, devicePixelRatio: window.devicePixelRatio, maxDimension: renderer.capabilities.maxTextureSize, maxPixels: 2400000 }));
+    renderer.setPixelRatio(glassPixelRatio({ width, height, devicePixelRatio: window.devicePixelRatio, maxDimension,
+      maxPixels: Math.min(maxPixels, 32000000) }));
     renderer.setSize(width, height, false);
     schedule();
   }
   const controller = {
     dispose,
+    resize,
+    setProgress(value) {
+      if (isolated && Number.isFinite(value)) {
+        targetProgress = THREE.MathUtils.clamp(value, 0, 1);
+        schedule();
+      }
+    },
     setPointer(x, y) {
       targetX = Number.isFinite(x) ? THREE.MathUtils.clamp(x, -1, 1) : 0;
       targetY = Number.isFinite(y) ? THREE.MathUtils.clamp(y, -1, 1) : 0;
+      if (isolated) schedule();
     },
     setActive(value) {
       active = Boolean(value);
@@ -467,15 +529,21 @@ export function createWordmarkScene({ canvas, signal, onReady, onError }) {
     renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
     renderer.setClearColor(0, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    buildWordmark(model, probe);
-    const reflected = reflectionMap();
+    maxDimension = renderer.capabilities.maxTextureSize;
+    const gl = renderer.getContext();
+    maxDimension = Math.min(maxDimension, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
+    const parts = new THREE.Group();
+    parts.position.copy(centre).negate();
+    model.add(parts);
+    buildWordmark(parts, probe, variant, separateLetter);
+    const reflected = water && !isolated ? reflectionMap() : null;
     if (reflected) {
       textures.add(reflected);
       addWater(model, reflected, phase, probe);
     }
     // This plate is also used by the hero CSS. Upload only a small copy to
     // the GPU; the environment only needs to resolve the width of a facet.
-    const image = new Image();
+    image = new Image();
     image.onload = () => {
       if (disposed) return;
       const tile = document.createElement("canvas");
@@ -493,12 +561,16 @@ export function createWordmarkScene({ canvas, signal, onReady, onError }) {
     image.onerror = () => { if (!disposed) fail(new Error("Wordmark reflection texture unavailable")); };
     image.src = "/assets/brand/prisme/monolithe-horizon-1664.webp";
     canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
     document.addEventListener("visibilitychange", visibilityChange);
+    motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    motion?.addEventListener("change", motionChange);
     signal?.addEventListener("abort", dispose, { once: true });
     if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(resize);
       observer.observe(canvas);
-    } else window.addEventListener("resize", resize);
+    }
+    window.addEventListener("resize", resize);
     if (typeof IntersectionObserver !== "undefined") {
       intersection = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;

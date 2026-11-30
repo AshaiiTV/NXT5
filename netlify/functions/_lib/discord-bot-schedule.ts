@@ -1,3 +1,4 @@
+import { discordBrandFooter } from '../../../shared/brand-assets.js';
 import { createHash } from 'node:crypto';
 import { sql } from './db';
 import { discordError, assertDiscordArtifactEnvironment } from './discord-access';
@@ -211,7 +212,7 @@ export async function deliverBotOutbox(limit=2,options:{budgetMs?:number}={}) {
       if(!live.channels.some(c=>c.id===row.channel_id&&c.canSend))throw discordError('Salon indisponible.',409,'DISCORD_CHANNEL_FORBIDDEN');
       if(!isDiscordEnabled()||!await stillDeliverable(row)){await sql.query("update discord_bot_outbox set state='cancelled',updated_at=now() where id=$1",[row.id]);continue;}
       const reference='bot:'+row.id;
-      const payload={...row.payload,embeds:(row.payload.embeds||[]).map((embed:any)=>({...embed,footer:{text:'NXT5 · '+reference}})),
+      const payload={...row.payload,embeds:(row.payload.embeds||[]).map((embed:any)=>({...embed,footer:discordBrandFooter('NXT5 · '+reference,getDiscordConfig().siteUrl)})),
         allowed_mentions:{parse:[],roles:[],users:row.kind==='presence'?(row.payload.allowed_mentions?.users||[]):[],replied_user:false},
         nonce:createHash('sha256').update(reference).digest('hex').slice(0,24),enforce_nonce:true};
       delete payload.flags;
