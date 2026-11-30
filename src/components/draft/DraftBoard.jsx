@@ -51,7 +51,7 @@ function DraftSlot({ slot, step, ordered, onStep }) {
   </li>;
 }
 
-function DraftBoardView({ snapshot, allySide }) {
+function DraftBoardView({ snapshot, allySide, inlineProvenance }) {
   useLanguage();
   const id = useId();
   const order = useMemo(() => draftOrder(snapshot), [snapshot]);
@@ -112,13 +112,13 @@ function DraftBoardView({ snapshot, allySide }) {
         return <li key={event.order}><button type="button" data-side={event.side} data-revealed={event.order <= step} aria-current={event.order === step ? "step" : undefined} onClick={() => setStep(event.order)} aria-label={t("Étape {0} : {1} · {2}", [event.order, event.label, event.order <= step ? slotValue(slot) : t("À révéler")])}><span>{event.order}</span><b>{event.label}</b></button></li>;
       })}</ol></section>)}</div>
       <p className="draft-board-note">{t("Clique sur un choix ou avance dans les étapes. B et R désignent les camps bleu et rouge ; une rota regroupe les picks consécutifs d’un camp, pas les rôles joués.")}</p>
-      <details className="draft-board-provenance"><summary>{t(order.basis === "room-turns" ? "Origine des choix" : "Comment cet ordre est-il reconstitué ?")}</summary><p>{t(order.message)}</p></details>
+      {inlineProvenance ? <p className="draft-board-note">{t(order.message)}</p> : <details className="draft-board-provenance"><summary>{t(order.basis === "room-turns" ? "Origine des choix" : "Comment cet ordre est-il reconstitué ?")}</summary><p>{t(order.message)}</p></details>}
     </>}
   </section>;
 }
 
-export default function DraftBoard({ snapshot, allySide }) {
+export default function DraftBoard({ snapshot, allySide, inlineProvenance = false }) {
   // Replacing a source (including a refreshed import of the same draft) restores
   // its final board without briefly showing the previous source's replay step.
-  return <DraftBoardView key={JSON.stringify(snapshot)} snapshot={snapshot} allySide={allySide} />;
+  return <DraftBoardView key={JSON.stringify(snapshot)} snapshot={snapshot} allySide={allySide} inlineProvenance={inlineProvenance} />;
 }

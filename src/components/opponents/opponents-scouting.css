@@ -45,26 +45,15 @@
 .opponent-dossier-tabs .nxt5-tab-count { margin-left: 0; }
 .opponent-dossier-panel { padding-top: 22px; scroll-margin-top: 132px; }
 .opponent-dossier-panel .opponents-frequencies { gap: 20px 40px; align-items: start; }
-.opponents-more-champions > summary, .opponent-footnote > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  width: fit-content;
-  max-width: 100%;
-  color: var(--nxt5-text-secondary);
-  list-style: none;
-  cursor: pointer;
+.opponent-staff-notes, .opponent-rankings {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--nxt5-border);
 }
-.opponents-more-champions > summary { color: var(--nxt5-accent); }
-.opponents-more-champions > summary::-webkit-details-marker, .opponent-footnote > summary::-webkit-details-marker { display: none; }
-.opponents-more-champions[open] > summary svg:last-child, .opponent-footnote[open] > summary svg:last-child { transform: rotate(180deg); }
-.opponent-footnote { border-top: 1px solid var(--nxt5-border); }
-.opponent-footnote > summary { width: 100%; font-size: 14px; }
-.opponent-footnote > summary svg { flex: none; }
-.opponent-footnote > summary svg:last-child { margin-inline-start: auto; }
-.opponent-footnote > p { max-width: 66ch; margin: 0 0 12px; color: var(--nxt5-text-secondary); font-size: 15px; line-height: 1.55; }
-.opponent-footnote > .opponents-frequency { max-width: 36rem; margin: 8px 0 16px; }
+.opponent-staff-notes h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; }
+.opponent-staff-notes .opponents-notes { max-width: 68ch; margin: 6px 0 0; color: var(--nxt5-text-secondary); }
+.opponent-rankings { display: grid; gap: 22px; }
+.opponent-rankings .opponent-other-champions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); column-gap: 20px; }
 .opponent-last-reference {
   display: flex;
   align-items: center;

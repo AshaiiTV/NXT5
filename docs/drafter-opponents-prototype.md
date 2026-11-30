@@ -31,9 +31,9 @@ Une partie peut avoir une draft liée et une draft ne peut être liée qu’à u
 
 Dans **Parties → Équipes**, chercher un adversaire par son nom, puis ouvrir sa fiche. L’annuaire garde la recherche et le tri au retour. Un lien direct peut préciser l’équipe NXT5 avec le paramètre `team`. En son absence, la fiche s’ouvre dans l’équipe active.
 
-- **Synthèse** donne notre bilan contre cet adversaire et la dernière partie. Une barre distingue les victoires, les défaites et les résultats inconnus. Si la composition de la dernière partie est confirmée, ses cinq portraits sont visibles. La date de référence peut être la date d’import lorsque la date de jeu manque.
-- Les champions joués et les bans adverses figurent en premier lorsqu’ils reviennent dans au moins deux rencontres documentées. Chaque carte indique le nom du champion et sa fréquence sur les parties exploitables pour la mesure concernée. Le classement complet inclut les apparitions uniques. Choisir un champion joué permet de retrouver les parties correspondantes.
-- **Parties** donne accès aux résultats, aux compositions et aux groupes rattachés. **Drafts** ouvre les tableaux de picks et bans. Les notes du staff se consultent à la demande.
+- **À retenir** présente le bilan contre l’adversaire, les champions joués ou bannis au moins deux fois (jusqu’à deux par catégorie), la dernière partie et les notes du staff. La date de référence peut être celle de l’import lorsque la date de jeu manque.
+- **Parties** affiche les résultats, les compositions et les groupes, puis le classement de tous les champions joués. Choisir un champion filtre ses parties. Le classement indique le nombre de compositions connues.
+- **Drafts** donne accès aux tableaux, au classement de tous les bans et aux picks de draft non confirmés en partie. Chaque classement indique sa couverture. Les classements incluent les apparitions uniques et les égalités sont triées par nom.
 
 La fiche réunit uniquement les parties auxquelles cette équipe a été explicitement associée. Les champions des participants adverses sont prioritaires. Si cette composition est incomplète, la draft de la partie peut fournir une composition de remplacement, présentée comme issue d’une draft. Chaque partie n’est comptée qu’une fois. Les bans proviennent uniquement des drafts actuellement liées à ces parties, avec une couverture indiquant les données exploitables.
 

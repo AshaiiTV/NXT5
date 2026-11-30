@@ -172,6 +172,8 @@ describe("opponent scouting shortcuts", () => {
 
   it("opens the games tab filtered by a played champion and describes its frequency", async () => {
     await mount(collection(), { opponentId: "aegis" });
+    expect(championButton("Champions joués", "Jinx")).toBeUndefined();
+    await selectTab("Parties");
     const countId = championButton("Champions joués", "Jinx").props["aria-describedby"];
     expect(countId).toBeTruthy();
     expect(content(renderer.root.findByProps({ id: countId }))).toBe("1 / 2");
@@ -180,7 +182,6 @@ describe("opponent scouting shortcuts", () => {
     expect(historyMatchIds()).toEqual(["a1"]);
     await click("Tous les champions");
     expect(historyMatchIds()).toEqual(["a2", "a1"]);
-    await selectTab("Synthèse");
     await chooseChampion("Champions joués", "Lucian");
     expect(historyMatchIds()).toEqual(["a2"]);
     await click("Toutes les équipes"); await click("Zéphyr"); await selectTab("Parties");
@@ -193,21 +194,70 @@ describe("opponent scouting shortcuts", () => {
     await mount(collection({ opponentMatches: [
       game("first", "aegis", "2026-10-02"),
       game("second", "aegis", "2026-10-03", { enemyPicks: partialRepeat }),
+      game("third", "aegis", "2026-10-04", { enemyPicks: ["Poppy", "Rell", "Syndra", "Xayah", "Pyke"] }),
     ] }), { opponentId: "aegis" });
     const picksList = frequency("Champions joués");
+    const takeaway = content(picksList.findByProps({ className: "opponent-takeaway" }));
+    expect(takeaway).toMatch(/3 compositions connues/);
+    expect(takeaway).toMatch(/joué Jinx et Nami 2 fois chacun/);
+    expect(takeaway).not.toContain("Viego");
     const summary = picksList.children.find((node) => node.type === "ul");
-    expect(summary.findAllByType("strong").map(content)).toEqual(["2 / 2", "2 / 2"]);
+    expect(summary.findAllByType("strong").map(content)).toEqual(["2 / 3", "2 / 3"]);
     expect(summary.findAllByType("button").map((node) => node.props["aria-label"])).toEqual(["Voir les parties avec Jinx", "Voir les parties avec Nami"]);
-    const more = picksList.findByType("details");
-    expect(more.props.open).toBeFalsy();
-    expect(content(more)).toContain("Viego2 / 2");
-    expect(content(more)).toContain("Gnar1 / 2");
-    expect(content(picksList)).toContain("2/2");
+    expect(renderer.root.findAllByType("details")).toHaveLength(0);
+    await selectTab("Parties");
+    const allPlayed = frequency("Champions joués");
+    expect(content(allPlayed)).toContain("Viego2 / 3");
+    expect(content(allPlayed)).toContain("Gnar1 / 3");
+    expect(content(allPlayed)).toContain("3/3 parties documentées");
+    expect(renderer.root.findAllByType("details")).toHaveLength(0);
+  });
+
+  it("derives each leading observation from its own games and the correct side's bans", async () => {
+    const matches = [
+      game("first", "aegis", "2026-10-02"),
+      game("second", "aegis", "2026-10-03", { enemyPicks: ["Ornn", "Viego", "Ahri", "Jinx", "Nami"] }),
+      game("third", "aegis", "2026-10-04", { enemyPicks: ["Poppy", "Shen", "Lux", "Jinx", "Braum"] }),
+      game("fourth", "aegis", "2026-10-05", { enemyPicks: ["Jax", "Udyr", "Syndra", "Xayah", "Pyke"] }),
+      game("partial", "aegis", "2026-10-06", { enemyPicks: [], enemyPicksComplete: false }),
+    ];
+    const ourBans = ["Ashe", "Kindred", "Azir", "Twitch", "Karma"];
+    const drafts = [
+      { id: "one", matchId: "first", opponentId: "aegis", allySide: "blue", snapshot: {
+        source: "drafter.lol", status: "completed", blueBans: ourBans, redBans: ["Zed", "Hwei", "Zoe", "Blitzcrank", "Gwen"],
+      } },
+      { id: "two", matchId: "second", opponentId: "aegis", allySide: "red", snapshot: {
+        source: "drafter.lol", status: "completed", redBans: ourBans, blueBans: ["Zed", "Corki", "Samira", "Veigar", "Belveth"],
+      } },
+    ];
+    await mount(collection({ opponentMatches: matches, drafts }), { opponentId: "aegis" });
+    const played = content(frequency("Champions joués").findByProps({ className: "opponent-takeaway" }));
+    const banned = content(frequency("Bans adverses").findByProps({ className: "opponent-takeaway" }));
+    expect(played).toMatch(/joué Jinx.*3 des 4 compositions connues/);
+    expect(played).not.toMatch(/Nami|Viego/);
+    expect(banned).toMatch(/banni Zed.*les 2 drafts/);
+    expect(banned).not.toContain("Ashe");
+    await selectTab("Parties");
+    expect(content(frequency("Champions joués"))).toContain("4/5 parties documentées");
+    expect(frequency("Bans adverses")).toBeUndefined();
+    await selectTab("Drafts");
+    expect(content(frequency("Bans adverses"))).toContain("2/5 parties documentées");
+    expect(frequency("Champions joués")).toBeUndefined();
+    expect(renderer.root.findAllByType("details")).toHaveLength(0);
+  });
+
+  it("keeps single sightings out of the takeaway", async () => {
+    await mount(collection({ opponentMatches: [game("only", "aegis", "2026-10-02")] }), { opponentId: "aegis" });
+    expect(renderer.root.findAllByProps({ className: "opponent-takeaway" })).toHaveLength(0);
+    expect(championButton("Champions joués", "Jinx")).toBeUndefined();
+    await selectTab("Parties");
+    expect(championButton("Champions joués", "Jinx")).toBeDefined();
   });
 
   it("returns focus to the history heading after clearing a champion filter", async () => {
     const focus = vi.fn(), scrollIntoView = vi.fn();
     await mount(collection(), { opponentId: "aegis" }, { createNodeMock: (node) => node.type === "h3" ? { focus, scrollIntoView } : null });
+    await selectTab("Parties");
     await chooseChampion("Champions joués", "Jinx");
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
     focus.mockClear();
@@ -220,6 +270,7 @@ describe("opponent scouting shortcuts", () => {
   it("preserves a champion filter across a background refresh without taking focus", async () => {
     const focus = vi.fn(), scrollIntoView = vi.fn();
     await mount(collection(), { opponentId: "aegis" }, { createNodeMock: () => ({ focus, scrollIntoView }) });
+    await selectTab("Parties");
     await chooseChampion("Champions joués", "Jinx");
     focus.mockClear(); scrollIntoView.mockClear();
     apiFetch.mockResolvedValueOnce(collection({ opponentMatches: [...games, game("a3", "aegis", "2026-10-22T18:00:00Z", { enemyPicks: otherPicks })] }));
@@ -257,10 +308,13 @@ describe("opponent scouting shortcuts", () => {
     } };
     await mount(collection({ opponentMatches: [...games, draftGame], drafts: [draft] }), { opponentId: "aegis" });
     expect(button("Voir les parties avec Zed")).toBeUndefined();
+    await selectTab("Parties");
     await chooseChampion("Champions joués", "Jinx");
     expect(historyMatchIds()).toEqual(["a1"]);
-    await selectTab("Synthèse");
-    await chooseChampion("Picks de draft", "Jinx");
+    await selectTab("Drafts");
+    expect(content(frequency("Bans adverses"))).toContain("Zed1 / 1");
+    expect(button("Voir les parties avec Zed")).toBeUndefined();
+    await chooseChampion("Picks non confirmés", "Jinx");
     expect(historyMatchIds()).toEqual(["a3"]);
     expect(content(history())).toContain("Picks de la draft liée");
     expect(content(history())).toContain("champions joués non confirmés");
@@ -270,6 +324,7 @@ describe("opponent scouting shortcuts", () => {
     await mount();
     change("Rechercher une équipe", "aeg");
     await click("Aegis");
+    await selectTab("Parties");
     await chooseChampion("Champions joués", "Jinx");
     apiFetch.mockResolvedValueOnce(collection({ opponents: [opponents[0]], opponentMatches: [games[0]], drafts: [] }));
     await update({ selectedTeamId: "team-2" });

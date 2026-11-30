@@ -13,6 +13,13 @@
 }
 .opponents-frequency > h3 > svg { flex: none; color: var(--frequency-accent); }
 .opponents-frequency > .opponents-help { margin: 5px 0 12px; font-size: 14px; }
+.opponents-frequency > .opponent-takeaway {
+  margin: 6px 0 12px;
+  color: var(--nxt5-text);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
 .opponents-frequency-empty { padding: 8px 0; color: var(--nxt5-text-secondary); font-size: 15px; }
 
 .opponents-frequency .opponent-featured-champions {
