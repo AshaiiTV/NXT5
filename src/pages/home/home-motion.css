@@ -102,7 +102,7 @@
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  grid-template: minmax(0, 1fr) auto / minmax(0, 0.84fr) minmax(0, 1.16fr);
+  grid-template: minmax(0, 1fr) auto / minmax(0, .80fr) minmax(0, 1.20fr);
   column-gap: clamp(16px, 2.3vw, 40px);
   height: 100svh;
   min-height: 550px;
@@ -147,21 +147,25 @@
   grid-area: 1 / 2;
   align-self: center;
   width: 100%;
-  aspect-ratio: 3.25;
+  aspect-ratio: 8 / 3;
   pointer-events: none;
+  transform-origin: 64% 68%;
+  will-change: transform, opacity;
 }
-.hm-outline-wrap, .hm-glass-wrap { position: absolute; will-change: transform, opacity; }
-.hm-outline-wrap {
-  left: 0;
-  bottom: 8%;
-  width: 71.5%;
-  transform-origin: 80% 50%;
-  filter: drop-shadow(0 0 3px #b9c7ff80);
+.hm-wordmark-scene {
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  /* A broken reflection of the live canvas follows the ripples at its feet. */
+  -webkit-box-reflect: below -21% linear-gradient(
+    transparent 71%, #0000000a 72%, transparent 73.5%,
+    #00000010 75%, transparent 76%, transparent 78.4%, #0000001a 79%,
+    transparent 80.5%, #00000016 82.6%, transparent 83.4%,
+    #00000033 85.4%, transparent 86.6%, #00000024 87.3%, transparent 89%,
+    #0000002b 90%, transparent 92%
+  );
 }
-.hm-outline { display: block; width: 100%; height: auto; }
-.hm-outline path { vector-effect: non-scaling-stroke; stroke-width: 2px; }
-.hm-glass-wrap { left: 60%; bottom: 2.5%; width: 34%; height: 100%; transform-origin: 55% 58%; }
-.hm-glass-scene { width: 100%; height: 100%; }
 .hm-intro {
   position: relative;
   z-index: 9;
@@ -282,8 +286,8 @@
 .hm-reduced .hm-journey, .hm-short .hm-journey { height: auto; min-height: 0; }
 .hm-reduced .hm-sticky, .hm-short .hm-sticky { position: relative; }
 .hm-reduced .hm-manifesto, .hm-short .hm-manifesto { display: none; }
-.hm-reduced .hm-atmosphere, .hm-reduced .hm-outline-wrap,
-.hm-reduced .hm-clouds-front, .hm-reduced .hm-glass-wrap { will-change: auto; }
+.hm-reduced .hm-atmosphere, .hm-reduced .hm-signature-stage,
+.hm-reduced .hm-clouds-front { will-change: auto; }
 
 @media (min-width: 701px) and (max-width: 1050px) {
   .hm-sticky { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
@@ -300,44 +304,31 @@
   .hm-header .hm-demo-link svg { width: 14px; }
   .hm-journey { height: 195svh; }
   .hm-sticky {
-    grid-template: minmax(200px, 1fr) auto minmax(0, .1fr) auto / minmax(0,1fr);
+    grid-template: minmax(0, 1fr) auto auto minmax(0, .8fr) auto / minmax(0,1fr);
     gap: clamp(12px, 2svh, 20px);
     min-height: 590px;
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
   .hm-signature-stage {
-    grid-area: 1 / 1;
-    height: 100%;
-    max-height: 430px;
-    container-type: size;
-    --hm-mobile-glass-height: min(66cqh, 68.5cqw);
-    max-width: 490px;
+    grid-area: 2 / 1;
     justify-self: center;
-    aspect-ratio: auto;
+    width: min(96vw, 570px);
   }
-  .hm-outline-wrap {
-    width: 76%;
-    max-width: 360px;
-    left: 0;
-    bottom: var(--hm-mobile-glass-height);
-  }
-  .hm-outline path { stroke-width: 1.6px; }
-  .hm-glass-wrap {
-    inset: auto 0 0 auto;
-    width: min(75cqw, 72.4cqh);
-    height: var(--hm-mobile-glass-height);
-  }
-  .hm-intro { grid-area: 2 / 1; }
+  .hm-intro { grid-area: 3 / 1; margin-top: clamp(26px, 5svh, 48px); }
   .hm-intro .hm-audience { margin-bottom: 8px; font-size: 13px; }
   .hm-intro h1 { font-size: clamp(32px, 8.5vw, 47px); }
   .hm-intro-actions { margin-top: 16px; }
   .hm-primary { min-height: 48px; padding: 12px 18px; gap: 30px; font-size: 14px; }
-  .hm-hero-controls { grid-area: 4 / 1; padding-top: 4px; }
+  .hm-hero-controls { grid-area: 5 / 1; padding-top: 4px; }
   .hm-horizon { background: linear-gradient(to bottom, #070a1433 4%, transparent 38%, #070a1444 55%, #070a14e8 76%, var(--nxt5-bg) 97%); }
   .hm-atmosphere {
-    inset: 0 0 25%;
+    /* This plate is 768 × 880. Its waterline sits 28% above the
+       bottom, about 32vw, while the sculpture's foot is 10% above its box. */
+    grid-area: 2 / 1 / 3 / 2;
+    inset: auto calc(50% - 50vw) calc(10% - 32vw);
+    aspect-ratio: 768 / 880;
     background-image: url("/assets/brand/prisme/monolithe-horizon-mobile.webp");
-    mask-image: linear-gradient(#000 79%, transparent);
+    mask-image: linear-gradient(transparent, #000 15%, #000 78%, transparent);
   }
   .hm-ground-shade { background: linear-gradient(0deg, var(--nxt5-bg), transparent 45%); }
   .hm-manifesto { inset: 14% var(--hm-gutter); }
@@ -357,15 +348,15 @@
 }
 @media (max-height: 600px) and (min-width: 600px) {
   .hm-atmosphere {
+    grid-area: auto;
+    aspect-ratio: auto;
     inset: 0 0 10%;
     background-image: url("/assets/brand/prisme/monolithe-horizon-1664.webp");
   }
   .hm-horizon { background: linear-gradient(90deg, #070a14dd 0%, #070a1488 38%, transparent 70%); }
   .hm-sticky { min-height: 365px; grid-template: minmax(0,1fr) auto / minmax(0,.92fr) minmax(0,1.08fr); gap: 16px; padding-bottom: 6px; }
-  .hm-signature-stage { grid-area: 1 / 2; height: auto; aspect-ratio: 3.25; }
-  .hm-outline-wrap { inset: auto auto 8% 0; width: 71.5%; }
-  .hm-glass-wrap { inset: auto auto 2.5% 60%; width: 34%; height: 100%; }
-  .hm-intro { grid-area: 1 / 1; }
+  .hm-signature-stage { grid-area: 1 / 2; width: 100%; }
+  .hm-intro { grid-area: 1 / 1; margin-top: 0; }
   .hm-intro .hm-audience { margin-bottom: 6px; font-size: 12px; }
   .hm-intro h1 { font-size: clamp(27px, 3.8vw, 40px); }
   .hm-intro-actions { margin-top: 12px; }

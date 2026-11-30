@@ -90,6 +90,7 @@ Un nouveau rapport s’écrit dans `docs/rapports/<sujet>-AAAA-MM-JJ.md` et s’
 
 | Date | Rapport |
 | --- | --- |
+| 2026-11-30 | [Signature NXT5 en Three.js dans le hero](rapports/signature-three-hero-2026-11-30.md) |
 | 2026-11-30 | [Accueil et pied de page Prisme](rapports/accueil-pied-de-page-2026-11-30.md) |
 | 2026-11-25 | [Prisme dans l’Importer 0.5.1](rapports/prisme-importer-2026-11-25.md) |
 | 2026-11-25 | [Prisme et Monolithe sur le site](rapports/prisme-monolithe-site-2026-11-25.md) |
