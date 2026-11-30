@@ -31,7 +31,7 @@ Une partie peut avoir une draft liée et une draft ne peut être liée qu’à u
 
 Dans **Parties → Équipes**, chercher un adversaire par son nom, puis ouvrir sa fiche. L’annuaire garde la recherche et le tri au retour. Un lien direct peut préciser l’équipe NXT5 avec le paramètre `team`. En son absence, la fiche s’ouvre dans l’équipe active.
 
-- **Synthèse** donne notre bilan contre cet adversaire et la dernière partie référencée. Une barre distingue les victoires, les défaites et les résultats inconnus. Si la composition de la dernière partie est confirmée, ses cinq portraits sont visibles. La date de référence peut être la date d’import lorsque la date de jeu manque.
+- **Synthèse** donne notre bilan contre cet adversaire et la dernière partie. Une barre distingue les victoires, les défaites et les résultats inconnus. Si la composition de la dernière partie est confirmée, ses cinq portraits sont visibles. La date de référence peut être la date d’import lorsque la date de jeu manque.
 - Les champions joués et les bans adverses figurent en premier lorsqu’ils reviennent dans au moins deux rencontres documentées. Chaque carte indique le nom du champion et sa fréquence sur les parties exploitables pour la mesure concernée. Le classement complet inclut les apparitions uniques. Choisir un champion joué permet de retrouver les parties correspondantes.
 - **Parties** donne accès aux résultats, aux compositions et aux groupes rattachés. **Drafts** ouvre les tableaux de picks et bans. Les notes du staff se consultent à la demande.
 

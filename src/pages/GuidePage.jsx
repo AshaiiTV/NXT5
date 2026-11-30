@@ -14,7 +14,7 @@ export const GUIDE_SECTIONS = [
   {
     id: "opponents", label: "Équipes adverses", icon: Users,
     title: "Lire la fiche d’un adversaire",
-    intro: "Choisis une équipe dans l’annuaire pour retrouver votre bilan commun, la dernière partie référencée et les champions qui reviennent.",
+    intro: "Choisis un adversaire pour voir votre bilan, la dernière partie et ses champions récurrents.",
     path: "/games?view=teams", action: "Ouvrir les équipes adverses",
     steps: [
       "Dans Parties > Équipes, recherche un adversaire par son nom et ouvre sa fiche. Le staff peut ajouter une équipe et des notes.",
