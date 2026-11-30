@@ -224,13 +224,13 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
     title: 'Préparer les équipes adversaires',
     path: '/games?view=teams',
     actionLabel: 'Ouvrir les équipes adversaires',
-    summary: 'Dans Parties → Équipes, chaque fiche adverse propose Vue d’ensemble, Parties et Drafts avec les groupes rattachés, les champions observés et les notes du staff. Une partie ou un groupe peut être associé à une équipe adverse sans draft Drafter.',
+    summary: 'Dans Parties → Équipes, choisis un adversaire pour lire notre bilan contre lui, la dernière partie référencée et les champions joués ou bannis à plusieurs reprises. La fiche donne accès aux notes du staff, aux parties, aux groupes et aux drafts liées.',
     keywords: ['équipe adverse', 'équipes adversaires', 'fiche adversaire', 'fiches adversaires', 'dossier adversaire', 'rattacher une partie', 'associer un adversaire', 'enregistrer l’adversaire', 'équipe adverse du groupe', 'lien du groupe', 'sans drafter', 'scouting'],
     steps: [
       'Sélectionne ton équipe, puis ouvre Parties → Équipes. Le staff peut ajouter une fiche avec un nom et des notes facultatives.',
       'Dans le détail d’une partie, ouvre Équipe adverse et choisis une fiche existante ou Créer une équipe adverse.',
       'Clique sur Enregistrer l’adversaire. Pour une séance entière, ouvre le groupe dans Parties → Groupes, choisis Équipe adverse du groupe puis Enregistrer le lien.',
-      'Reviens dans Parties → Équipes : Vue d’ensemble présente les fréquences et leur couverture, Parties les groupes et résultats, Drafts les tableaux à revoir.'
+      'Dans Synthèse, consulte les choix répétés et leurs parties sources. Ouvre les classements complets pour retrouver aussi les champions observés une seule fois.'
     ],
     suggestions: ['Comment rattacher une partie à une équipe adverse ?', 'Faut-il un lien Drafter pour associer un adversaire ?', 'Que comptent les fréquences d’une fiche adversaire ?'],
     faq: [
@@ -262,7 +262,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment parcourir le dossier d’une équipe adverse ?',
         triggers: ['parcourir le dossier', 'onglets fiche adverse', 'résultats contre un adversaire', 'drafts du dossier'],
-        answer: 'Dans Parties → Équipes, recherche puis ouvre la fiche. Vue d’ensemble présente notre bilan contre eux, leurs champions joués, leurs bans contre nous et les notes du staff. Parties réunit les groupes et les parties avec un filtre sur le résultat de notre équipe. Drafts permet de revoir chaque tableau de picks et bans et de rouvrir sa source ou la partie liée. Ces observations ne prédisent pas la prochaine draft.'
+        answer: 'Dans Parties → Équipes, choisis un adversaire dans l’annuaire. Synthèse réunit le bilan de notre équipe, la dernière partie référencée et les champions joués ou bannis dans au moins deux parties documentées. Les classements complets incluent les apparitions uniques et indiquent la couverture de chaque fréquence. Ouvre Parties pour filtrer les résultats ou retrouver un groupe, et Drafts pour consulter les tableaux et leur source.'
       }
     ]
   },
@@ -458,8 +458,8 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
     keywords: ['drafts & bans', 'analyse drafter', 'analyser les drafts', 'ordre des picks', 'ordre des bans', 'ordre de sélection', 'premier pick global', 'phases de bans', 'drafts sans partie', 'fréquences de draft', 'bans contre nous', 'nos bans', 'rôle concerné', 'rotations', 'qui perd des options'],
     steps: [
       'Ouvre Analyses → Drafts & bans après avoir rattaché une draft depuis le détail d’une partie.',
-      'Choisis Équipe adverse liée, Bans à analyser (Bans contre nous ou Nos bans) et Côté de notre équipe. Affiner le périmètre filtre les drafts incluses, le patch et le format.',
-      'Filtre les bans par phase, Rôle concerné ou champion, puis ouvre un champion pour lire les observations, les options touchées et les drafts sources avec leur couverture.',
+      'Dans Bans à analyser, choisis Contre nous ou Les nôtres. Ouvre Affiner le périmètre pour choisir le côté, l’adversaire, le rattachement à une partie, le patch ou le format.',
+      'Recherche un champion banni ou ouvre Filtrer le classement pour choisir une phase ou un rôle. Sélectionne un champion pour consulter les observations et les drafts sources.',
       'Consulte les rotations de nos picks, puis déplie Ordre des picks et des bans pour choisir une Draft à revoir. Les rangs de sélection ne sont pas les rôles joués.'
     ],
     suggestions: ['Comment consulter l’ordre des picks et des bans ?', 'Pourquoi l’ordre de sélection est-il indisponible ?', 'Que signifient les fréquences et le premier pick global ?'],
@@ -487,7 +487,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment analyser les bans contre nous et les rôles concernés ?',
         triggers: ['bans contre nous', 'rôles concernés', 'rôle concerné', 'qui perd des options', 'pression sur les pools'],
-        answer: 'Dans Analyses → Drafts & bans, choisis Bans contre nous ou Nos bans, puis filtre par Phase des bans, Rôle concerné ou champion. Ouvre un champion pour voir les phases, les joueurs et rôles concernés, les choix observés au même poste et les drafts sources. Qui perd des options ? rapproche les bans des pools déclarés actuels, pas de leur état historique. Un rôle provient de parties compatibles ou, pour les bans adverses, des pools actuels ; les données ne prouvent ni l’intention du ban ni un remplacement garanti. Chaque taux garde son propre échantillon.'
+        answer: 'Dans Analyses → Drafts & bans, choisis Contre nous ou Les nôtres dans Bans à analyser. Recherche un champion ou ouvre Filtrer le classement pour régler Phase des bans et Rôle concerné. Ouvre un champion pour voir les phases, les joueurs et rôles concernés, les choix observés au même poste et les drafts sources. Qui perd des options ? rapproche les bans des pools déclarés actuels, pas de leur état historique. Un rôle provient de parties compatibles ou, pour les bans adverses, des pools actuels ; les données ne prouvent ni l’intention du ban ni un remplacement garanti. Chaque taux garde son propre échantillon.'
       },
       {
         question: 'Comment lire les rotations de picks ?',
@@ -513,7 +513,12 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       "Comment indiquer le niveau de maîtrise d’un champion ?",
       "À quoi servent les statuts ?",
       "Comment utiliser ces champions dans une composition ?"
-    ]
+    ],
+    faq: [{
+      question: "Comment exporter tous les pools de champions en PNG ?",
+      triggers: ["exporter tous les pools", "tous les champion pools", "pools en png", "pools de champions en png"],
+      answer: "Dans Draft & Pool → Champions des joueurs, choisis Exporter tous les pools en PNG. L’image réunit les pools déclarés de l’effectif, y compris les remplaçants et les joueurs inactifs. Le bouton est disponible dès qu’un joueur de l’équipe a déclaré un champion."
+    }]
   },
   {
     "id": "compositions",

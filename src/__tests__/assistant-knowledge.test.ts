@@ -24,6 +24,17 @@ describe('assistant knowledge', () => {
     expect(safeAssistantRoute('/guide?section=imports-and-games&match=private')).toBe('/guide?section=imports-and-games');
     expect(safeAssistantRoute('/guide?section=unknown')).toBe('/guide');
   });
+  it.each([
+    ['fr', 'Comment exporter tous les pools de champions en PNG ?', 'Exporter tous les pools en PNG'],
+    ['en', 'How do I export all champion pools as a PNG?', 'Export all pools as PNG'],
+    ['es', '¿Cómo exporto todos los repertorios de campeones en PNG?', 'Exportar todos los repertorios en PNG'],
+  ] as const)('finds the team pool export in %s', (language, question, action) => {
+    const matches = retrieveAssistantKnowledge(question, '/guide', 4, language);
+    const result = buildFallbackAssistantResponse(question, matches, language);
+    expect(result.answer).toContain(action);
+    expect(result.actions[0].path).toBe('/draft/pool');
+  });
+
   it('accepts only documented help topics, including the player champions alias', () => {
     expect(normalizeAssistantSection('champion-analysis')).toBe('champion-analysis');
     for (const section of ['opponents', 'match-drafter', 'drafter-analysis', 'nexus-rising']) {
@@ -268,9 +279,9 @@ describe('assistant knowledge', () => {
     ['fr', 'Que devient l’adversaire des parties si je retire le lien du groupe ?', 'opponents', ['conserve l’adversaire', 'autres groupes liés', 'Drafter reste indépendant']],
     ['en', 'What happens to game opponents if I remove the group link?', 'opponents', ['preserves the opponents', 'other linked groups', 'Drafter link stays independent']],
     ['es', '¿Qué ocurre con los rivales de las partidas al quitar el vínculo del grupo?', 'opponents', ['conserva los rivales', 'otros grupos vinculados', 'Drafter sigue siendo independiente']],
-    ['fr', 'Comment parcourir le dossier d’une équipe adverse ?', 'opponents', ['Vue d’ensemble', 'résultat de notre équipe', 'source ou la partie liée']],
-    ['en', 'How do I browse an opponent team’s dossier?', 'opponents', ['Overview', 'our team’s result', 'source or linked game']],
-    ['es', '¿Cómo recorro el dossier de un equipo rival?', 'opponents', ['Vista general', 'resultado de nuestro equipo', 'fuente o partida vinculada']],
+    ['fr', 'Comment parcourir le dossier d’une équipe adverse ?', 'opponents', ['Synthèse', 'dernière partie référencée', 'au moins deux parties documentées', 'apparitions uniques']],
+    ['en', 'How do I browse an opponent team’s dossier?', 'opponents', ['Summary', 'latest recorded game', 'at least two documented games', 'one-off appearances']],
+    ['es', '¿Cómo recorro el dossier de un equipo rival?', 'opponents', ['Resumen', 'última partida registrada', 'al menos dos partidas documentadas', 'apariciones únicas']],
     ['fr', 'Comment analyser les bans contre nous et les rôles concernés ?', 'drafter-analysis', ['Rôle concerné', 'pools déclarés actuels', 'Chaque taux garde son propre échantillon']],
     ['en', 'How do I analyze bans against us and affected roles?', 'drafter-analysis', ['Affected role', 'current declared pools', 'Each rate keeps its own sample']],
     ['es', '¿Cómo analizo los bloqueos contra nosotros y los roles afectados?', 'drafter-analysis', ['Rol afectado', 'repertorios declarados actuales', 'Cada tasa conserva su propia muestra']],

@@ -1,6 +1,9 @@
 // Draft preparation, phase coverage and source-backed interpretations.
 // The pair format keeps English and Spanish keys in sync, including dynamic labels.
 const translations = {
+  "Filtrer le classement": ["Filter the ranking", "Filtrar la clasificación"],
+  "draft analysée": ["draft analyzed", "draft analizado"],
+  "drafts analysées": ["drafts analyzed", "drafts analizados"],
   "Voir les {0} drafts sources": ["View all {0} source drafts", "Ver los {0} drafts de origen"],
   "Comprendre les bans de {0}": ["Understand bans of {0}", "Entender los bloqueos de {0}"],
   "Lire le signal": ["Understand the pattern", "Interpretar el patrón"],

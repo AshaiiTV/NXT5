@@ -1479,7 +1479,7 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   }
   const selectMatch = (id) => updateLocation({ match: id });
   const selectArchive = (id) => updateLocation({ archive: id, match: "", view: "groups" });
-  const selectView = (id) => updateLocation({ view: ["groups", "teams"].includes(id) ? id : "", archive: "", match: "" });
+  const selectView = (id) => updateLocation({ view: ["groups", "teams"].includes(id) ? id : "", archive: "", match: "", opponent: "" });
   useEffect(() => {
     if (selectedMatchId) {
       (statsRef.current?.querySelector?.("h3") || statsRef.current)?.focus({ preventScroll: true });
@@ -1608,11 +1608,11 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   }
 
   return <div className="nxt5-data-dense nxt5-stats-page nxt5-games-page min-w-0">
-    <PageHeader eyebrow={selectedTeamName} title={t("Parties")} subtitle={selectedMatchId ? t("Résultat, pistes de travail et détails.") : workspaceView === "teams" ? t("Équipes adverses, champions et parties.") : t("Ouvre une partie pour préparer la suite.")}>
+    {(workspaceView !== "teams" || selectedMatchId) && <PageHeader eyebrow={selectedTeamName} title={t("Parties")} subtitle={selectedMatchId ? t("Résultat, pistes de travail et détails.") : t("Ouvre une partie pour préparer la suite.")}>
       {showImportActions && <div ref={importTriggerRef}>
         {readOnlyLinks && importer.links.length > 0 ? <Button type="button" variant="ghost" icon={Link2} aria-haspopup="dialog" aria-label={t("Liaison avec l’Importer")} onClick={() => updateLocation({ import: "1" })}>{t("Liaison")}</Button> : renderImportAction()}
       </div>}
-    </PageHeader>
+    </PageHeader>}
     {importOpen && !selectedMatchId && !selectedArchiveId && <GameOperationDialog className={readOnlyLinks ? "" : importIntro ? "game-import-dialog game-import-intro" : "game-import-dialog"} compact={readOnlyLinks}
       description={importIntro ? t("Choisis le fichier .json de NXT5 Importer, puis vérifie équipes et joueurs.") : undefined} title={readOnlyLinks ? t("Liaison avec l’Importer") : t("Importer une partie")} onClose={(context) => { if (context?.reason === "history") { setImportOpen(false); } else updateLocation({ import: "" }); }} busy={importBusy || Boolean(importer.working)} dirty={importDirty} returnFocusRef={importTriggerRef}>
       {readOnlyLinks ? <>
@@ -1651,7 +1651,7 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
         {historyComplete && workspaceView !== "teams" && baseMatches.length > 0 && <p className="games-team-record"><span>{t("Équipe")}</span><strong>{wins} V · {losses} D</strong><span>{Math.round(wins / baseMatches.length * 100)}{t(" % de victoires")}</span></p>}
       </div>
       <div id="games-library-panel" role="tabpanel" aria-labelledby={`games-library-tab-${workspaceView}`} tabIndex={0}>
-      {workspaceView === "teams" && !selectedMatchId && <OpponentsWorkspace selectedTeamId={selectedTeamId} user={user} opponentId={query.get("opponent") || ""} refreshRevision={data.bootstrapRevision} onCountChange={updateOpponentCount} embedded />}
+      {workspaceView === "teams" && !selectedMatchId && <OpponentsWorkspace selectedTeamId={selectedTeamId} user={user} opponentId={query.get("opponent") || ""} onOpponentChange={(opponent) => updateLocation({ opponent })} refreshRevision={data.bootstrapRevision} onCountChange={updateOpponentCount} embedded />}
       {workspaceView === "groups" && !selectedArchive && <Surface className="mt-4">
         <div className="games-group-heading"><div><h3>{t("Groupes de parties")}</h3><p>{t("Compare les parties d’une session ou d’une série.")}</p></div><Button type="button" variant="ghost" icon={archiveWorkspaceTab === "create" ? X : Plus} disabled={savingArchive} onClick={() => { resetArchiveForm(); setArchiveWorkspaceTab(archiveWorkspaceTab === "create" ? "select" : "create"); }}>{archiveWorkspaceTab === "create" ? t("Fermer") : t("Créer un groupe")}</Button></div>
         {archiveWorkspaceTab === "select" ? <>

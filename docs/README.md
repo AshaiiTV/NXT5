@@ -1,6 +1,6 @@
 # Documentation NXT5
 
-Sommaire des documents du dépôt, au 25 novembre 2026.
+Sommaire des documents du dépôt, au 30 novembre 2026.
 
 - Les **guides** (fichiers sans date dans `docs/`) décrivent l’état actuel du site et sont mis à jour avec le code qu’ils décrivent.
 - Les **rapports datés** (`docs/rapports/<sujet>-AAAA-MM-JJ.md`) gardent la trace d’un chantier à la date indiquée et ne sont pas réécrits ensuite. Ils sont listés dans l’[index chronologique](#rapports-datés).
@@ -90,6 +90,9 @@ Un nouveau rapport s’écrit dans `docs/rapports/<sujet>-AAAA-MM-JJ.md` et s’
 
 | Date | Rapport |
 | --- | --- |
+| 2026-11-30 | [Export PNG des pools de toute l’équipe](rapports/export-pools-equipe-2026-11-30.md) |
+| 2026-11-30 | [Navigation et filtres de Drafts & bans](rapports/navigation-drafts-bans-2026-11-30.md) |
+| 2026-11-30 | [Parties · lecture des équipes adverses](rapports/lecture-equipes-adverses-2026-11-30.md) |
 | 2026-11-30 | [Signature NXT5 en Three.js dans le hero](rapports/signature-three-hero-2026-11-30.md) |
 | 2026-11-30 | [Accueil et pied de page Prisme](rapports/accueil-pied-de-page-2026-11-30.md) |
 | 2026-11-25 | [Prisme dans l’Importer 0.5.1](rapports/prisme-importer-2026-11-25.md) |

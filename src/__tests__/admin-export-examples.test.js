@@ -42,7 +42,7 @@ afterEach(() => {
 describe("site export catalogue integration", () => {
   it("offers a single complete game model for downloads and Discord", async () => {
     expect(new Set(EXPORT_TEMPLATES.map(template => template.id)).size).toBe(EXPORT_TEMPLATES.length);
-    expect(EXPORT_TEMPLATES.map(template => template.id)).toEqual(["game", "group", "trends", "profile", "pool", "audience"]);
+    expect(EXPORT_TEMPLATES.map(template => template.id)).toEqual(["game", "group", "trends", "profile", "pool", "team-pools", "audience"]);
     for (const id of ["discord-game", "discord-test"]) {
       await expect(createExportExample(id)).rejects.toThrow("Ce modèle d’export n’existe pas.");
     }
@@ -59,6 +59,19 @@ describe("site export catalogue integration", () => {
     for (const role of ["TOP", "JGL", "MID", "ADC", "SUP"]) expect(drawnText).toContain(`Rival ${role}`);
   }, 20000);
 
+  it("previews the full team pool PNG, including a player with an empty pool", async () => {
+    const example = await createExportExample("team-pools");
+    expect(example.filename).toBe("nxt5-exemple-fictif-team-pools.png");
+    expect(example.blob.type).toBe("image/png");
+    const image = await loadImage(Buffer.from(await example.blob.arrayBuffer()));
+    expect([image.width, image.height]).toEqual([example.width, example.height]);
+    const report = drawnText.join(" ");
+    expect(report).toContain("données fictives");
+    for (const role of ["TOP", "JGL", "MID", "ADC", "SUP"]) expect(report).toContain(`Demo ${role}`);
+    for (const champion of ["Ornn", "Renekton", "Vi", "Sejuani", "Ahri", "Taliyah", "Jinx"]) expect(drawnText).toContain(champion);
+    expect(report).toContain("Aucun champion déclaré");
+  });
+
   it("always uses the full browser export", async () => {
     const snapshot = buildGamePublicationSnapshot(publicationFixture());
     const full = await renderGamePublicationPng(snapshot);
@@ -70,6 +83,28 @@ describe("site export catalogue integration", () => {
 describe("continuous PNG reports", () => {
   const champions = ["Aatrox", "Ahri", "Akali", "Alistar", "Amumu", "Anivia", "Annie", "Aphelios", "Ashe", "AurelionSol", "Azir", "Bard", "Blitzcrank", "Brand", "Braum", "Caitlyn", "Camille", "Cassiopeia", "Chogath", "Corki", "Darius", "Diana", "DrMundo", "Draven", "Ekko", "Elise", "Evelynn", "Ezreal"];
   const player = { name: "Joueur export continu", role: "MID" };
+
+  it("joins a long team roster without cropping names or dropping its last champion", async () => {
+    const { renderTeamChampionPoolsPng } = await import("../pages/workspace/team-champion-pools-png.js");
+    const { pngPagesBlob } = await import("../utils/png-report.js");
+    const teamName = "Équipe de démonstration ".repeat(6) + "DernierMotÉquipe";
+    const longPlayer = "PseudoSansEspaces".repeat(8) + "FinDuPseudo";
+    const pools = Array.from({ length: 6 }, (_, index) => ({
+      player: { name: index === 5 ? longPlayer : `Joueur ${index + 1}`, role: "MID" },
+      rows: champions.map((champion, i) => ({ champion, status: ["lock", "pocket", "work", "danger"][i % 4] })),
+    }));
+    pools.at(-1).rows.push({ champion: "Zyra", status: "danger" });
+    const pages = await renderTeamChampionPoolsPng({ teamName, pools });
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages.every(page => page.width === 1440 && page.height <= 2048)).toBe(true);
+    const report = drawnText.join("").replaceAll(" ", "");
+    expect(report).toContain(teamName.replaceAll(" ", ""));
+    expect(report).toContain(longPlayer);
+    expect(drawnText).toContain("Zyra");
+    expect(drawnText).toEqual(expect.arrayContaining(["Confiance", "Situationnel", "En validation", "En entraînement"]));
+    const image = await loadImage(Buffer.from(await (await pngPagesBlob(pages)).arrayBuffer()));
+    expect([image.width, image.height]).toEqual([1440, pages.reduce((total, page) => total + page.height, 0)]);
+  }, 20000);
 
   it("keeps a large champion pool together without performance stats or page markers", async () => {
     const { renderChampionTierListPng } = await import("../pages/workspace/workspace-shared.jsx");

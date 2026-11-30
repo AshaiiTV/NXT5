@@ -16,7 +16,11 @@
 .trends-tabs svg { width: 18px; height: 18px; flex-shrink: 0; color: #a5f3fc; }
 .trends-tabs strong { font-size: var(--nxt5-font-ui); font-weight: 700; }
 .trends-tabs small { display: block; margin-top: 3px; font-size: var(--nxt5-font-ui); line-height: 1.45; color: var(--nxt5-text-secondary); }
-.trends-mobile-navigation { display: none; }
+.trends-mobile-navigation { display: none; flex-direction: column; gap: 8px; font-size: var(--nxt5-font-small); color: var(--nxt5-text-secondary); }
+.trends-navigation-compact { width: min(100%, 15rem); }
+.trends-navigation-compact .trends-mobile-navigation { display: flex; }
+.trends-mobile-navigation select { width: 100%; min-height: 48px; border: 1px solid var(--nxt5-border-strong); border-radius: var(--nxt5-radius-control, 10px); padding: 10px 12px; background: var(--nxt5-field); color: var(--nxt5-text); font-size: var(--nxt5-font-body); }
+.trends-drafts-header > .nxt5-page-actions { flex-basis: 15rem; }
 .trends-tab-content { min-width: 0; scroll-margin-top: 100px; }
 .trends-tab-content[hidden] { display: none; }
 .trends-overview { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
@@ -129,10 +133,10 @@
 }
 @container trends-page (max-width: 1059px) {
   .trends-tabs { display: none; }
-  .trends-mobile-navigation { display: flex; flex-direction: column; gap: 8px; font-size: var(--nxt5-font-small); color: var(--nxt5-text-secondary); }
-  .trends-mobile-navigation select { width: 100%; min-height: 48px; border: 1px solid var(--nxt5-border-strong); border-radius: var(--nxt5-radius-control, 10px); padding: 10px 12px; background: var(--nxt5-field); color: var(--nxt5-text); font-size: var(--nxt5-font-body); }
+  .trends-mobile-navigation { display: flex; }
 }
 @container trends-page (max-width: 639px) {
+  .trends-drafts-header > .nxt5-page-actions, .trends-navigation-compact { width: 100%; flex-basis: 100%; }
   .nxt5-trends-page .trends-filters { padding: 16px; }
   .trends-filter-controls { align-items: stretch; flex-direction: column; }
   .trends-filter-controls > label { flex-basis: auto; }
