@@ -44,7 +44,10 @@
 .nxt5-sync-roles::before { content: ''; position: absolute; top: 0; left: -4%; right: -4%; height: 1px; background: linear-gradient(90deg, transparent, #67e8f932 15%, #c4b5fd59 50%, #c4b5fd32 85%, transparent); }
 .nxt5-sync-role { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 28px; }
 .nxt5-sync-role .nxt5-sync-role-icon { width: 25px; height: 25px; opacity: .9; }
-.nxt5-sync-role-name { color: var(--sync-color); font-size: 10px; font-weight: 500; letter-spacing: .14em; }
+.nxt5-sync-role[data-role="TOP"] { --sync-color: #67e8f9; }
+.nxt5-sync-role[data-role="JGL"] { --sync-color: #71d5ff; }
+.nxt5-sync-role[data-role="MID"] { --sync-color: #a4bbff; }
+.nxt5-sync-role-name { color: var(--sync-color, #c4b5fd); font-size: 10px; font-weight: 500; letter-spacing: .14em; }
 .nxt5-sync-loading { position: relative; min-width: 0; width: 100%; max-width: 470px; margin-top: -25px; padding-block: 24px; }
 .nxt5-sync-status { min-width: 0; }
 .nxt5-sync-status h1 { margin: 0; max-width: 100%; font-family: "NXT5 Loading Display", Inter, sans-serif; font-style: italic; font-size: clamp(38px, 4.4vw, 64px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: none; }

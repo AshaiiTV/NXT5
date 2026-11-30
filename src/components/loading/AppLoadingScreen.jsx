@@ -6,13 +6,7 @@ import { Nxt5Wordmark, RoleIcon } from "../brand/BrandAssets.jsx";
 import GlassScene from "../brand/GlassScene.jsx";
 import "./AppLoadingScreen.css";
 
-const ROLES = [
-  { name: "TOP", color: "#67e8f9" },
-  { name: "JGL", color: "#71d5ff" },
-  { name: "MID", color: "#a4bbff" },
-  { name: "ADC", color: "#c4b5fd" },
-  { name: "SUP", color: "#c4b5fd" },
-];
+const ROLES = ["TOP", "JGL", "MID", "ADC", "SUP"];
 
 const PHASES = [
   { id: "app", label: "Ouverture", status: "Ouverture de NXT5", detail: "Chargement de ton espace d’équipe." },
@@ -36,9 +30,9 @@ function GlassStage() {
       </div>
       <div className="nxt5-sync-roles">
         {ROLES.map((role) => (
-          <div key={role.name} className="nxt5-sync-role" style={{ "--sync-color": role.color }}>
-            <RoleIcon role={role.name} className="nxt5-sync-role-icon" />
-            <span className="nxt5-sync-role-name">{role.name}</span>
+          <div key={role} className="nxt5-sync-role" data-role={role}>
+            <RoleIcon role={role} className="nxt5-sync-role-icon" />
+            <span className="nxt5-sync-role-name">{role}</span>
           </div>
         ))}
       </div>

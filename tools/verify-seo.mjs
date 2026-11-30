@@ -75,6 +75,7 @@ export async function verifySeoArtifacts(outputDir, { config, publicPaths, priva
     if (workspace) {
       assert.ok(html.includes('nxt5-cristal-interface-320.webp') && html.includes('cristal-cinq-729.webp'), `${file}: initial Cristal wordmark and five`);
       assert.ok(html.includes('role="status"') && html.includes('Ouverture de NXT5'), `${file}: initial loading status`);
+      assert.ok(!/\sstyle=/.test(html), `${file}: opening screen complies with style-src-attr 'none'`);
       assert.ok(!html.includes('data-prerendered='), `${file}: mount the private router on the real URL`);
     }
     verifyHtmlMetadata(html, getMetadata(path, config), file);
