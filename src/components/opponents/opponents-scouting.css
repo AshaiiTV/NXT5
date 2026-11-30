@@ -45,15 +45,44 @@
 .opponent-dossier-tabs .nxt5-tab-count { margin-left: 0; }
 .opponent-dossier-panel { padding-top: 22px; scroll-margin-top: 132px; }
 .opponent-dossier-panel .opponents-frequencies { gap: 20px 40px; align-items: start; }
-.opponent-staff-notes, .opponent-rankings {
+.opponent-staff-notes {
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--nxt5-border);
 }
 .opponent-staff-notes h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; }
 .opponent-staff-notes .opponents-notes { max-width: 68ch; margin: 6px 0 0; color: var(--nxt5-text-secondary); }
-.opponent-rankings { display: grid; gap: 22px; }
-.opponent-rankings .opponent-other-champions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); column-gap: 20px; }
+.opponent-history-shortcuts, .opponent-draft-insights {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.opponent-history-shortcuts { border-top: 1px solid var(--nxt5-border); margin-top: 12px; }
+.opponent-history-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 0;
+  color: var(--nxt5-accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
+}
+.opponent-history-shortcut:hover > span:first-child { text-decoration: underline; }
+.opponent-shortcut-count { color: var(--nxt5-text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; }
+.opponent-draft-insights { align-items: start; justify-content: space-between; margin-bottom: 14px; }
+.opponent-ban-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.opponent-ban-preview .opponent-history-shortcut,
+.opponent-ban-preview strong { color: var(--nxt5-accent-2); }
+.opponent-ban-preview ul { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 0; margin: 0; list-style: none; }
+.opponent-ban-preview li { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; }
+.opponent-ban-preview .opponents-portrait { width: 28px; height: 28px; }
+.opponent-ban-preview strong { font-variant-numeric: tabular-nums; }
+.opponent-history-detail { scroll-margin-block: 120px 24px; }
+.opponent-history-detail > button { margin-bottom: 14px; }
+.opponent-history-detail .opponent-other-champions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); column-gap: 20px; }
 .opponent-last-reference {
   display: flex;
   align-items: center;

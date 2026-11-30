@@ -1,5 +1,10 @@
 // Compact scouting controls and observed results in opponent dossiers.
 export const en = {
+  "Picks adverses": "Opponent picks",
+  "Manche {0}": "Game {0}",
+  "Incomplets": "Incomplete",
+  "Bans répétés": "Repeated bans",
+  "{0} sur {1} drafts documentées": "{0} of {1} recorded drafts",
   "Une seule rencontre documentée.": "Only one game recorded.",
   "{0}/1 partie documentée": "{0}/1 game documented",
   "L’adversaire a banni {0} dans les {1} drafts où ses bans sont connus.": "The opponent banned {0} in all {1} drafts with known bans.",
@@ -66,6 +71,11 @@ export const en = {
 };
 
 export const es = {
+  "Picks adverses": "Picks rivales",
+  "Manche {0}": "Partida {0}",
+  "Incomplets": "Incompletos",
+  "Bans répétés": "Bloqueos repetidos",
+  "{0} sur {1} drafts documentées": "{0} de {1} drafts registrados",
   "Une seule rencontre documentée.": "Solo hay una partida documentada.",
   "{0}/1 partie documentée": "{0}/1 partida documentada",
   "L’adversaire a banni {0} dans les {1} drafts où ses bans sont connus.": "El rival bloqueó a {0} en los {1} drafts con bloqueos conocidos.",

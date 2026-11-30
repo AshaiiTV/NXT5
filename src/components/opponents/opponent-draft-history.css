@@ -1,0 +1,46 @@
+.opponent-draft-list-heading,
+.opponent-draft-library .opponent-draft-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10rem 16px;
+  align-items: center;
+  column-gap: 12px;
+}
+.opponent-draft-list-heading { margin-bottom: 4px; }
+.opponent-draft-list-heading > span,
+.opponent-draft-incomplete {
+  color: var(--nxt5-text-secondary);
+  font-size: 14px;
+}
+.opponent-draft-library .opponent-draft-row {
+  grid-template-areas: "name lineup arrow" "meta lineup arrow";
+  min-height: 56px;
+  row-gap: 2px;
+  padding: 6px 0;
+  scroll-margin-block: 120px 24px;
+}
+.opponent-draft-row:focus-visible { background: var(--nxt5-surface-soft); }
+.opponent-draft-incomplete { grid-area: lineup; }
+.opponent-history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--nxt5-border);
+  color: var(--nxt5-text-secondary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.opponent-history-pagination button { width: 44px; min-height: 44px; padding: 0; }
+
+@container (max-width: 640px) {
+  .opponent-draft-list-heading,
+  .opponent-draft-library .opponent-draft-row {
+    grid-template-columns: minmax(0, 1fr) 8rem 14px;
+    column-gap: 8px;
+  }
+  .opponent-draft-library .opponent-history-lineup > span { width: 24px; height: 24px; }
+  .opponent-draft-list-heading > span,
+  .opponent-draft-incomplete,
+  .opponent-draft-row > .opponent-history-lineup { justify-self: end; }
+}

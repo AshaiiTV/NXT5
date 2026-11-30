@@ -162,20 +162,24 @@ describe("opponent game dossiers", () => {
     expect(text(tab("Parties"))).toBe("Parties1"); expect(renderedText()).toContain("Scrim OPIF");
     expect(text(metric("Notre bilan"))).toContain("1 victoire");
     await selectTab("Parties");
-    expect(renderedText()).toContain("Jinx1 / 1");
     expect(text(renderer.root.findByProps({ "data-result": "win" }))).toBe("Victoire");
     expect(renderer.root.findAllByType("a").some((item) => item.props.href === "/games?match=match-1")).toBe(true);
     expect(renderer.root.findAllByType("time").some((item) => item.props.dateTime === played.date.replace("Z", ".000Z"))).toBe(true);
+    expect(renderedText()).not.toContain("Jinx1 / 1");
+    await click("Champions joués");
+    expect(renderedText()).toContain("Jinx1 / 1");
   });
 
   it("prefers played champions over linked picks and excludes unlinked draft bans", async () => {
     const unlinked = { ...storedDraft, id: "unlinked", matchId: null, snapshot: { ...snapshot, redBans: ["Lux", "Ahri", "Zed", "Shen", "Sion"] } };
     mockApi({ list: { ...list, opponentMatches: [played], drafts: [storedDraft, unlinked] } }); await mount(); await click("OPIF");
     await selectTab("Parties");
+    await click("Champions joués");
     expect(renderedText()).toContain("Jinx1 / 1");
     await selectTab("Drafts");
     expect(renderedText()).not.toContain("Picks non confirmés");
     expect(renderedText()).not.toContain("Yunara"); expect(renderedText()).not.toContain("Lux");
+    await click("Bans adverses");
     const bans = renderer.root.findAllByType("section").find((node) => node.props.className === "opponents-frequency" && text(node).startsWith("Bans adverses"));
     expect(text(bans)).toContain("Aucun relevé de bans complet."); expect(text(bans)).not.toContain("Diana");
   });
@@ -186,41 +190,50 @@ describe("opponent game dossiers", () => {
     expect(renderedText()).not.toContain("Picks non confirmés");
     await selectTab("Drafts");
     expect(renderedText()).toContain("Picks non confirmés");
+    await click("Picks non confirmés");
     expect(renderedText()).toContain("Yunara1 / 1"); expect(renderedText()).not.toContain("Jinx1 / 1");
   });
 
   it("previews confirmed opponents in matches and the recorded enemy side in drafts", async () => {
     const draftOnly = { ...played, id: "second-match", gameId: "EUW1_43", label: "Draft seule", enemyPicksComplete: false, enemyPicks: [] };
     const partial = { ...draftOnly, id: "third-match", gameId: "EUW1_44", label: "Draft partielle" };
+    const partialGame = { ...draftOnly, id: "fourth-match", gameId: "EUW1_45", label: "Composition relevée", enemyPicks: ["Jinx"] };
     const redSide = { ...storedDraft, id: "second-draft", matchId: draftOnly.id, allySide: "red" };
     const partialDraft = { ...redSide, id: "third-draft", matchId: partial.id, snapshot: { ...snapshot, bluePicks: ["Aatrox", null, "Braum", "DrMundo", "Ahri"] } };
-    mockApi({ list: { ...list, opponentMatches: [played, draftOnly, partial], drafts: [storedDraft, redSide, partialDraft] } });
+    mockApi({ list: { ...list, opponentMatches: [played, draftOnly, partial, partialGame], drafts: [storedDraft, redSide, partialDraft] } });
     await mount({ opponentId: opponent.id });
     await selectTab("Parties");
 
     const matchHistory = renderer.root.findByProps({ className: "opponent-match-list" });
     expect(matchHistory.findAllByType("details")).toHaveLength(0);
-    const composition = (id) => matchHistory.findByProps({ href: `/games?match=${id}` }).parent.findByProps({ className: "opponent-match-composition" });
+    const matchRow = (id) => matchHistory.findByProps({ href: `/games?match=${id}` });
+    const composition = (id) => matchRow(id).findByProps({ className: "opponent-meeting-lineup" });
     const confirmed = composition(played.id);
-    expect(confirmed.findByType("ul").findAllByType("li").map(text)).toEqual(played.enemyPicks);
-    expect(confirmed.findByType("ul").props["aria-labelledby"]).toBe(confirmed.children[0].props.id);
-    expect(text(confirmed.children[0])).toBe("Composition adverse");
-    expect(text(composition(draftOnly.id))).toContain("champions joués non confirmés");
-    expect(composition(draftOnly.id).findByType("ul").findAllByType("li").map(text)).toEqual(snapshot.bluePicks);
-    expect(text(composition(partial.id))).toBe("Champions de la partie incomplets");
+    expect(confirmed.findByProps({ role: "img" }).props["aria-label"]).toBe(`Composition adverse · ${played.enemyPicks.join(", ")}`);
+    expect(matchRow(played.id).props["aria-describedby"].split(" ")).toContain(confirmed.props.id);
+    expect(matchRow(played.id).props["aria-label"]).toBe(played.label);
+    expect(text(composition(draftOnly.id))).toContain("Picks non confirmés");
+    expect(composition(draftOnly.id).findAllByType("img").map((image) => image.props.alt)).toEqual(snapshot.bluePicks);
+    expect(composition(draftOnly.id).findByProps({ role: "img" }).props["aria-label"]).toContain("Picks de la draft liée");
+    expect(text(composition(partial.id))).toBe("Composition inconnue");
+    expect(text(composition(partialGame.id))).toBe("Composition partielle");
+    expect(composition(partialGame.id).findByProps({ role: "img" }).props["aria-label"]).toContain("Jinx");
 
     await selectTab("Drafts");
     const draftPicks = (name) => button(`Revoir la draft de ${name}`).findAllByType("img").map((image) => image.props.alt);
     expect(draftPicks(played.label)).toEqual(snapshot.redPicks);
     expect(draftPicks(draftOnly.label)).toEqual(snapshot.bluePicks);
     expect(draftPicks(partial.label)).toEqual([]);
-    expect(button("Revoir la draft de Draft partielle").props["aria-describedby"]).toBeUndefined();
+    const [when, picks] = button("Revoir la draft de Draft partielle").props["aria-describedby"].split(" ");
+    expect(renderer.root.findByProps({ id: when }).findByType("time").props.dateTime).toBe(new Date(partial.date).toISOString());
+    expect(text(renderer.root.findByProps({ id: picks }))).toBe("Picks adverses · Incomplets");
   });
 
   it("deduplicates a game and preserves the dossier when refreshing new associations", async () => {
     let calls = 0;
     mockApi({ list: () => Promise.resolve(++calls === 1 ? { ...list, opponentMatches: [played, { ...played, id: "duplicate" }] } : { ...list, opponentMatches: [played, { ...played, id: "match-2", gameId: "EUW1_43" }] }) });
     await mount(); await click("OPIF"); await selectTab("Parties");
+    await click("Champions joués");
     expect(text(tab("Parties"))).toBe("Parties1"); expect(renderedText()).toContain("Jinx1 / 1");
     await update({ refreshRevision: 1 }); expect(text(tab("Parties"))).toBe("Parties2"); expect(renderedText()).toContain("Jinx2 / 2");
     expect(dossierName()).toBe("OPIF"); expect(button("Toutes les équipes")).toBeDefined();
@@ -255,6 +268,41 @@ describe("opponent game dossiers", () => {
     expect(field("Rechercher une équipe").props.value).toBe("  opif  ");
     expect(field("Tri des équipes").props.value).toBe("name");
     expect(actions("list")).toHaveLength(2);
+  });
+
+  it("pages from recent to older drafts and restores keyboard focus after replay", async () => {
+    const labels = ["Finale régionale", "OPIF · G2", "OPIF · Game 3", "Manche 4", "Partie 5", "Tournoi G16"];
+    const games = labels.map((label, index) => ({
+      ...played, id: `match-${index + 1}`, gameId: `EUW1_${index + 1}`, label,
+      date: `2026-10-0${index + 1}T12:00:00Z`,
+    }));
+    const drafts = games.map((game, index) => ({
+      ...storedDraft, id: `draft-${index + 1}`, matchId: game.id, gameNumber: index + 1,
+    }));
+    const focused = vi.fn();
+    mockApi({ list: { ...list, opponentMatches: games, drafts } });
+    await mount({ opponentId: opponent.id }, {
+      createNodeMock: (element) => ({ focus: () => focused(element.props["aria-label"] || element.type), scrollIntoView() {} }),
+    });
+    await selectTab("Drafts");
+    const rows = () => renderer.root.findAllByType("button").filter((node) => node.props["aria-label"]?.startsWith("Revoir la draft de "));
+    expect(rows().map((row) => text(row.findByType("strong")))).toEqual(["Tournoi G16", "Partie 5", "Manche 4", "Game 3", "G2"]);
+    expect(rows().slice(1).map((row) => text(row.findByProps({ className: "opponent-draft-meta" }))).join(" ")).not.toContain("Manche");
+    expect(text(rows()[0])).toContain("Manche 6");
+    expect(button("Page précédente").props.disabled).toBe(true);
+    await click("Page suivante");
+    expect(text(rows()[0])).toContain("Finale régionale");
+    expect(text(rows()[0])).toContain("Manche 1");
+    expect(rows()).toHaveLength(1);
+    expect(button("Page suivante").props.disabled).toBe(true);
+    await click("Revoir la draft de Finale régionale");
+    expect(renderer.root.findByType(DraftBoard).props.snapshot).toBe(snapshot);
+    expect(focused).toHaveBeenLastCalledWith("h3");
+    await click("Retour aux drafts");
+    expect(focused).toHaveBeenLastCalledWith("Revoir la draft de Finale régionale");
+    expect(renderedText()).toContain("Page 2 sur 2");
+    await click("Page précédente");
+    expect(rows()).toHaveLength(5);
   });
 
   it("preserves the selected draft replay and focus when unchanged snapshots arrive as new objects", async () => {
@@ -379,13 +427,15 @@ describe("opponent game dossiers", () => {
     await mount({ opponentId: "opif" });
     expect(renderedText()).not.toContain("Groupes contre cet adversaire");
     await selectTab("Parties");
+    expect(renderedText()).not.toContain("Groupes contre cet adversaire");
+    await click("Groupes");
     expect(renderedText()).toContain("Groupes contre cet adversaire");
     expect(renderedText()).toContain("OPIF session du matin");
     expect(renderedText()).toContain("OPIF session du soir");
     expect(renderedText()).not.toContain("Autre équipe");
     expect(text(tab("Parties"))).toBe("Parties1");
     expect(renderer.root.findByProps({ className: "opponent-groups" }).type).toBe("section");
-    const links = renderer.root.findAllByType("a").filter((node) => text(node) === "Ouvrir le groupe");
+    const links = renderer.root.findAllByProps({ className: "opponent-group-link" });
     expect(links.map((node) => node.props.href)).toEqual(["/games?view=groups&archive=scrim-1&team=team-1", "/games?view=groups&archive=scrim-2&team=team-1"]);
   });
 
@@ -395,9 +445,9 @@ describe("opponent game dossiers", () => {
     await update({ opponentId: "second" });
     expect(dossierName()).toBe("Deuxième adversaire");
     expect(renderedText()).not.toContain("Prochain scrim");
-    await selectTab("Parties");
+    await click("Voir les groupes rattachés");
     expect(renderedText()).toContain("Prochain scrim");
-    expect(renderedText()).toContain("0 parties dans ce groupe");
+    expect(text(renderer.root.findByProps({ href: "/games?view=groups&archive=empty&team=team-1" }))).toContain("0 parties");
     await click("Toutes les équipes"); await click("OPIF"); await update({ refreshRevision: 1 });
     expect(dossierName()).toBe("OPIF");
     await update({ opponentId: "missing" });
@@ -448,12 +498,17 @@ describe("opponent game dossiers", () => {
     expect(renderer.root.findByProps({ role: "tablist" }).props["aria-label"]).toBe("Contenu de la fiche adverse");
     expect(tab("À retenir").props["aria-selected"]).toBe(true);
     expect(renderedText()).not.toContain("Rencontre 1");
-    expect(renderer.root.findAllByProps({ className: "opponent-match-composition" })).toHaveLength(0);
+    expect(renderer.root.findAllByProps({ className: "opponent-meeting-lineup" })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ className: "opponent-draft-library" })).toHaveLength(0);
     await selectTab("Parties");
     expect(renderedText()).toContain("Rencontre 1");
-    expect(renderer.root.findAllByProps({ className: "opponent-match-composition" })).toHaveLength(4);
+    expect(renderer.root.findAllByProps({ className: "opponent-meeting-lineup" })).toHaveLength(4);
+    expect(renderer.root.findAllByProps({ className: "opponents-frequency" })).toHaveLength(0);
+    await click("Champions joués");
     expect(renderer.root.findAllByProps({ className: "opponents-frequency" })).toHaveLength(1);
+    expect(renderer.root.findAllByProps({ hidden: true })).toHaveLength(1);
+    await click("Retour aux parties");
+    expect(renderer.root.findAllByProps({ hidden: true })).toHaveLength(0);
     expect(tab("Parties").props["aria-selected"]).toBe(true);
     let panel = renderer.root.findByProps({ role: "tabpanel" });
     expect(panel.props["aria-labelledby"]).toBe(tab("Parties").props.id);

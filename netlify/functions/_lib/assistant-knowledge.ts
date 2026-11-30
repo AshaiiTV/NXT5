@@ -230,7 +230,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       'Sélectionne ton équipe, puis ouvre Parties → Équipes. Le staff peut ajouter une fiche avec un nom et des notes facultatives.',
       'Dans le détail d’une partie, ouvre Équipe adverse et choisis une fiche existante ou Créer une équipe adverse.',
       'Clique sur Enregistrer l’adversaire. Pour une séance entière, ouvre le groupe dans Parties → Groupes, choisis Équipe adverse du groupe puis Enregistrer le lien.',
-      'Dans « À retenir », consulte les choix répétés. Parties liste tous les champions joués et Drafts tous les bans.'
+      'Ouvre Parties pour lire les résultats et les compositions adverses. Dans Drafts, choisis une rencontre pour revoir son tableau.'
     ],
     suggestions: ['Comment rattacher une partie à une équipe adverse ?', 'Faut-il un lien Drafter pour associer un adversaire ?', 'Que comptent les fréquences d’une fiche adversaire ?'],
     faq: [
@@ -262,7 +262,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment parcourir le dossier d’une équipe adverse ?',
         triggers: ['parcourir le dossier', 'onglets fiche adverse', 'résultats contre un adversaire', 'drafts du dossier'],
-        answer: 'Dans Parties → Équipes, choisis un adversaire dans l’annuaire. « À retenir » réunit le bilan de notre équipe, la dernière partie et les champions joués ou bannis dans au moins deux parties documentées. Les notes du staff sont visibles sous la dernière partie. Parties liste tous les champions joués et Drafts tous les bans, y compris les apparitions uniques. Choisis un champion joué pour retrouver ses parties.'
+        answer: '« À retenir » donne notre bilan, la dernière partie et les choix répétés. Parties présente cinq rencontres par page avec le résultat et la composition adverse. Ouvre « Champions joués » pour filtrer par champion. Dans Drafts, les portraits montrent les picks adverses. Choisis une ligne pour revoir la draft ou « Bans adverses » pour consulter le classement.'
       }
     ]
   },
