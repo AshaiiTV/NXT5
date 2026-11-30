@@ -1,0 +1,187 @@
+/* One dossier or its directory fills the available reading surface. */
+.opponent-library,
+.opponent-library > * {
+  min-width: 0;
+}
+
+.opponent-index-heading,
+.opponent-index-search-status,
+.opponent-index-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.opponent-index-heading h2 {
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.opponent-index-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, .45fr);
+  gap: 10px 16px;
+  margin: 20px 0;
+}
+
+.opponent-index-search-status,
+.opponent-index-pagination {
+  min-height: 44px;
+  color: var(--nxt5-text-secondary);
+  font-size: 14px;
+}
+
+.opponent-index-search-status {
+  margin: -8px 0 12px;
+}
+
+.opponent-index-pagination {
+  margin-top: 12px;
+}
+
+.opponents-directory {
+  --opponent-index-columns: minmax(0, 1.5fr) minmax(4.25rem, .4fr) minmax(4rem, .4fr) minmax(8.25rem, .75fr) 18px;
+}
+
+.opponent-index-columns,
+.opponent-index-row {
+  display: grid;
+  grid-template-columns: var(--opponent-index-columns);
+  align-items: center;
+  column-gap: 12px;
+  padding-inline: 8px;
+}
+
+.opponent-index-columns {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--nxt5-border-strong);
+  color: var(--nxt5-text-secondary);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.opponent-index-rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.opponent-index-rows li {
+  border-bottom: 1px solid var(--nxt5-border);
+}
+
+.opponent-index-row {
+  width: 100%;
+  min-height: 56px;
+  padding-block: 10px;
+  background: transparent;
+  border-radius: 2px;
+  color: var(--nxt5-text);
+  text-align: start;
+  cursor: pointer;
+  scroll-margin-top: 140px;
+}
+
+.opponent-index-row > strong {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.opponent-index-columns > :is(:nth-child(2), :nth-child(3)),
+.opponent-index-number,
+.opponent-index-date {
+  text-align: end;
+}
+
+.opponent-index-columns > :nth-child(4) {
+  text-align: end;
+}
+
+.opponent-index-number,
+.opponent-index-date,
+.opponent-index-mobile-counts {
+  font-variant-numeric: tabular-nums;
+}
+
+.opponent-index-number {
+  font-size: 15px;
+}
+
+.opponent-index-date,
+.opponent-index-mobile-counts,
+.opponent-index-row > svg {
+  color: var(--nxt5-text-secondary);
+}
+
+.opponent-index-row:is(:hover, :focus-visible) {
+  background: var(--nxt5-surface-soft);
+}
+
+.opponent-index-row:is(:hover, :focus-visible) > :is(strong, svg) {
+  color: var(--nxt5-accent);
+}
+
+.opponent-index-row:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.opponent-index-add-short,
+.opponent-index-mobile-counts {
+  display: none;
+}
+
+@container (max-width: 640px) {
+  .opponents-directory {
+    --opponent-index-columns: minmax(0, 1fr) minmax(6.25rem, .5fr) 16px;
+  }
+
+  .opponent-index-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .opponent-index-columns,
+  .opponent-index-row {
+    padding-inline: 2px;
+    column-gap: 8px;
+  }
+
+  .opponent-index-columns > :is(:nth-child(2), :nth-child(3)),
+  .opponent-index-number {
+    display: none;
+  }
+
+  .opponent-index-row {
+    grid-template-areas: "name date open" "counts date open";
+    row-gap: 2px;
+  }
+
+  .opponent-index-row > strong { grid-area: name; }
+  .opponent-index-date { grid-area: date; }
+  .opponent-index-row > svg { grid-area: open; width: 16px; }
+
+  .opponent-index-mobile-counts {
+    grid-area: counts;
+    display: block;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+
+@container (max-width: 440px) {
+  .opponent-index-heading { gap: 8px; }
+  .opponent-index-heading > button { padding-inline: 8px; gap: 4px; }
+  .opponent-index-add-full { display: none; }
+  .opponent-index-add-short { display: inline; }
+  .opponent-index-filters { grid-template-columns: minmax(0, 1fr) minmax(7.75rem, .9fr); gap: 8px; align-items: end; margin-block: 14px; }
+  .opponent-index-filters :is(input, select) { font-size: 16px; }
+}
+
+@container (max-width: 285px) {
+  .opponent-index-filters { grid-template-columns: minmax(0, 1fr); }
+}
