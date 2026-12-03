@@ -89,6 +89,75 @@ async function filter(renderer, label, value) {
 }
 
 describe("imported games interactions", () => {
+  it("frames consecutive members without moving or repeating games and opens every shared group", async () => {
+    const matches = games(6);
+    matches[4].opponent_id = "aurora";
+    matches[4].opponent_name = "Aurora";
+    const groupArchives = [
+      { id: "cup", team_id: "team", name: "Coupe", match_ids: ["game-6", "game-5", "game-2", "game-2"] },
+      { id: "other", team_id: "team", name: "Saison", match_ids: ["game-5", "game-3", "unloaded-1", "unloaded-2"] },
+      { id: "foreign", team_id: "another-team", name: "Autre équipe", match_ids: ["game-4"] },
+    ];
+    const settings = listProps({ matches, groupArchives, onOpenGroup: vi.fn() });
+    const renderer = await render(<ImportedGames {...settings} />);
+    const ids = (buttons) => buttons.map((node) => node.props["data-match-id"]);
+    const frames = () => renderer.root.findAllByProps({ className: "ig-group-frame" });
+    const gamesIn = (node) => ids(node.findAllByProps({ className: "ig-game" }));
+    expect(ids(rows(renderer))).toEqual(["game-6", "game-5", "game-4", "game-3", "game-2", "game-1"]);
+    expect(frames().map(gamesIn)).toEqual([["game-6", "game-5"], ["game-3"], ["game-2"]]);
+    expect(text(frames()[0])).toContain("3 parties au total");
+    expect(text(frames()[1])).toContain("4 parties au total");
+    expect(frames()[0].findAllByProps({ "data-group-id": "other" })).toHaveLength(1);
+    expect(renderer.root.findAllByProps({ "data-group-id": "foreign" })).toHaveLength(0);
+    const sharedGame = rows(renderer)[1];
+    expect(text(sharedGame.findByType("strong"))).toBe("Aurora");
+    expect(text(sharedGame)).toContain("Club 05");
+    expect(text(rows(renderer)[3])).toContain("Adversaire non renseigné");
+    await act(async () => sharedGame.props.onClick());
+    expect(settings.onSelectMatch).toHaveBeenCalledWith("game-5");
+    const trigger = {};
+    await act(async () => frames()[0].findByProps({ "data-group-id": "other" }).props.onClick({ currentTarget: trigger }));
+    expect(settings.onOpenGroup).toHaveBeenCalledWith("other", trigger);
+    await search(renderer, "EUW1_2");
+    expect(frames().map(gamesIn)).toEqual([["game-2"]]);
+    expect(text(frames()[0])).toContain("3 parties au total");
+  });
+
+  it("keeps a consecutive series in one frame even if its middle game belongs to a smaller group", async () => {
+    const matches = games(3);
+    matches[1].raw.nxt5Label = "Aurore · Manche 2";
+    const archives = [
+      { id: "highlights", team_id: "team", name: "À revoir", match_ids: ["game-2"] },
+      { id: "session", team_id: "team", name: "Entraînement", opponent_id: "aurora", opponent_name: "Aurore", match_ids: ["game-1", "game-2", "game-3"] },
+    ];
+    const renderer = await render(<ImportedGames {...listProps({ matches, groupArchives: archives, onOpenGroup: vi.fn() })} />);
+    expect(renderer.root.findAllByProps({ className: "ig-group-frame" })).toHaveLength(1);
+    const frame = renderer.root.findByProps({ className: "ig-group-frame" });
+    expect(frame.findByType("h4").children).toEqual(["Entraînement"]);
+    expect(frame.findByProps({ className: "ig-other-groups" }).findByType("button").props["data-group-id"]).toBe("highlights");
+    expect(text(rows(renderer)[1].findByType("strong"))).toBe("Aurore");
+    expect(text(rows(renderer)[1].findByProps({ className: "ig-match-name" }))).toBe("Manche 2");
+  });
+
+  it("keeps each scope’s query and page when moving between a session and the full chronology", async () => {
+    const settings = listProps();
+    const archive = { id: "cup", team_id: "team", name: "Coupe", match_ids: ["game-21", "game-20"] };
+    const history = <ImportedGames {...settings} groupArchives={[archive]} onOpenGroup={vi.fn()} />;
+    const renderer = await render(history);
+    await search(renderer, "Club");
+    await click(renderer, "Page suivante");
+    expect(rows(renderer)[0].props["data-match-id"]).toBe("game-20");
+    expect(renderer.root.findByProps({ "data-group-id": "cup" }).props["data-group-anchor"]).toBe("game-20");
+    await act(async () => renderer.update(<Suspense fallback="loading"><ImportedGames {...settings} filterScope="cup" matches={settings.matches.slice(19, 21)} /></Suspense>));
+    expect(renderer.root.findByProps({ type: "search" }).props.value).toBe("");
+    expect(rows(renderer)).toHaveLength(2);
+    await search(renderer, "Club 21");
+    await act(async () => renderer.update(<Suspense fallback="loading">{history}</Suspense>));
+    expect(renderer.root.findByProps({ type: "search" }).props.value).toBe("Club");
+    expect(rows(renderer)[0].props["data-match-id"]).toBe("game-20");
+    expect(text(renderer.root.findByProps({ "aria-label": "Pagination des parties" }))).toContain("Page 2 / 3");
+  });
+
   it("paginates ten games at a time and moves keyboard focus to the results", async () => {
     const resultsNode = { focus: vi.fn(), scrollIntoView: vi.fn() };
     const renderer = await render(<ImportedGames {...listProps({ matches: games(23) })} />, {

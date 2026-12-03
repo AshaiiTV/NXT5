@@ -229,7 +229,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
     steps: [
       'Sélectionne ton équipe, puis ouvre Parties → Équipes. Le staff peut ajouter une fiche avec un nom et des notes facultatives.',
       'Dans le détail d’une partie, ouvre Équipe adverse et choisis une fiche existante ou Créer une équipe adverse.',
-      'Clique sur Enregistrer l’adversaire. Pour une séance entière, ouvre le groupe dans Parties → Groupes, choisis Équipe adverse du groupe puis Enregistrer le lien.',
+      'Clique sur Enregistrer l’adversaire. Pour associer toute une séance, reviens à Parties et ouvre Infos du groupe. Choisis Équipe adverse du groupe puis Enregistrer le lien.',
       'Ouvre Parties pour lire les résultats et les compositions adverses. Dans Drafts, choisis une rencontre pour revoir son tableau.'
     ],
     suggestions: ['Comment rattacher une partie à une équipe adverse ?', 'Faut-il un lien Drafter pour associer un adversaire ?', 'Que comptent les fréquences d’une fiche adversaire ?'],
@@ -252,7 +252,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment associer une équipe adverse à un groupe ?',
         triggers: ['adversaire à un groupe', 'équipe adverse du groupe', 'lier un groupe', 'adversaire du scrim'],
-        answer: 'Dans Parties → Groupes, ouvre le groupe puis Équipe adverse du groupe. Le staff choisit une fiche ou crée une équipe, puis clique sur Enregistrer le lien. Créer la fiche seul ne lie pas le groupe. Le lien s’applique aux parties présentes et à celles ajoutées ensuite. Si une partie appartient à plusieurs groupes liés, ils doivent désigner le même adversaire ; un conflit est refusé sans modification partielle.'
+        answer: 'Dans Parties, ouvre Infos du groupe sur le cadre de la séance puis choisis Équipe adverse du groupe. Le staff choisit une fiche ou crée une équipe, puis clique sur Enregistrer le lien. Créer la fiche seul ne lie pas le groupe. Le lien s’applique aux parties présentes et à celles ajoutées ensuite. Si une partie appartient à plusieurs groupes liés, ils doivent désigner le même adversaire ; un conflit est refusé sans modification partielle.'
       },
       {
         question: 'Que devient l’adversaire des parties si je retire le lien du groupe ?',

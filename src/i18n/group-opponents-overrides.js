@@ -1,5 +1,12 @@
 // Group-to-opponent links and their server conflict messages.
 export const en = {
+  "{0} partie au total": "{0} game in total",
+  "{0} parties au total": "{0} games in total",
+  "Infos": "Info",
+  "Infos du groupe": "Group info",
+  "Infos du groupe {0}": "Group info for {0}",
+  "Autre groupe": "Other group",
+  "Autres groupes": "Other groups",
   "Modifier le groupe": "Edit group",
   "Ouvrir le groupe {0}": "Open group {0}",
   "Adversaire non renseigné": "Opponent unknown",
@@ -40,6 +47,13 @@ export const en = {
 };
 
 export const es = {
+  "{0} partie au total": "{0} partida en total",
+  "{0} parties au total": "{0} partidas en total",
+  "Infos": "Info",
+  "Infos du groupe": "Información del grupo",
+  "Infos du groupe {0}": "Información del grupo {0}",
+  "Autre groupe": "Otro grupo",
+  "Autres groupes": "Otros grupos",
   "Modifier le groupe": "Editar grupo",
   "Ouvrir le groupe {0}": "Abrir el grupo {0}",
   "Adversaire non renseigné": "Rival desconocido",

@@ -151,7 +151,6 @@ describe("unified Games workspace", () => {
     expect(list.props.onLoadMore).toBe(props.loadNextPage);
     expect(list.props.onLoadHistory).toBe(props.ensureHistory);
     expect(renderer.root.findByType(TabNav).props.items.find(item => item.id === "games").meta).toBe("1000");
-    expect(renderer.root.findAllByProps({ className: "games-team-record" })).toHaveLength(0);
     expect(rows(renderer)).toHaveLength(2);
     expect(props.ensureHistory).not.toHaveBeenCalled();
     expect(props.loadNextPage).not.toHaveBeenCalled();
@@ -207,7 +206,7 @@ describe("unified Games workspace", () => {
     mockOpponents({ "list-opponents": () => Promise.resolve({ opponents: Array.from({ length: reads++ }, (_, index) => ({ id: `opponent-${index}`, name: `Adversaire ${index}` })) }) });
     const props = settings(); const renderer = await mount("/games", props);
     expect(String(teamsCount(renderer))).toBe("0"); expect(text(button(renderer, "Équipes"))).toContain("0");
-    await click(renderer, "Groupes");
+    await click(renderer, "Tous les groupes");
     expect(String(teamsCount(renderer))).toBe("1");
     await updateProps(renderer, { ...props, data: { ...props.data, bootstrapRevision: "next" } });
     expect(String(teamsCount(renderer))).toBe("2"); expect(opponentCalls("list-opponents")).toHaveLength(3);
@@ -266,12 +265,12 @@ describe("unified Games workspace", () => {
     expect(String(teamsCount(renderer))).toBe("0"); expect(opponentCalls("list-opponents")).toHaveLength(3);
   });
 
-  it("opens opponent teams as the third Parties tab without exposing the match list or import action", async () => {
+  it("opens opponent teams beside the unified match history without exposing the match list or import action", async () => {
     const renderer = await mount("/games?category=scrim");
     await click(renderer, "Équipes");
     expect(window.location.search).toBe("?category=scrim&view=teams");
     const tabs = renderer.root.findByType(TabNav).props.items;
-    expect(tabs.map((tab) => tab.id)).toEqual(["games", "groups", "teams"]);
+    expect(tabs.map((tab) => tab.id)).toEqual(["games", "teams"]);
     expect(renderer.root.findByType(OpponentsWorkspace).props.embedded).toBe(true);
     expect(lists(renderer)).toHaveLength(0);
     expect(button(renderer, "Importer une partie")).toBeUndefined();
@@ -296,8 +295,9 @@ describe("unified Games workspace", () => {
     expect(button(renderer, "Toutes les équipes")).toBeUndefined();
     await browserBack(dossier);
     expect(button(renderer, "Toutes les équipes")).toBeDefined();
-    await click(renderer, "Groupes");
-    expect(window.location.search).toBe(`?view=groups${teamParam}`);
+    await click(renderer, "Parties");
+    await click(renderer, "Tous les groupes");
+    expect(Object.fromEntries(new URLSearchParams(window.location.search))).toEqual({ view: "groups", ...(teamParam ? { team: "team" } : {}) });
     await click(renderer, "Équipes");
     expect(button(renderer, "OPIF")).toBeDefined();
     expect(button(renderer, "Toutes les équipes")).toBeUndefined();
@@ -733,6 +733,38 @@ describe("unified Games workspace", () => {
     await click(renderer, "Retour aux parties");
     expect(lists(renderer)).toHaveLength(1);
     expect(button(renderer, "Importer une partie")).toBeTruthy();
+  });
+
+  it("opens group info from the filtered timeline and restores the same page after viewing or editing the group", async () => {
+    const props = settings();
+    props.data.matches = Array.from({ length: 13 }, (_, index) => game(String(index), {
+      game_date: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
+      result: index < 12 ? "Victoire" : "Défaite",
+    }));
+    props.data.matchArchives[0].match_ids = ["0", "1", "12"];
+    const renderer = await mount("/games?team=team", props);
+    const search = () => renderer.root.findByProps({ name: "game-search" });
+    await act(async () => search().props.onChange({ target: { value: "Victoire" } }));
+    await click(renderer, "Page suivante");
+    const shownIds = () => rows(renderer).map(row => row.props["data-match-id"]);
+    expect(shownIds()).toEqual(["1", "0"]);
+    const frameButton = buttons(renderer).find(node => node.props["data-history-group-id"] === "block");
+    await act(async () => frameButton.props.onClick({ currentTarget: { dataset: { groupAnchor: "1" } } }));
+    expect(Object.fromEntries(new URLSearchParams(window.location.search))).toEqual({ team: "team", archive: "block", view: "games" });
+    expect(search().props.value).toBe("");
+    expect(shownIds()).toEqual(["12", "1", "0"]);
+    expect(renderer.root.findAllByProps({ "data-history-group-id": "block" })).toHaveLength(0);
+    await click(renderer, "Modifier le groupe Bloc scrim");
+    expect(renderer.root.findByProps({ className: "games-group-form" })).toBeDefined();
+    await click(renderer, "Annuler");
+    expect(text(renderer.root)).toContain("Résultats du groupe");
+    await click(renderer, "Retour aux parties");
+    expect(window.location.search).toBe("?team=team");
+    expect(search().props.value).toBe("Victoire");
+    expect(shownIds()).toEqual(["1", "0"]);
+    await act(async () => rows(renderer)[0].props.onClick());
+    expect(Object.fromEntries(new URLSearchParams(window.location.search))).toEqual({ team: "team", match: "1" });
+    expect(button(renderer, "Retour au groupe")).toBeUndefined();
   });
 
   it("preserves the page of matching groups when returning from a group", async () => {

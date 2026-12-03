@@ -40,6 +40,33 @@
 .ig-selection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ig-results { scroll-margin-top: 24px; }
 .ig-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.ig-group-frame {
+  min-width: 0;
+  padding: 0 8px 8px;
+  border: 1px solid rgba(103,232,249,.32);
+  border-radius: var(--nxt5-radius-control);
+  background: rgba(103,232,249,.035);
+}
+.ig-group-heading, .ig-group-identity, .ig-group-link, .ig-other-groups { display: flex; align-items: center; }
+.ig-group-heading { flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 4px 4px 4px 8px; }
+.ig-group-identity { min-width: 0; gap: 10px; padding-block: 4px; }
+.ig-group-identity > svg { flex: none; color: #a5f3fc; }
+.ig-group-identity h4 { color: var(--nxt5-text); font-size: var(--nxt5-font-body); font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
+.ig-group-identity span, .ig-match-name { color: var(--nxt5-text-secondary); font-size: var(--nxt5-font-small); line-height: 1.4; overflow-wrap: anywhere; }
+.ig-group-total { display: block; }
+.ig-group-link { min-height: 44px; gap: 4px; max-width: 100%; padding-inline: 8px; color: #a5f3fc; border-radius: var(--nxt5-radius-button); font-size: var(--nxt5-font-small); font-weight: 650; text-align: left; overflow-wrap: anywhere; }
+.ig-group-short-label { display: none; }
+.ig-group-link svg { flex: none; }
+.ig-group-link:hover { background: rgba(103,232,249,.08); }
+.ig-group-games { gap: 1px; container-type: inline-size; background: var(--nxt5-border); }
+.ig-group-games > li { min-width: 0; background: var(--nxt5-surface); }
+.ig-group-games .ig-game { border-color: transparent; border-radius: 0; }
+.ig-group-games .ig-game:hover, .ig-group-games .ig-game:focus-visible { border-color: var(--nxt5-border-strong); }
+.ig-group-games .ig-game[aria-pressed="true"] { border-color: rgba(196,181,253,.55); }
+.ig-other-groups { flex-wrap: wrap; gap: 0 8px; padding-inline: 16px; }
+.ig-other-groups > span { font-size: var(--nxt5-font-small); color: var(--nxt5-text-secondary); }
+.ig-group-history .ig-game-identity > strong { white-space: normal; overflow-wrap: anywhere; }
+.ig-group-history .ig-result-label { display: block; }
 .ig-list > li { --ig-tone: rgba(148,163,184,.5); --ig-tint: rgba(148,163,184,.05); }
 .ig-list > li[data-result="win"] { --ig-tone: #34d399; --ig-tint: rgba(52,211,153,.075); }
 .ig-list > li[data-result="loss"] { --ig-tone: #fb7185; --ig-tint: rgba(251,113,133,.075); }
@@ -164,4 +191,20 @@
   .ig-sort,
   .ig-controls-with-category .ig-filters > label:first-child,
   .ig-filters > label:last-child { grid-column: 1 / -1; }
+}
+
+@container (max-width: 599px) {
+  .ig-group-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; padding-inline: 2px; }
+  .ig-group-full-label { display: none; }
+  .ig-group-short-label { display: inline; }
+}
+@container (min-width: 248px) and (max-width: 599px) {
+  .ig-group-history .ig-matchup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ig-group-history .ig-versus { display: none; }
+  .ig-group-history .ig-champions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; max-width: 128px; }
+  .ig-group-history .ig-champion { width: 100%; height: auto; aspect-ratio: 1; border-radius: 5px; }
+  .ig-group-history .ig-missing { grid-column: 1 / -1; line-height: 1.4; }
+}
+@container (max-width: 275px) {
+  .ig-group-identity > svg { display: none; }
 }

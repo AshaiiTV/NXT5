@@ -10,7 +10,7 @@ import { PNG_THEME, pngFitText, pngWrapText, pngLine, pngPanel, pngBackground, p
 import React, { useEffect, useState, useCallback, useDeferredValue, useMemo, useRef, useId } from "react";
 import { gameWorkspaceSectionFromPath, openAppPath } from "../../app/routing.js";
 import { PageHeader, Surface, TabNav, Badge, Button, EmptyState, TextInput, ReadingDetails } from "../../components/ui/Core.jsx";
-import { Check, Download, FileText, Loader2, Plus, Shield, Swords, Upload, Link2, X, ArrowRight, Pencil, Trash2, BarChart3, ChevronDown, Clipboard, RefreshCw, Search, Eye, Flame, Gauge, Target, AlertTriangle, Crown, Trophy, ChevronRight, ArrowLeft, Settings } from "lucide-react";
+import { Check, Download, FileText, Loader2, Plus, Shield, Swords, Upload, Link2, X, ArrowRight, Pencil, Trash2, BarChart3, ChevronDown, Clipboard, RefreshCw, Search, Eye, Flame, Gauge, Target, AlertTriangle, Crown, Trophy, ChevronRight, ArrowLeft, Settings, FolderOpen } from "lucide-react";
 import { apiFetch } from "../../api/client.js";
 import { peekDraftHistory, prefetchDraftHistory } from "../../api/draft-history.js";
 import { loadFullReport, reportContentOmitted, useFullReports } from "../../api/report-content.js";
@@ -1396,7 +1396,10 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const urlArchiveId = query.get("archive") || "";
   const urlImportOpen = query.get("import") === "1";
   const legacyOpponentPath = route?.path === "/draft/adversaires";
-  const urlView = query.get("view") === "groups" || urlArchiveId ? "groups" : query.get("view") === "teams" || legacyOpponentPath ? "teams" : "games";
+  const requestedView = query.get("view");
+  // Older group links without a view opened from the group directory.
+  const urlView = requestedView === "groups" || (urlArchiveId && requestedView !== "games") ? "groups"
+    : requestedView === "teams" || legacyOpponentPath ? "teams" : "games";
   const [selectedMatchId, setSelectedMatchId] = useState(urlMatchId);
   const [selectedArchiveId, setSelectedArchiveId] = useState(urlArchiveId);
   const selectedArchive = archives.find((archive) => String(archive.id) === String(selectedArchiveId));
@@ -1405,6 +1408,7 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const [importBusy, setImportBusy] = useState(false);
   const [importDirty, setImportDirty] = useState(false);
   const [workspaceView, setWorkspaceView] = useState(urlView);
+  const libraryTab = workspaceView === "teams" ? "teams" : "games";
   const countScope = JSON.stringify([selectedTeamId, user?.id]);
   const [opponentCount, setOpponentCount] = useState({ scope: "", value: null });
   const updateOpponentCount = useCallback((value) => {
@@ -1438,6 +1442,9 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const [archiveForm, setArchiveForm] = useState({ id: "", name: "", description: "", matchIds: [] });
   const [savingArchive, setSavingArchive] = useState(false);
   const [archiveWorkspaceTab, setArchiveWorkspaceTab] = useState("select");
+  const editingSelectedArchive = Boolean(selectedArchive && archiveWorkspaceTab === "create" && archiveForm.id === selectedArchive.id);
+  const showGroupDirectory = workspaceView === "groups" && !selectedArchive;
+  const showHistory = workspaceView === "games" && !selectedArchiveId;
   const [archiveSearch, setArchiveSearch] = useState("");
   const [archivePage, setArchivePage] = useState(1);
   function searchArchives(value) {
@@ -1454,16 +1461,23 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const groupListRef = useRef(null);
   const groupTitleRef = useRef(null);
   const groupDetailTitleRef = useRef(null);
-  const previousGroup = useRef(selectedArchiveId);
+  const groupAnchorRef = useRef("");
+  const previousGroupView = useRef({ id: selectedArchiveId, view: workspaceView, form: archiveWorkspaceTab });
 
   useEffect(() => {
-    const prior = previousGroup.current;
-    previousGroup.current = selectedArchiveId;
-    if (prior === selectedArchiveId || workspaceView !== "groups" || archiveWorkspaceTab !== "select" || selectedMatchId) return;
-    let target = groupDetailTitleRef.current;
-    if (!selectedArchiveId) {
+    const previous = previousGroupView.current;
+    previousGroupView.current = { id: selectedArchiveId, view: workspaceView, form: archiveWorkspaceTab };
+    if (selectedMatchId || workspaceView === "teams" || previous.view === "teams") return;
+    if (previous.id === selectedArchiveId && previous.view === workspaceView && previous.form === archiveWorkspaceTab) return;
+    let target = archiveWorkspaceTab === "create" ? groupTitleRef.current : groupDetailTitleRef.current;
+    if (!selectedArchiveId && workspaceView === "groups") {
       const rows = groupListRef.current?.querySelectorAll?.("[data-group-id]") || [];
-      target = Array.from(rows).find((row) => row.dataset.groupId === prior) || groupTitleRef.current;
+      target = Array.from(rows).find((row) => row.dataset.groupId === previous.id) || groupTitleRef.current;
+    } else if (!selectedArchiveId) {
+      const buttons = Array.from(listRef.current?.querySelectorAll?.("[data-history-group-id]") || [])
+        .filter((button) => button.dataset.historyGroupId === previous.id);
+      target = buttons.find((button) => button.dataset.groupAnchor === groupAnchorRef.current) || buttons[0]
+        || listRef.current?.querySelector?.("[data-group-directory]");
     }
     target?.focus({ preventScroll: true });
     target?.scrollIntoView?.({ block: "nearest", behavior: "instant" });
@@ -1496,7 +1510,14 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   }
   const selectMatch = (id) => updateLocation({ match: id });
   const selectArchive = (id) => updateLocation({ archive: id, match: "", view: "groups" });
+  function openHistoryGroup(id, trigger) {
+    groupAnchorRef.current = trigger?.dataset.groupAnchor || "";
+    updateLocation({ archive: id, match: "", view: "games" });
+  }
   const selectView = (id) => updateLocation({ view: ["groups", "teams"].includes(id) ? id : "", archive: "", match: "", opponent: "" });
+  useEffect(() => {
+    setArchiveWorkspaceTab("select");
+  }, [workspaceView, selectedArchiveId]);
   useEffect(() => {
     if (selectedMatchId) {
       (statsRef.current?.querySelector?.("h3") || statsRef.current)?.focus({ preventScroll: true });
@@ -1529,8 +1550,6 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
     const groupIds = archiveMatchIds(selectedArchive);
     return report.team_id === selectedTeamId && isTeamNote(report) && groupIds.length && groupIds.length === ids.length && groupIds.every((id) => ids.includes(id));
   }) : null;
-  const wins = baseMatches.filter((match) => match.result === "Victoire").length;
-  const losses = baseMatches.filter((match) => match.result === "Défaite").length;
   async function toggleReviewStatus() {
     if (!selectedMatch || reviewStatusSaving) return;
     const status = selectedMatch.review_status === "done" ? "todo" : "done";
@@ -1558,8 +1577,6 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const resetArchiveForm = () => setArchiveForm({ id: "", name: "", description: "", matchIds: [] });
   const editArchive = (archive) => {
     setArchiveForm({ id: archive.id, name: archive.name || "", description: archive.description || "", matchIds: archiveMatchIds(archive) });
-    setWorkspaceView("groups");
-    updateLocation({ match: "", archive: "", view: "groups" });
     setArchiveWorkspaceTab("create");
   };
   async function saveArchive(event) {
@@ -1625,7 +1642,7 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   }
 
   return <div className="nxt5-data-dense nxt5-stats-page nxt5-games-page min-w-0">
-    {(workspaceView !== "teams" || selectedMatchId) && <PageHeader eyebrow={selectedTeamName} title={t("Parties")} subtitle={selectedMatchId ? t("Résultat, pistes de travail et détails.") : t("Ouvre une partie pour préparer la suite.")}>
+    {(workspaceView !== "teams" || selectedMatchId) && <PageHeader className={showHistory && !selectedMatchId ? "games-history-heading" : ""} eyebrow={selectedTeamName} title={t("Parties")} subtitle={selectedMatchId ? t("Résultat, pistes de travail et détails.") : undefined}>
       {showImportActions && <div ref={importTriggerRef}>
         {readOnlyLinks && importer.links.length > 0 ? <Button type="button" variant="ghost" icon={Link2} aria-haspopup="dialog" aria-label={t("Liaison avec l’Importer")} onClick={() => updateLocation({ import: "1" })}>{t("Liaison")}</Button> : renderImportAction()}
       </div>}
@@ -1664,12 +1681,12 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
 
     <div hidden={Boolean(selectedMatchId)}>
       <div className="games-library-toolbar">
-        <TabNav idPrefix="games-library" panelId="games-library-panel" label={t("Bibliothèque de parties")} items={[{ id: "games", label: "Parties", meta: String(totalMatches) }, { id: "groups", label: "Groupes", meta: String(archives.length) }, { id: "teams", label: "Équipes", meta: teamCount === null ? "—" : String(teamCount) }]} activeId={workspaceView} onChange={selectView} columns="sm:grid-cols-3" />
-        {historyComplete && workspaceView === "games" && baseMatches.length > 0 && <p className="games-team-record"><span>{t("Équipe")}</span><strong>{wins} V · {losses} D</strong><span>{Math.round(wins / baseMatches.length * 100)}{t(" % de victoires")}</span></p>}
+        <TabNav idPrefix="games-library" panelId="games-library-panel" label={t("Bibliothèque de parties")} items={[{ id: "games", label: "Parties", meta: String(totalMatches) }, { id: "teams", label: "Équipes", meta: teamCount === null ? "—" : String(teamCount) }]} activeId={libraryTab} onChange={selectView} columns="sm:grid-cols-2" />
       </div>
-      <div id="games-library-panel" role="tabpanel" aria-labelledby={`games-library-tab-${workspaceView}`} tabIndex={0}>
+      <div id="games-library-panel" role="tabpanel" aria-labelledby={`games-library-tab-${libraryTab}`} tabIndex={0}>
       {workspaceView === "teams" && !selectedMatchId && <OpponentsWorkspace selectedTeamId={selectedTeamId} user={user} opponentId={query.get("opponent") || ""} onOpponentChange={(opponent) => updateLocation({ opponent })} refreshRevision={data.bootstrapRevision} onCountChange={updateOpponentCount} embedded />}
-      {workspaceView === "groups" && !selectedArchive && <Surface className="mt-4">
+      {(showGroupDirectory || editingSelectedArchive) && <Surface className="mt-4">
+        {!editingSelectedArchive && <Button type="button" variant="ghost" icon={ArrowLeft} className="mb-4" onClick={() => selectView("games")}>{t("Retour aux parties")}</Button>}
         <div className="games-group-heading">
           <h3 ref={groupTitleRef} tabIndex={-1}>{archiveWorkspaceTab === "select" ? t("Groupes de parties") : archiveForm.id ? t("Modifier le groupe") : t("Créer un groupe")}</h3>
           <Button type="button" variant="ghost" icon={archiveWorkspaceTab === "create" ? X : Plus}
@@ -1690,8 +1707,8 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
           </fieldset>
         </form>}
       </Surface>}
-      {selectedArchive && <>
-        <div className="games-detail-toolbar mt-4"><Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => selectArchive("")}>{t("Tous les groupes")}</Button><div className="games-detail-actions"><Button type="button" variant="ghost" icon={Download} onClick={() => downloadStatsPng(true)} disabled={!scopedMatches.length || exportingStats}>{t("Exporter le groupe PNG")}</Button>{!selectedMatchId && <DiscordGroupShare teamId={selectedTeamId} archiveId={selectedArchive.id} archiveName={selectedArchive.name} archiveRevision={JSON.stringify([selectedArchive.updated_at, selectedArchive.match_ids, data.bootstrapRevision])} canPublish={canPublishDiscord} />}{selectedArchiveReport && <Button type="button" variant="ghost" icon={FileText} onClick={() => openAppPath(`/notes?report=${encodeURIComponent(selectedArchiveReport.id)}`)}>{t("Ouvrir la note")}</Button>}</div></div>
+      {selectedArchive && !editingSelectedArchive && <>
+        <div className="games-detail-toolbar mt-4"><Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => selectView(workspaceView)}>{workspaceView === "groups" ? t("Tous les groupes") : t("Retour aux parties")}</Button><div className="games-detail-actions"><Button type="button" variant="ghost" icon={Download} onClick={() => downloadStatsPng(true)} disabled={!scopedMatches.length || exportingStats}>{t("Exporter le groupe PNG")}</Button>{!selectedMatchId && <DiscordGroupShare teamId={selectedTeamId} archiveId={selectedArchive.id} archiveName={selectedArchive.name} archiveRevision={JSON.stringify([selectedArchive.updated_at, selectedArchive.match_ids, data.bootstrapRevision])} canPublish={canPublishDiscord} />}{selectedArchiveReport && <Button type="button" variant="ghost" icon={FileText} onClick={() => openAppPath(`/notes?report=${encodeURIComponent(selectedArchiveReport.id)}`)}>{t("Ouvrir la note")}</Button>}</div></div>
         <div className="games-detail-title">
           <div className="games-group-detail-heading">
             <h3 ref={groupDetailTitleRef} tabIndex={-1}>{selectedArchive.name}</h3>
@@ -1705,17 +1722,25 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
         {!selectedMatchId && <GroupOpponentPanel teamId={selectedTeamId} archive={selectedArchive} user={user} onChanged={() => refreshAll({ throwOnError: true })} onCountChange={updateOpponentCount} />}
         <ScrimArchiveSummary matches={scopedMatches} overview={groupOverview(selectedArchive, matchesById)} showGames={false} />
       </>}
-      {selectedArchiveId && !selectedArchive && <p role="status" className="games-load-state">{t("Ce groupe n’est plus disponible. Choisis un autre groupe.")}</p>}
-      <div ref={listRef} hidden={workspaceView === "teams" || (workspaceView === "groups" && !selectedArchive)}>
+      {selectedArchiveId && !selectedArchive && <>
+        <p role="status" className="games-load-state">{t("Ce groupe n’est plus disponible. Choisis un autre groupe.")}</p>
+        {workspaceView === "games" && <Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => selectView("games")}>{t("Retour aux parties")}</Button>}
+      </>}
+      <div ref={listRef} hidden={!showHistory && (!selectedArchive || editingSelectedArchive)}>
         <ImportedGames
           matches={scopedMatches} categories={matchCategories} selectedMatchId={selectedMatchId} selectedMatch={selectedMatch}
           historyComplete={historyComplete} historyLoading={historyLoading} historyError={historyError}
           totalMatches={selectedArchive ? scopedMatches.length : totalMatches} onLoadMore={loadNextPage} onLoadHistory={ensureHistory}
+          groupArchives={showHistory ? archives : undefined}
+          onOpenGroup={openHistoryGroup} filterScope={selectedArchiveId}
           onSelectMatch={selectMatch} showSelection={false} showCategoryFilter allowImportSort
           title={selectedArchive ? t("Parties du groupe") : t("Toutes les parties")}
           description={t("Recherche une partie pour lire son résumé, puis ses statistiques.")}
           scopeName={selectedArchive?.name || ""}
-          headerActions={<GameCategoryManager data={data} selectedTeamId={selectedTeamId} refreshAll={refreshAll} pushToast={pushToast} currentMember={currentMember} user={user} />}
+          headerActions={<div className="games-history-actions">
+            {showHistory && <Button type="button" variant="ghost" icon={FolderOpen} data-group-directory="" onClick={() => selectView("groups")}>{t("Tous les groupes")}</Button>}
+            <GameCategoryManager data={data} selectedTeamId={selectedTeamId} refreshAll={refreshAll} pushToast={pushToast} currentMember={currentMember} user={user} />
+          </div>}
           emptyAction={showImportActions ? renderImportAction() : null}
         />
       </div>
