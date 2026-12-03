@@ -44,3 +44,32 @@
   .opponent-draft-incomplete,
   .opponent-draft-row > .opponent-history-lineup { justify-self: end; }
 }
+
+.opponent-draft-split {
+  display: grid;
+  grid-template-columns: clamp(17rem, 27%, 25rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 2vw, 36px);
+}
+.opponent-draft-split > .opponent-draft-library { min-width: 0; }
+.opponent-draft-split .opponent-draft-list-heading { display: block; }
+.opponent-draft-split .opponent-draft-list-heading > span { display: none; }
+.opponent-draft-split .opponent-draft-row {
+  grid-template-columns: minmax(0, 1fr) 16px;
+  grid-template-areas: "name arrow" "meta arrow" "lineup arrow";
+  row-gap: 4px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid transparent;
+}
+.opponent-draft-split .opponent-draft-row[aria-current="true"] {
+  border-inline-start-color: var(--nxt5-accent);
+  background: var(--nxt5-surface-soft);
+}
+.opponent-draft-split .opponent-history-lineup > span { width: 28px; height: 28px; }
+.opponent-draft-split .opponent-draft-row > :is(.opponent-history-lineup, .opponent-draft-incomplete) { justify-self: start; }
+.opponent-draft-split > .opponent-draft-review {
+  min-width: 0;
+  padding-inline-start: clamp(16px, 2vw, 32px);
+  border-inline-start: 1px solid var(--nxt5-border);
+}
+.opponent-draft-split .opponent-draft-review h3 { margin-top: 0; }

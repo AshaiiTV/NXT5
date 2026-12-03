@@ -309,6 +309,33 @@ describe("opponent game dossiers", () => {
     expect(rows()).toHaveLength(5);
   });
 
+  it("keeps the selected board beside its row when a new draft moves it onto the next wide page", async () => {
+    const games = Array.from({ length: 17 }, (_, i) => ({
+      ...played, id: `game-${i + 1}`, gameId: `EUW1_${i + 1}`, label: `Scrim ${i + 1}`,
+      date: new Date(Date.UTC(2026, 10, i + 1)).toISOString(),
+    }));
+    let count = 16;
+    mockApi({ list: () => Promise.resolve({ ...list, opponentMatches: games.slice(0, count),
+      drafts: games.slice(0, count).map(game => ({ ...storedDraft, id: `draft-${game.id}`, matchId: game.id })),
+    }) });
+    await mount({ opponentId: opponent.id }, { createNodeMock: () => ({ clientWidth: 1100, focus() {}, scrollIntoView() {} }) });
+    await selectTab("Drafts");
+    const rows = () => renderer.root.findAllByProps({ className: "opponent-draft-row" });
+    const review = () => renderer.root.findByProps({ className: "opponent-draft-review" });
+    expect(rows()).toHaveLength(15);
+    expect(text(review().findByType("h3"))).toBe("Scrim 16");
+    expect(rows()[0].props["aria-current"]).toBe("true");
+    await click("Revoir la draft de Scrim 2");
+    const board = renderer.root.findByType(DraftBoard);
+    count = 17;
+    await update({ refreshRevision: 1 });
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0].props["aria-current"]).toBe("true");
+    expect(text(review().findByType("h3"))).toBe("Scrim 2");
+    expect(renderer.root.findByType(DraftBoard)).toBe(board);
+    expect(renderedText()).toContain("Page 2 sur 2");
+  });
+
   it("preserves the selected draft replay and focus when unchanged snapshots arrive as new objects", async () => {
     const pending = defer(); let calls = 0;
     const draft = { ...storedDraft, snapshot: { ...snapshot, firstPick: "blue", orderEvidence: { version: 1, basis: "reconstructed-public-slots", format: "standard-20", firstPick: "blue", reason: "public-slot-fields-v1" } } };

@@ -77,6 +77,39 @@ async function update(overrides) {
 }
 
 describe("opponent scouting shortcuts", () => {
+
+  it("fits the games and champion filters to the dossier width and keeps the result on resize", async () => {
+    let width = 920;
+    let measure;
+    const node = { get clientWidth() { return width; }, focus: vi.fn(), scrollIntoView: vi.fn() };
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(callback) { measure = callback; }
+      observe() {}
+      disconnect() {}
+    });
+    try {
+      const matches = Array.from({ length: 16 }, (_, index) => game(String(index), "aegis", "2026-10-20", { result: index < 12 ? "Victoire" : "Défaite" }));
+      await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" }, { createNodeMock: () => node });
+      await selectTab("Parties");
+      expect(historyMatchIds()).toHaveLength(15);
+      expect(championButton("Champions joués", "Jinx")).toBeDefined();
+      await click("Victoires");
+      expect(historyMatchIds()).toHaveLength(12);
+      await chooseChampion("Champions joués", "Jinx");
+      expect(championButton("Champions joués", "Jinx").props["aria-pressed"]).toBe(true);
+      width = 740;
+      await act(async () => measure());
+      expect(historyMatchIds()).toHaveLength(10);
+      expect(field("Résultat de notre équipe").props.value).toBe("1");
+      width = 350;
+      await act(async () => measure());
+      expect(historyMatchIds()).toHaveLength(5);
+      expect(button("Tous les champions")).toBeDefined();
+      expect(button("Champions joués")).toBeDefined();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("opens the directory first and shows only the chosen dossier, including after browser navigation", async () => {
     const onOpponentChange = vi.fn();
     await mount(collection(), { onOpponentChange });

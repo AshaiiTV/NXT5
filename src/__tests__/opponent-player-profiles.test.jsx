@@ -30,3 +30,30 @@ it("opens a profile on page two, shows a real grouped game and returns to the or
     expect(text(renderer.root.findByProps({ className: "opponent-player-row" }))).toContain("F#EUW");
   } finally { await act(async () => renderer.unmount()); }
 });
+
+it("keeps six players beside the selected player on a wide screen and returns to that player's row on mobile", async () => {
+  const observations = ["A", "B", "C", "D", "E", "F"].map((name, index) => match(name, name, "2026-12-0" + (6 - index)));
+  const render = wide => <OpponentPlayerProfiles observations={observations} wide={wide} pageSize={wide ? 15 : 5} />;
+  let renderer;
+  await act(async () => { renderer = TestRenderer.create(render(true)); });
+  try {
+    const rows = () => renderer.root.findAllByProps({ className: "opponent-player-row" });
+    expect(rows()).toHaveLength(6);
+    await act(async () => rows()[5].props.onClick());
+    expect(rows()[5].props["aria-current"]).toBe("true");
+    expect(renderer.root.findByProps({ href: "/games?match=F" })).toBeDefined();
+    await act(async () => rows()[1].props.onClick());
+    expect(rows()[1].props["aria-current"]).toBe("true");
+    expect(renderer.root.findByProps({ href: "/games?match=B" })).toBeDefined();
+    const close = renderer.root.findAllByType("button").find(button => button.props["aria-label"] === "Fermer");
+    await act(async () => close.props.onClick());
+    expect(renderer.root.findAllByType("a")).toHaveLength(0);
+    expect(rows()).toHaveLength(6);
+    await act(async () => rows()[5].props.onClick());
+    await act(async () => renderer.update(render(false)));
+    expect(rows()).toHaveLength(0);
+    await act(async () => renderer.root.findAllByType("button").find(button => text(button).includes("Retour aux profils")).props.onClick());
+    expect(rows()).toHaveLength(1);
+    expect(text(rows()[0])).toContain("F#EUW");
+  } finally { await act(async () => renderer.unmount()); }
+});

@@ -1,6 +1,6 @@
 @import "./opponents-champion-cards.css";
 
-.opponents-dossier-wrap { display: grid; min-width: 0; gap: 10px; }
+.opponents-dossier-wrap { min-width: 0; scroll-margin-top: 130px; }
 .opponent-dossier-heading {
   display: flex;
   align-items: center;
@@ -9,6 +9,7 @@
   gap: 8px 24px;
   padding-bottom: 12px;
 }
+.opponent-dossier-heading .opponent-back-to-index { min-height: 44px; justify-self: start; }
 .opponent-dossier-identity { flex: 1 1 14rem; min-width: 0; }
 .opponent-dossier-heading h2 {
   min-width: 0;
@@ -100,4 +101,21 @@
 
 @media (max-width: 340px) {
   .opponent-dossier-tabs:lang(es).nxt5-tab-nav > div { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+}
+
+
+@container (min-width: 760px) {
+  .opponent-dossier-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "identity record" "back record";
+    row-gap: 0;
+  }
+  .opponent-dossier-heading .opponent-back-to-index { grid-area: back; }
+  .opponent-dossier-identity { grid-area: identity; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }
+  .opponent-record { grid-area: record; }
+}
+@container (max-width: 759px) {
+  .opponent-dossier-heading .opponent-back-to-index { margin-inline-end: auto; }
+  .opponent-dossier-identity { flex-basis: 100%; }
 }

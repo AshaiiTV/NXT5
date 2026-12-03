@@ -96,17 +96,23 @@ function HistoryLineup({ champions, label, id }) {
   </span>;
 }
 
-function MatchHistory({ opponentName, observations, memberships, onOpenGroup, championFilter, onClearChampion, headingRef }) {
+const resultFilters = [["all", "Tous"], ["1", "Victoires"], ["0", "Défaites"], ["null", "Résultats inconnus"]];
+
+function MatchHistory({ opponentName, observations, memberships, onOpenGroup, championFilter, onClearChampion, headingRef, wide, pageSize }) {
   const listId = useId();
   const [result, setResult] = useState("all");
   const [requestedPage, setPage] = useState(1);
   const filtered = observations.filter((match) => (result === "all" || String(matchResult(match)) === result) && (!championFilter || match.pickSource === championFilter.source && match.picks.includes(championFilter.champion)));
-  const pageCount = Math.max(1, Math.ceil(filtered.length / historyPageSize));
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const page = Math.min(requestedPage, pageCount);
-  const start = (page - 1) * historyPageSize;
+  const start = (page - 1) * pageSize;
 
   useLayoutEffect(() => { setPage(1); }, [championFilter]);
 
+  function changeResult(value) {
+    setResult(value);
+    setPage(1);
+  }
   const clearChampion = () => {
     onClearChampion();
     headingRef.current?.focus({ preventScroll: true });
@@ -116,9 +122,11 @@ function MatchHistory({ opponentName, observations, memberships, onOpenGroup, ch
   return <section className="opponent-history">
     <div className="opponent-match-toolbar">
       <h3 ref={headingRef} tabIndex={-1}>{t("Historique")}</h3>
-      <SelectInput label={t("Résultat de notre équipe")} value={result} onChange={(value) => { setResult(value); setPage(1); }}>
+      {wide ? <div className="opponent-result-filters" role="group" aria-label={t("Résultat de notre équipe")}>
+        {resultFilters.map(([value, label]) => <button type="button" key={value} aria-pressed={value === result} onClick={() => changeResult(value)}>{t(label)}</button>)}
+      </div> : <SelectInput label={t("Résultat de notre équipe")} value={result} onChange={changeResult}>
         <option value="all">{t("Nos résultats")}</option><option value="1">{t("Nos victoires")}</option><option value="0">{t("Nos défaites")}</option><option value="null">{t("Résultats inconnus")}</option>
-      </SelectInput>
+      </SelectInput>}
     </div>
     {championFilter && <div className="opponents-filter-status">
       <p role="status">{t(championFilter.source === "match" ? "{0} · champions joués" : "{0} · picks de draft", [championDisplayName(championFilter.champion)])}</p>
@@ -128,7 +136,7 @@ function MatchHistory({ opponentName, observations, memberships, onOpenGroup, ch
       <span role="status">{t(filtered.length === 1 ? "1 partie" : "{0} parties", [filtered.length])}</span>
       {filtered.length > 0 && <span>{t("Composition adverse")}</span>}
     </div>
-    <GroupedGameList className="opponent-match-list" matches={filtered.slice(start, start + historyPageSize)} memberships={memberships} onOpenGroup={onOpenGroup} renderGame={(match, otherGroupLinks) => {
+    <GroupedGameList className="opponent-match-list" matches={filtered.slice(start, start + pageSize)} memberships={memberships} onOpenGroup={onOpenGroup} renderGame={(match, otherGroupLinks) => {
       const rowId = `${listId}-${match.id}`;
       const fullName = match.label || match.gameId || t("Partie sans nom");
       const draftPicks = match.pickSource === "draft";
@@ -169,20 +177,23 @@ function GroupHistory({ groups, teamId }) {
   </section>;
 }
 
-function DraftHistory({ opponentName, observations, children }) {
+function DraftHistory({ opponentName, observations, children, wide = false, pageSize = historyPageSize }) {
   const listId = useId();
   const [selectedId, setSelectedId] = useState("");
-  const [requestedPage, setPage] = useState(1);
+  const [pageAnchor, setPageAnchor] = useState(0);
   const titleRef = useRef(null);
   const reviewRef = useRef(null);
   const listRef = useRef(null);
   const returnRowRef = useRef(null);
   const lastOpenedId = useRef("");
   const pendingFocus = useRef(false);
-  const selected = observations.find((match) => match.draft.id === selectedId);
-  const pageCount = Math.max(1, Math.ceil(observations.length / historyPageSize));
-  const page = Math.min(requestedPage, pageCount);
-  const start = (page - 1) * historyPageSize;
+  const selectedIndex = observations.findIndex(match => match.draft.id === selectedId);
+  const pageCount = Math.max(1, Math.ceil(observations.length / pageSize));
+  const index = selectedIndex >= 0 ? selectedIndex : pageAnchor;
+  const page = Math.min(Math.floor(index / pageSize) + 1, pageCount);
+  const start = (page - 1) * pageSize;
+  const rows = observations.slice(start, start + pageSize);
+  const selected = observations[selectedIndex] || (wide ? rows[0] : null);
 
   useLayoutEffect(() => {
     if (!pendingFocus.current) return;
@@ -194,31 +205,43 @@ function DraftHistory({ opponentName, observations, children }) {
 
   function openDraft(id) {
     lastOpenedId.current = id;
+    if (wide && selected?.draft.id === id) {
+      titleRef.current?.focus({ preventScroll: true });
+      reviewRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      setSelectedId(id);
+      return;
+    }
     pendingFocus.current = true;
     setSelectedId(id);
   }
 
-  function returnToHistory() {
-    pendingFocus.current = true;
-    setPage(Math.floor(observations.indexOf(selected) / historyPageSize) + 1);
+  function changePage(next) {
+    setPageAnchor((next - 1) * pageSize);
     setSelectedId("");
   }
 
-  if (selected) return <section ref={reviewRef} className="opponent-draft-review">
-    <Button type="button" variant="ghost" icon={ArrowLeft} onClick={returnToHistory}>{t("Retour aux drafts")}</Button>
-    <h3 ref={titleRef} tabIndex={-1}>{selected.label || selected.gameId || t("Partie sans nom")}</h3>
+  function returnToHistory() {
+    pendingFocus.current = true;
+    setPageAnchor(Math.max(0, selectedIndex));
+    setSelectedId("");
+  }
+
+  const reviewId = `${listId}-review`;
+  const review = selected && <section ref={reviewRef} id={reviewId} className="opponent-draft-review" aria-labelledby={`${reviewId}-title`}>
+    {!wide && <Button type="button" variant="ghost" icon={ArrowLeft} onClick={returnToHistory}>{t("Retour aux drafts")}</Button>}
+    <h3 ref={titleRef} id={`${reviewId}-title`} tabIndex={-1}>{selected.label || selected.gameId || t("Partie sans nom")}</h3>
     <div className="opponent-draft-links"><SourceLink snapshot={selected.draft.snapshot} /><a className="opponents-source" href={`/games?match=${encodeURIComponent(selected.id)}`}>{t("Ouvrir la partie")}<ArrowRight size={16} aria-hidden="true" /></a></div>
-    <DraftBoard snapshot={selected.draft.snapshot} allySide={selected.draft.allySide} inlineProvenance />
+    <DraftBoard key={selected.draft.id} snapshot={selected.draft.snapshot} allySide={selected.draft.allySide} inlineProvenance />
   </section>;
 
-  return <>
-    {children}
-    <section className="opponent-draft-library">
+  return <div className={wide && selected ? "opponent-draft-split" : undefined}>
+    {(wide || !selected) && <section className="opponent-draft-library">
+      {!wide && children}
       <div className="opponent-draft-list-heading">
         <h3 ref={listRef} tabIndex={-1}>{t("Drafts liées")}</h3>
         {observations.length > 0 && <span>{t("Picks adverses")}</span>}
       </div>
-      {observations.length ? <ul>{observations.slice(start, start + historyPageSize).map((match) => {
+      {observations.length ? <ul>{rows.map((match) => {
         const name = match.label || match.gameId || t("Partie sans nom");
         const label = opponentMatchLabel(match, opponentName);
         const gameNumber = Number(match.draft.gameNumber ?? match.draft.snapshot.gameNumber);
@@ -231,7 +254,8 @@ function DraftHistory({ opponentName, observations, children }) {
         return <li key={match.id}>
           <button type="button" ref={lastOpenedId.current === match.draft.id ? returnRowRef : null}
             className="opponent-draft-row" aria-label={t("Revoir la draft de {0}", [name])} aria-describedby={`${rowId}-meta ${rowId}-picks`}
-            onClick={() => openDraft(match.draft.id)}>
+            aria-current={wide && selected?.draft.id === match.draft.id ? "true" : undefined}
+            aria-controls={wide ? reviewId : undefined} onClick={() => openDraft(match.draft.id)}>
             <strong title={name}>{label}</strong>
             <span className="opponent-draft-meta" id={`${rowId}-meta`}><ReferenceDate value={match.date} source={match.dateSource} withTime />{showNumber && <span>{t("Manche {0}", [gameNumber])}</span>}</span>
             {picks ? <HistoryLineup champions={picks} label={t("Picks adverses de la draft")} id={`${rowId}-picks`} />
@@ -240,9 +264,11 @@ function DraftHistory({ opponentName, observations, children }) {
           </button>
         </li>;
       })}</ul> : <EmptyState icon={Swords} title={t("Aucune draft liée")} text={t("Ajoute un lien Drafter depuis une partie.")} />}
-      <HistoryPagination page={page} pageCount={pageCount} onPageChange={setPage} />
-    </section>
-  </>;
+      <HistoryPagination page={page} pageCount={pageCount} onPageChange={changePage} />
+      {wide && children}
+    </section>}
+    {review}
+  </div>;
 }
 
 function OpponentRecord({ results }) {
@@ -279,12 +305,31 @@ function HistoryShortcut({ label, count, onClick }) {
   </button>;
 }
 
-function OpponentDossier({ opponent, model, groups, groupArchives, onOpenGroup, latestMeeting, teamId, headingRef, panel, onPanel }) {
+function OpponentDossier({ opponent, model, groups, groupArchives, onOpenGroup, latestMeeting, teamId, headingRef, onBack, panel, onPanel }) {
   const id = useId();
   const [championFilter, setChampionFilter] = useState(null);
   const [detail, setDetail] = useState(null);
   const historyHeadingRef = useRef(null);
   const panelRef = useRef(null);
+  const [pageSize, setPageSize] = useState(historyPageSize);
+  const wide = pageSize === 15;
+  useLayoutEffect(() => {
+    const panelElement = panelRef.current;
+    if (!panelElement) return;
+    function measure() {
+      const width = panelElement.clientWidth;
+      // A visit to a match or group briefly hides the mounted dossier.
+      if (width > 0) setPageSize(width >= 900 ? 15 : width >= 660 ? 10 : historyPageSize);
+    }
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      globalThis.addEventListener?.("resize", measure);
+      return () => globalThis.removeEventListener?.("resize", measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(panelElement);
+    return () => observer.disconnect();
+  }, []);
   const detailRef = useRef(null);
   const returnTarget = useRef(null);
   const pendingFocus = useRef(null);
@@ -322,40 +367,48 @@ function OpponentDossier({ opponent, model, groups, groupArchives, onOpenGroup, 
     const archives = groupArchives ?? groups.map(group => ({ ...group, team_id: teamId, match_ids: group.matchIds }));
     return groupMembershipsByMatch(archives, model.observations.map(match => ({ id: match.id, team_id: teamId })));
   }, [groupArchives, groups, model.observations, teamId]);
+  const playedChampions = <FrequencyList title={t("Champions joués")} entries={model.playedPicks} coverage={model.coverage.played} total={model.total} onChampion={(champion) => filterChampion(champion, "match")} activeChampion={championFilter?.source === "match" ? championFilter.champion : ""} />;
+  const linkedGroups = groups.length > 0 && <GroupHistory groups={groups} teamId={teamId} />;
+  const gamesAlongside = wide && (model.playedPicks.length > 0 || groups.length > 0);
   const results = resultSummary(model.observations);
   const drafts = model.observations.filter((match) => match.draft);
   return <Surface className="opponents-dossier">
     <header className="opponent-dossier-heading">
+      <Button type="button" variant="ghost" icon={ArrowLeft} className="opponent-back-to-index" onClick={onBack}>{t("Toutes les équipes")}</Button>
       <div className="opponent-dossier-identity"><h2 ref={headingRef} tabIndex={-1}>{opponent.name}</h2>{latestMeeting && <LastMeeting match={latestMeeting} opponentName={opponent.name} />}</div>
       <OpponentRecord results={results} />
     </header>
     <TabNav idPrefix={id} panelId={`${id}-panel`} label={t("Contenu de la fiche adverse")} className="opponent-dossier-tabs" activeId={panel} onChange={changePanel} items={[{ id: "bans", label: "Bans" }, { id: "games", label: "Parties", meta: model.total }, { id: "players", label: "Joueurs" }, { id: "drafts", label: "Drafts", meta: drafts.length }]} />
     <div ref={panelRef} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${panel}`} tabIndex={0} className="opponent-dossier-panel">
       {panel === "bans" && <>
-        {model.total ? <OpponentBanComparison model={model} teamId={teamId} memberships={memberships} onOpenGroup={onOpenGroup} /> : <div className="opponent-empty-dossier"><EmptyState icon={Swords} title={t("Aucune partie liée")} text={t("Sélectionne cet adversaire depuis une partie.")} /><a className="opponents-source" href="/games">{t("Ouvrir les parties")}<ArrowRight size={16} aria-hidden="true" /></a>{groups.length > 0 && <Button type="button" variant="ghost" onClick={() => { onPanel("games"); showDetail("groups"); }}>{t("Voir les groupes rattachés")}</Button>}</div>}
+        {model.total ? <OpponentBanComparison wide={wide} pageSize={pageSize} model={model} teamId={teamId} memberships={memberships} onOpenGroup={onOpenGroup} /> : <div className="opponent-empty-dossier"><EmptyState icon={Swords} title={t("Aucune partie liée")} text={t("Sélectionne cet adversaire depuis une partie.")} /><a className="opponents-source" href="/games">{t("Ouvrir les parties")}<ArrowRight size={16} aria-hidden="true" /></a>{groups.length > 0 && <Button type="button" variant="ghost" onClick={() => { onPanel("games"); showDetail("groups"); }}>{t("Voir les groupes rattachés")}</Button>}</div>}
         {opponent.notes && <section className="opponent-staff-notes">
           <h3><FileText size={17} aria-hidden="true" />{t("Notes du staff")}</h3>
           <p className="opponents-notes">{opponent.notes}</p>
         </section>}
       </>}
-      {panel === "players" && <OpponentPlayerProfiles observations={model.observations} teamId={teamId} memberships={memberships} onOpenGroup={onOpenGroup} />}
-      {panel === "games" && <div hidden={Boolean(detail)}>
-        <MatchHistory memberships={memberships} onOpenGroup={onOpenGroup} observations={model.observations} opponentName={opponent.name} championFilter={championFilter} onClearChampion={() => setChampionFilter(null)} headingRef={historyHeadingRef} />
-        {(model.total > 0 || groups.length > 0) && <div className="opponent-history-shortcuts">
+      {panel === "players" && <OpponentPlayerProfiles wide={wide} pageSize={pageSize} observations={model.observations} teamId={teamId} memberships={memberships} onOpenGroup={onOpenGroup} />}
+      {panel === "games" && <div className={gamesAlongside ? "opponent-games-spread" : undefined} hidden={!wide && Boolean(detail)}>
+        <MatchHistory wide={wide} pageSize={pageSize} memberships={memberships} onOpenGroup={onOpenGroup} observations={model.observations} opponentName={opponent.name} championFilter={championFilter} onClearChampion={() => setChampionFilter(null)} headingRef={historyHeadingRef} />
+        {gamesAlongside && <aside className="opponent-game-references" ref={detailRef} tabIndex={-1}>
+          {model.playedPicks.length > 0 && playedChampions}
+          {linkedGroups}
+        </aside>}
+        {!wide && (model.total > 0 || groups.length > 0) && <div className="opponent-history-shortcuts">
           {model.total > 0 && <HistoryShortcut label={t("Champions joués")} count={model.playedPicks.length} onClick={(event) => showDetail("played", event)} />}
           {groups.length > 0 && <HistoryShortcut label={t("Groupes")} count={groups.length} onClick={(event) => showDetail("groups", event)} />}
         </div>}
       </div>}
       {panel === "drafts" && <div hidden={Boolean(detail)}>
-        <DraftHistory observations={drafts} opponentName={opponent.name}>
+        <DraftHistory wide={wide} pageSize={pageSize} observations={drafts} opponentName={opponent.name}>
           {model.coverage.draft > 0 && <div className="opponent-draft-insights"><HistoryShortcut label={t("Picks non confirmés")} onClick={(event) => showDetail("draft-picks", event)} /></div>}
         </DraftHistory>
       </div>}
-      {detail && <div className="opponent-history-detail" ref={detailRef} tabIndex={-1}
+      {detail && !(wide && panel === "games") && <div className="opponent-history-detail" ref={detailRef} tabIndex={-1}
         role="region" aria-label={t(detail === "played" ? "Champions joués" : detail === "groups" ? "Groupes" : "Picks non confirmés")}>
         <Button type="button" variant="ghost" icon={ArrowLeft} onClick={returnToHistory}>{t(panel === "games" ? "Retour aux parties" : "Retour aux drafts")}</Button>
-        {detail === "groups" && (groups.length ? <GroupHistory groups={groups} teamId={teamId} /> : <p>{t("Aucun groupe")}</p>)}
-        {detail === "played" && <FrequencyList title={t("Champions joués")} entries={model.playedPicks} coverage={model.coverage.played} total={model.total} onChampion={(champion) => filterChampion(champion, "match")} activeChampion={championFilter?.source === "match" ? championFilter.champion : ""} />}
+        {detail === "groups" && (linkedGroups || <p>{t("Aucun groupe")}</p>)}
+        {detail === "played" && playedChampions}
         {detail === "draft-picks" && <FrequencyList title={t("Picks non confirmés")} entries={model.draftPicks} coverage={model.coverage.draft} total={model.total} onChampion={(champion) => filterChampion(champion, "draft")} activeChampion={championFilter?.source === "draft" ? championFilter.champion : ""} />}
       </div>}
     </div>
@@ -595,7 +648,7 @@ function TeamOpponents({ teamId, groupArchives, onOpenGroup, userId = "", oppone
         </form>}
         {!canEdit && collection.opponents.length > 0 && <p className="opponents-help">{t("Lecture seule : le staff peut créer les fiches adversaires.")}</p>}
       </Surface>}
-      {selected && <div className="opponents-dossier-wrap"><div ref={dossierTop} className="opponent-browser-toolbar"><Button type="button" variant="ghost" icon={ArrowLeft} onClick={backToDirectory}>{t("Toutes les équipes")}</Button></div><OpponentDossier key={selectedId} opponent={selected.opponent} model={selected.model} groups={selected.groups} latestMeeting={selected.latestMeeting} groupArchives={groupArchives} onOpenGroup={onOpenGroup} teamId={teamId} headingRef={dossierHeading} panel={panel} onPanel={setPanel} /></div>}
+      {selected && <div ref={dossierTop} className="opponents-dossier-wrap"><OpponentDossier onBack={backToDirectory} key={selectedId} opponent={selected.opponent} model={selected.model} groups={selected.groups} latestMeeting={selected.latestMeeting} groupArchives={groupArchives} onOpenGroup={onOpenGroup} teamId={teamId} headingRef={dossierHeading} panel={panel} onPanel={setPanel} /></div>}
       </div>
     </>}
   </div>;

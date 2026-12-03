@@ -73,3 +73,31 @@
   .opponent-meeting-result, .opponent-meeting-lineup { justify-self: end; }
   .opponent-meeting-lineup { justify-items: end; }
 }
+
+.opponent-games-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(15rem, 1fr);
+  align-items: start;
+  gap: clamp(24px, 2.5vw, 48px);
+}
+.opponent-games-spread > .opponent-history { min-width: 0; container-type: inline-size; }
+.opponent-game-references {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  padding-inline-start: clamp(16px, 1.6vw, 30px);
+  border-inline-start: 1px solid var(--nxt5-border);
+}
+.opponent-game-references .opponent-groups { margin: 0; }
+.opponent-game-references .opponent-groups h3 { margin-top: 0; }
+.opponent-game-references .opponent-other-champions button[aria-pressed="true"] { background: var(--nxt5-surface-soft); color: var(--nxt5-accent); }
+.opponent-result-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.opponent-result-filters button {
+  min-height: 44px;
+  padding-inline: 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--nxt5-text-secondary);
+  font-weight: 600;
+}
+.opponent-result-filters button:hover { background: var(--nxt5-surface-soft); }
+.opponent-result-filters button[aria-pressed="true"] { border-color: var(--nxt5-accent); color: var(--nxt5-text); }

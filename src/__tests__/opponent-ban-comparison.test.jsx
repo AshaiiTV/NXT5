@@ -33,3 +33,27 @@ it("shows actual champions from one game and opens only the dated matches where 
   await act(async () => ally.findByProps({ "aria-label": "Ahri · Voir la partie avec ce ban" }).props.onClick({ currentTarget: null }));
   expect(renderer.root.findByType("a").props.href).toBe("/games?match=earlier&team=our-team");
 });
+
+it("keeps both rankings alongside the selected matches on a wide screen and restores the champion after resizing", async () => {
+  const champions = ["Ahri", "Ashe", "Braum", "Ezreal", "Jax", "Zed"];
+  const model = buildOpponentObservations("op", champions.map((champion, index) =>
+    game("m" + index, 11 + index, ["Jinx"], [champion], "played")));
+  const render = wide => <OpponentBanComparison model={model} wide={wide} pageSize={wide ? 15 : 5} />;
+  await act(async () => { renderer = TestRenderer.create(render(true)); });
+  const enemy = renderer.root.findByProps({ "data-camp": "enemy" });
+  const zed = () => enemy.findByProps({ "aria-label": "Zed · Voir la partie avec ce ban" });
+  expect(enemy.findAllByType("li")).toHaveLength(6);
+  await act(async () => zed().props.onClick({ currentTarget: null }));
+  expect(renderer.root.findByProps({ className: "opponent-ban-comparison" }).props.hidden).toBe(false);
+  expect(zed().props["aria-current"]).toBe("true");
+  expect(renderer.root.findByType("a").props.href).toBe("/games?match=m5");
+  const close = renderer.root.findAllByType("button").find(button => button.props["aria-label"] === "Fermer");
+  await act(async () => close.props.onClick());
+  expect(renderer.root.findAllByType("a")).toHaveLength(0);
+  await act(async () => zed().props.onClick({ currentTarget: null }));
+  await act(async () => renderer.update(render(false)));
+  expect(renderer.root.findByProps({ className: "opponent-ban-comparison" }).props.hidden).toBe(true);
+  await act(async () => renderer.root.findAllByType("button").find(node => node.children.includes("Retour aux bans")).props.onClick());
+  expect(enemy.findAllByType("li")).toHaveLength(1);
+  expect(zed()).toBeDefined();
+});
