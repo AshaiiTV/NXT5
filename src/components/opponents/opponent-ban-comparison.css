@@ -42,3 +42,27 @@
   .opponent-ban-count { grid-column: 2; font-size: 14px; }
 }
 @media (max-width: 640px) { .opponent-ban-comparison { column-gap: 12px; } }
+
+.opponent-ban-reading[data-wide] .opponent-ban-ranking {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  column-gap: 16px;
+}
+.opponent-ban-reading[data-wide] .opponent-ban-ranking button { height: 100%; }
+.opponent-ban-reading[data-split] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+.opponent-ban-reading[data-split] .opponent-ban-comparison { column-gap: 18px; }
+.opponent-ban-reading[data-split] .opponent-ban-matches {
+  min-width: 0;
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--nxt5-border);
+}
+.opponent-ban-ranking button[aria-current] {
+  background: var(--nxt5-surface-soft);
+  box-shadow: inset 3px 0 var(--ban-accent);
+  padding-inline-start: 8px;
+}
