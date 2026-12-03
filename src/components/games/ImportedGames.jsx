@@ -1,15 +1,16 @@
 import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
 import { getLocale } from "../../i18n/locale.js";
-import React, { useDeferredValue, useId, useMemo, useRef, useState } from "react";
+import React, { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, FileText, Search, X } from "lucide-react";
 import { Button, SelectInput, Surface } from "../ui/Core.jsx";
 import { SortButton } from "../ui/SortButton.jsx";
 import { ChampionPortrait, championDisplayName, ROSTER_ROLE_ORDER } from "../../pages/workspace/workspace-shared.jsx";
 import { matchCategoryIds, matchDisplayName } from "../../utils/matches.js";
+import { groupMembershipsByMatch, linkedGroupOpponent } from "../../utils/group-overview.js";
 import { trendMatchTimestamp } from "../../utils/trends.js";
 import { filterImportedGames, importedGameDurationSeconds, importedGameImportTimestamp, importedGameSide } from "../../utils/imported-games.js";
-import "./imported-games.css";
+import { GroupedGameList } from "./GroupedGameList.jsx";
 
 const pluralCount = (count) => count !== 1 && (count !== 0 || getLocale() !== "fr-FR");
 
@@ -55,14 +56,33 @@ function ResultsOverview({ results }) {
   </div>;
 }
 
-export function ImportedGames({ matches = [], categories = [], selectedMatchId, selectedMatch, selectedReport, onSelectMatch, onCreateReview, onOpenReview, onViewStats, onResetScope, scopeName = "", history = false, dateTimeZone, headerActions, categoryManager, selectionActions, selectionDetails, selectionLocked = false, showSelection = true, showCategoryFilter = history, allowImportSort = history, title, description, emptyAction, historyComplete = true, historyLoading = false, historyError = "", totalMatches, onLoadMore, onLoadHistory }) {
+function matchSubtitle(name, opponent, gameId) {
+  if (name === opponent || name === gameId) return "";
+  if (name.startsWith(opponent)) {
+    const suffix = name.slice(opponent.length);
+    const separator = /^\s*[·:|]\s*|^\s+[-–—]\s+/;
+    if (separator.test(suffix)) return suffix.replace(separator, "").trim();
+  }
+  return name;
+}
+
+export function ImportedGames({ filterScope = "", ...props }) {
+  const filtersByScope = useRef(new Map());
+  return <ImportedGamesList key={filterScope} {...props} filterScope={filterScope} filtersByScope={filtersByScope} />;
+}
+
+function ImportedGamesList({ groupArchives, onOpenGroup, filterScope, filtersByScope, matches = [], categories = [], selectedMatchId, selectedMatch, selectedReport, onSelectMatch, onCreateReview, onOpenReview, onViewStats, onResetScope, scopeName = "", history = false, dateTimeZone, headerActions, categoryManager, selectionActions, selectionDetails, selectionLocked = false, showSelection = true, showCategoryFilter = history, allowImportSort = history, title, description, emptyAction, historyComplete = true, historyLoading = false, historyError = "", totalMatches, onLoadMore, onLoadHistory }) {
   const language = useLanguage();
   const locale = getLocale(language);
   const { dateFormat, timeFormat } = useMemo(() => ({
     dateFormat: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: dateTimeZone }),
     timeFormat: new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: dateTimeZone }),
   }), [dateTimeZone, locale]);
-  const [filters, setFilters] = useState(() => ({ ...initialFilters, sort: history || (!historyComplete && allowImportSort) ? "import-newest" : "newest" }));
+  const [filters, setFilters] = useState(() => filtersByScope.current.get(filterScope) || {
+    ...initialFilters, sort: history || (!historyComplete && allowImportSort) ? "import-newest" : "newest",
+  });
+  useEffect(() => { filtersByScope.current.set(filterScope, filters); }, [filterScope, filters, filtersByScope]);
+  const membershipByMatch = useMemo(() => groupMembershipsByMatch(groupArchives, matches), [groupArchives, matches]);
   const titleId = useId();
   const searchId = useId();
   const searchRef = useRef(null);
@@ -72,7 +92,7 @@ export function ImportedGames({ matches = [], categories = [], selectedMatchId, 
   const awaitingHistory = !historyComplete && (hasFilters || deferredQuery.trim() || filters.sort !== "import-newest");
   const knownTotal = totalMatches != null && Number.isFinite(Number(totalMatches)) ? Math.max(matches.length, Number(totalMatches)) : null;
   const loadedSummary = knownTotal === null ? t("{0} parties chargées", [matches.length]) : t("{0} parties chargées sur {1}", [matches.length, knownTotal]);
-  const results = useMemo(() => awaitingHistory ? [] : filterImportedGames(matches, { ...filters, query: deferredQuery }, categories), [awaitingHistory, matches, categories, deferredQuery, filters.result, filters.side, filters.category, filters.sort, locale]);
+  const results = useMemo(() => awaitingHistory ? [] : filterImportedGames(matches, { ...filters, query: deferredQuery }, categories, membershipByMatch), [awaitingHistory, matches, categories, membershipByMatch, deferredQuery, filters.result, filters.side, filters.category, filters.sort, locale]);
   const pageCount = Math.max(1, Math.ceil(results.length / filters.pageSize));
   const page = Math.min(filters.page, pageCount);
   const start = (page - 1) * filters.pageSize;
@@ -86,21 +106,53 @@ export function ImportedGames({ matches = [], categories = [], selectedMatchId, 
     setFilters(next);
     if (!historyComplete && (next.query.trim() || next.result || next.side || next.category || next.sort !== "import-newest")) loadHistory();
   };
-  const resetFilters = () => setFilters((current) => ({ ...initialFilters, sort: current.sort, pageSize: current.pageSize }));
+  const resetFilters = () => setFilters({ ...initialFilters, sort: filters.sort, pageSize: filters.pageSize });
   const clearSearch = () => { setFilter("query", ""); searchRef.current?.focus(); };
   const revealSelection = () => {
     const ordered = filterImportedGames(matches, { sort: filters.sort }, categories);
     const index = ordered.findIndex((match) => String(match.id) === String(selectedMatchId));
-    setFilters((current) => ({ ...initialFilters, sort: current.sort, pageSize: current.pageSize, page: Math.floor(Math.max(0, index) / current.pageSize) + 1 }));
+    setFilters({ ...initialFilters, sort: filters.sort, pageSize: filters.pageSize, page: Math.floor(Math.max(0, index) / filters.pageSize) + 1 });
   };
   const changePage = (nextPage) => {
-    setFilters((current) => ({ ...current, page: nextPage }));
+    setFilters({ ...filters, page: nextPage });
     resultsRef.current?.focus({ preventScroll: true });
     resultsRef.current?.scrollIntoView({ block: "start" });
   };
 
+  function renderGame(match, otherGroupLinks) {
+    const active = String(match.id) === String(selectedMatchId);
+    const won = match.result === "Victoire";
+    const lost = match.result === "Défaite";
+    const side = importedGameSide(match);
+    const date = gameDate(match, history);
+    const matchCategories = matchCategoryIds(match).map((id) => categories.find((category) => String(category.id) === id)?.name).filter(Boolean);
+    const compositionId = `${titleId}-${match.id}-composition`;
+    const groups = membershipByMatch.get(match.id) || [];
+    const linkedOpponent = groups.map(({ archive }) => linkedGroupOpponent(archive)).find(Boolean) || linkedGroupOpponent(match);
+    const name = matchDisplayName(match, t("Partie"));
+    const opponent = groupArchives && linkedOpponent?.name;
+    const primaryName = opponent || name;
+    const secondaryName = opponent
+      ? matchSubtitle(name, opponent, match.game_id)
+      : (groupArchives ? t("Adversaire non renseigné") : "");
+    return <li key={match.id} data-result={won ? "win" : lost ? "loss" : undefined}>
+      <button type="button" className="ig-game" data-match-id={match.id} disabled={selectionLocked} aria-pressed={active} aria-describedby={`${compositionId}-ally ${compositionId}-enemy`} onClick={() => onSelectMatch(active ? "" : match.id)} aria-label={`${active ? t("Désélectionner") : t("Sélectionner")} ${primaryName}${secondaryName ? ` · ${secondaryName}` : ""} · ${t(match.result || "Sans résultat")} · ${match.game_id || t("Partie")}`}>
+        <span className={`ig-result ${won ? "ig-win" : lost ? "ig-loss" : ""}`}><span aria-hidden="true">{won ? language === "en" ? "W" : "V" : lost ? language === "en" ? "L" : "D" : "—"}</span><span className="ig-result-label">{won ? t("Victoire") : lost ? t("Défaite") : t("Sans résultat")}</span></span>
+        <span className="ig-game-identity"><strong>{primaryName}</strong>{secondaryName && <span className="ig-match-name">{secondaryName}</span>}<span className="ig-game-meta">{matchCategories.length ? matchCategories.map((name) => <span key={name} className="ig-chip">{name}</span>) : <span className="ig-chip ig-chip-muted">{t("Non classée")}</span>}<span className="ig-game-id">{match.game_id || t("Identifiant indisponible")}</span></span>{history && (match.created_by_name || match.created_by_account) && <span className="ig-game-author">{t("Par ")}{match.created_by_name || match.created_by_account}</span>}</span>
+        <span className="ig-matchup">
+          <GameComposition participants={match.participants || []} teamKey="ALLY" side={side} id={`${compositionId}-ally`} />
+          <span className="ig-versus" aria-hidden="true">VS</span>
+          <GameComposition participants={match.participants || []} teamKey="ENEMY" side={side === "blue" ? "red" : side === "red" ? "blue" : ""} id={`${compositionId}-enemy`} />
+        </span>
+        <span className="ig-date"><span className="ig-duration"><Clock3 aria-hidden="true" />{gameDuration(match)}</span><span className="ig-when">{date ? <><time dateTime={date.toISOString()}>{dateFormat.format(date)}</time><span>{timeFormat.format(date)}</span></> : <span>{t("Date inconnue")}</span>}</span></span>
+        <span className="ig-open" aria-hidden="true">{active ? <Check /> : <ChevronRight />}</span>
+      </button>
+      {otherGroupLinks}
+    </li>;
+  }
+
   return <Surface className="ig-surface">
-    <section className={`imported-games${history ? " import-history" : ""}`} aria-labelledby={titleId}>
+    <section className={`imported-games${history ? " import-history" : ""}${groupArchives ? " ig-group-history" : ""}`} aria-labelledby={titleId}>
       <header className="ig-heading">
         <div className="ig-heading-copy">
           <div className="ig-heading-title">
@@ -114,13 +166,13 @@ export function ImportedGames({ matches = [], categories = [], selectedMatchId, 
       </header>
       {categoryManager}
 
-      <div className={`ig-controls${showCategoryFilter ? " ig-controls-with-category" : ""}`}>
+      <div className={`ig-controls${showCategoryFilter ? " ig-controls-with-category" : ""}`} data-filtered={Boolean(filters.result || filters.side || filters.category) || undefined}>
       <div className="ig-search-row">
         <div className="ig-search">
           <label htmlFor={searchId} className="ig-label">{t("Rechercher une partie")}</label>
           <span className="ig-search-field">
             <Search aria-hidden="true" />
-            <input id={searchId} ref={searchRef} name="game-search" autoComplete="off" type="search" value={filters.query} onChange={(event) => setFilter("query", event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") clearSearch(); }} placeholder={t("Adversaire, identifiant, joueur, champion…")} className="nxt5-input-shell nxt5-control" />
+            <input id={searchId} ref={searchRef} name="game-search" autoComplete="off" type="search" value={filters.query} onChange={(event) => setFilter("query", event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") clearSearch(); }} placeholder={groupArchives ? t("Groupe, adversaire, joueur…") : t("Adversaire, identifiant, joueur, champion…")} className="nxt5-input-shell nxt5-control" />
             {filters.query && <button type="button" onClick={clearSearch} aria-label={t("Effacer la recherche")}><X aria-hidden="true" /></button>}
           </span>
         </div>
@@ -138,7 +190,7 @@ export function ImportedGames({ matches = [], categories = [], selectedMatchId, 
           <option value="">{t("Tous")}</option><option value="Victoire">{t("Victoires")}</option><option value="Défaite">{t("Défaites")}</option>
         </SelectInput>
         <SelectInput label={t("Côté")} value={filters.side} onChange={(value) => setFilter("side", value)}>
-          <option value="">{t("Tous les côtés")}</option><option value="blue">{t("Côté bleu")}</option><option value="red">{t("Côté rouge")}</option>
+          <option value="">{groupArchives ? t("Tous") : t("Tous les côtés")}</option><option value="blue">{t("Côté bleu")}</option><option value="red">{t("Côté rouge")}</option>
         </SelectInput>
       </div>
       </div>
@@ -167,28 +219,7 @@ export function ImportedGames({ matches = [], categories = [], selectedMatchId, 
       {!historyComplete && historyError && <div className="ig-results-summary"><p role="alert">{t(historyError)}</p><Button type="button" variant="ghost" disabled={historyLoading} onClick={awaitingHistory ? loadHistory : loadMore}>{historyLoading ? t("Chargement…") : t("Réessayer")}</Button></div>}
 
       <div ref={resultsRef} className="ig-results" tabIndex={-1} aria-label={t("Liste des parties")} aria-busy={Boolean(awaitingHistory && historyLoading) || deferredQuery !== filters.query}>
-        {awaitingHistory ? <div className="ig-empty"><p>{t("Les résultats seront affichés une fois l’historique complet chargé.")}</p>{!historyLoading && !historyError && onLoadHistory && <Button type="button" variant="ghost" onClick={loadHistory}>{t("Charger l’historique complet")}</Button>}</div> : visibleMatches.length ? <ul className="ig-list">{visibleMatches.map((match) => {
-          const active = String(match.id) === String(selectedMatchId);
-          const won = match.result === "Victoire";
-          const lost = match.result === "Défaite";
-          const side = importedGameSide(match);
-          const date = gameDate(match, history);
-          const matchCategories = matchCategoryIds(match).map((id) => categories.find((category) => String(category.id) === id)?.name).filter(Boolean);
-          const compositionId = `${titleId}-${match.id}-composition`;
-          return <li key={match.id} data-result={won ? "win" : lost ? "loss" : undefined}>
-            <button type="button" className="ig-game" data-match-id={match.id} disabled={selectionLocked} aria-pressed={active} aria-describedby={`${compositionId}-ally ${compositionId}-enemy`} onClick={() => onSelectMatch(active ? "" : match.id)} aria-label={`${active ? t("Désélectionner") : t("Sélectionner")} ${matchDisplayName(match, t("Partie"))} · ${t(match.result || "Sans résultat")} · ${match.game_id || t("Partie")}`}>
-              <span className={`ig-result ${won ? "ig-win" : lost ? "ig-loss" : ""}`}><span aria-hidden="true">{won ? language === "en" ? "W" : "V" : lost ? language === "en" ? "L" : "D" : "—"}</span><span className="ig-result-label">{won ? t("Victoire") : lost ? t("Défaite") : t("Sans résultat")}</span></span>
-              <span className="ig-game-identity"><strong>{matchDisplayName(match, t("Partie"))}</strong><span className="ig-game-meta">{matchCategories.length ? matchCategories.map((name) => <span key={name} className="ig-chip">{name}</span>) : <span className="ig-chip ig-chip-muted">{t("Non classée")}</span>}<span className="ig-game-id">{match.game_id || t("Identifiant indisponible")}</span></span>{history && (match.created_by_name || match.created_by_account) && <span className="ig-game-author">{t("Par ")}{match.created_by_name || match.created_by_account}</span>}</span>
-              <span className="ig-matchup">
-                <GameComposition participants={match.participants || []} teamKey="ALLY" side={side} id={`${compositionId}-ally`} />
-                <span className="ig-versus" aria-hidden="true">VS</span>
-                <GameComposition participants={match.participants || []} teamKey="ENEMY" side={side === "blue" ? "red" : side === "red" ? "blue" : ""} id={`${compositionId}-enemy`} />
-              </span>
-              <span className="ig-date"><span className="ig-duration"><Clock3 aria-hidden="true" />{gameDuration(match)}</span><span className="ig-when">{date ? <><time dateTime={date.toISOString()}>{dateFormat.format(date)}</time><span>{timeFormat.format(date)}</span></> : <span>{t("Date inconnue")}</span>}</span></span>
-              <span className="ig-open" aria-hidden="true">{active ? <Check /> : <ChevronRight />}</span>
-            </button>
-          </li>;
-        })}</ul> : !historyComplete ? <div className="ig-empty"><p>{loadedSummary}</p></div> : <div className="ig-empty">
+        {awaitingHistory ? <div className="ig-empty"><p>{t("Les résultats seront affichés une fois l’historique complet chargé.")}</p>{!historyLoading && !historyError && onLoadHistory && <Button type="button" variant="ghost" onClick={loadHistory}>{t("Charger l’historique complet")}</Button>}</div> : visibleMatches.length ? <GroupedGameList matches={visibleMatches} memberships={membershipByMatch} onOpenGroup={onOpenGroup} renderGame={renderGame} /> : !historyComplete ? <div className="ig-empty"><p>{loadedSummary}</p></div> : <div className="ig-empty">
           <Search aria-hidden="true" />
           <h4>{hasFilters ? t("Aucune partie ne correspond") : history ? t("Aucune partie importée") : t("Aucune partie dans cette sélection")}</h4>
           <p>{hasFilters ? t("Essaie moins de mots ou élargis tes filtres.") : emptyAction ? t("Importe une première partie pour retrouver ici son bilan.") : history ? t("Importe une première partie pour alimenter ton historique et tes statistiques.") : t("Choisis une autre catégorie pour retrouver tes parties.")}</p>

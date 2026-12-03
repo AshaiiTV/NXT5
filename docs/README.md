@@ -1,6 +1,6 @@
 # Documentation NXT5
 
-Sommaire des documents du dépôt, au 30 novembre 2026.
+Sommaire des documents du dépôt, au 3 décembre 2026.
 
 - Les **guides** (fichiers sans date dans `docs/`) décrivent l’état actuel du site et sont mis à jour avec le code qu’ils décrivent.
 - Les **rapports datés** (`docs/rapports/<sujet>-AAAA-MM-JJ.md`) gardent la trace d’un chantier à la date indiquée et ne sont pas réécrits ensuite. Ils sont listés dans l’[index chronologique](#rapports-datés).
@@ -90,6 +90,8 @@ Un nouveau rapport s’écrit dans `docs/rapports/<sujet>-AAAA-MM-JJ.md` et s’
 
 | Date | Rapport |
 | --- | --- |
+| 2026-12-03 | [Bans, rencontres et joueurs par adversaire](rapports/bans-rencontres-joueurs-adverses-2026-12-03.md) |
+| 2026-12-03 | [Les groupes dans l’historique des parties](rapports/groupes-dans-historique-parties-2026-12-03.md) |
 | 2026-11-30 | [Adversaires et résultats des groupes](rapports/adversaires-et-resultats-des-groupes-2026-11-30.md) |
 | 2026-11-30 | [Lire les parties et drafts adverses](rapports/lecture-parties-drafts-adverses-2026-11-30.md) |
 | 2026-11-30 | [Fiche adverse sans accordéons](rapports/fiche-adverse-sans-accordeons-2026-11-30.md) |

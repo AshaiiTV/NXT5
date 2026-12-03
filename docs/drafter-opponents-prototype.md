@@ -1,13 +1,13 @@
 # Adversaires et import Drafter
 
-Guide issu du prototype du 12 octobre 2026 ; ces fonctions sont aujourd’hui dans le code de `main`. Les fiches adversaires sont dans **Parties > Équipes** (`/games?view=teams`), à côté de Parties et Groupes. L’ancienne adresse `/draft/adversaires` redirige vers ce nouvel emplacement.
+Guide issu du prototype du 12 octobre 2026 ; ces fonctions sont aujourd’hui dans le code de `main`. Les fiches adversaires sont dans **Parties > Équipes** (`/games?view=teams`), à côté de l’historique des parties. L’ancienne adresse `/draft/adversaires` redirige vers ce nouvel emplacement.
 
 ## Utilisation
 
 Les deux associations sont indépendantes et facultatives : une **partie → équipe adverse**, et une **partie → draft Drafter**. Une partie peut donc avoir les deux, une seule ou aucune de ces associations.
 
 1. Dans **Parties > Équipes**, créer une fiche adversaire avec son nom et, si utile, des notes de préparation. Cet écran présente ses champions et ses parties, sans formulaire Drafter.
-2. Lors de l’import d’une partie, choisir son **Équipe adverse (facultatif)** dans la liste des fiches enregistrées, ou utiliser **Nouvelle équipe**. Le choix peut aussi être modifié depuis le détail de la partie. Pour un scrim entier, ouvrir **Parties > Groupes**, puis choisir son **Équipe adverse du groupe**. Ce choix ne dépend pas de la présence d’une draft.
+2. Lors de l’import d’une partie, choisir son **Équipe adverse (facultatif)** dans la liste des fiches enregistrées, ou utiliser **Nouvelle équipe**. Le choix peut aussi être modifié depuis le détail de la partie. Pour un scrim entier, ouvrir **Infos du groupe** depuis le cadre de la séance dans **Parties**, puis choisir son **Équipe adverse du groupe**. Ce choix ne dépend pas de la présence d’une draft.
 3. Dans le bloc distinct **Draft de la partie**, coller si souhaité un lien `https://drafter.lol/draft/…?game=2`, laisser charger les picks et bans disponibles et choisir le côté de notre équipe.
 4. Enregistrer le lien Drafter. Cette action ne crée ni ne sélectionne une fiche adverse. Les noms affichés dans Drafter restent les noms de la source, sans devenir automatiquement des équipes NXT5.
 
@@ -31,11 +31,12 @@ Une partie peut avoir une draft liée et une draft ne peut être liée qu’à u
 
 Dans **Parties → Équipes**, chercher un adversaire par son nom, puis ouvrir sa fiche. L’annuaire garde la recherche et le tri au retour. Un lien direct peut préciser l’équipe NXT5 avec le paramètre `team`. En son absence, la fiche s’ouvre dans l’équipe active.
 
-- **À retenir** présente le bilan contre l’adversaire, les champions joués ou bannis au moins deux fois (jusqu’à deux par catégorie), la dernière partie et les notes du staff. La date de référence peut être celle de l’import lorsque la date de jeu manque.
-- **Parties** présente cinq rencontres par page, de la plus récente à la plus ancienne. Chaque ligne affiche notre résultat, la date et la composition adverse disponible. Ouvrir une ligne mène à la partie. « Champions joués » permet de filtrer par champion. « Groupes » ouvre les groupes rattachés.
-- **Drafts** montre jusqu’à deux bans répétés et cinq drafts liées par page. Les portraits de chaque ligne représentent les picks adverses. Ouvrir la ligne affiche le tableau complet. « Bans adverses » ouvre le classement de tous les bans, « Picks non confirmés » celui des picks de draft dont la composition jouée reste inconnue. Chaque classement précise combien de parties sont documentées et inclut les apparitions uniques. Les égalités sont triées par nom.
+- **Bans** ouvre deux classements, **Leurs bans** et **Nos bans**. Le nombre à côté du champion indique dans combien de parties ce camp l’a banni. Sélectionner un champion affiche ces parties, leurs dates et leurs résultats. Chaque camp indique combien de rencontres ont des bans documentés et si des relevés sont partiels.
+- **Parties** présente cinq rencontres par page. Chaque ligne donne la date, notre résultat et la composition adverse disponible. Les cadres de séance sont ceux de l’historique **Parties**. **Infos du groupe** ouvre la séance. Une partie commune à plusieurs groupes apparaît une fois. **Champions joués** permet de filtrer sur un champion.
+- **Joueurs** présente les joueurs rencontrés avec cette équipe, leurs postes, leurs champions joués et leur dernière date de jeu connue. Ouvrir un joueur affiche ses rencontres datées et donne accès à chaque partie.
+- **Drafts** réunit les drafts liées. Les portraits représentent les picks adverses. Ouvrir une ligne permet de revoir son tableau. **Picks non confirmés** rassemble les picks de draft lorsque la composition jouée est incomplète.
 
-La fiche réunit uniquement les parties auxquelles cette équipe a été explicitement associée. Les champions des participants adverses sont prioritaires. Si cette composition est incomplète, la draft de la partie peut fournir une composition de remplacement, présentée comme issue d’une draft. Chaque partie n’est comptée qu’une fois. Les bans proviennent uniquement des drafts actuellement liées à ces parties, avec une couverture indiquant les données exploitables.
+La fiche utilise les parties explicitement rattachées à l’adversaire. Quand la date de jeu manque, la date d’import porte la mention **Importée le**. Le classement des bans retient, pour chaque camp et chaque partie, la source la plus complète entre l’import de partie et sa draft liée. Un même champion compte une fois par camp et par partie. Un emplacement inconnu reste distinct d’un ban passé.
 
 Changer ou retirer l’équipe adverse d’une partie déplace ou retire ses observations de la fiche, tout en conservant son lien Drafter. Retirer son Drafter ne retire pas son équipe adverse. Les anciennes drafts détachées restent consultables dans Analyses, sans être attribuées à une équipe d’après leur seul nom.
 
@@ -51,7 +52,7 @@ Les imports historiques affichent une chronologie si leur instantané contient l
 
 Dans le détail d’un groupe, le propriétaire ou le staff choisit une fiche adverse existante, ou en crée une, puis enregistre le lien. Le groupe conserve `opponent_id` ; toutes ses parties sont associées à cet adversaire dans la même transaction. Les parties ajoutées plus tard au groupe héritent de cette association. Plusieurs groupes et scrims distincts peuvent partager une même équipe adverse, sans fusionner leurs noms ou leurs parties.
 
-Dans **Parties → Groupes**, chaque adversaire apparaît à côté des victoires et des défaites de notre équipe. Un bloc avec plusieurs adversaires détaille le bilan de chacun. Les parties dont le résultat ou l’adversaire manque restent identifiables. Ouvrir le nom d’un adversaire mène à sa fiche. Chaque fiche adverse présente les groupes correspondants et permet de les ouvrir. Les liens conservent aussi l’équipe NXT5 active. Les statistiques restent calculées à partir des parties uniques : une partie dans deux groupes n’est pas comptée deux fois.
+Dans **Parties**, les cadres identifient les séances dans l’historique. Chaque ligne ouvre la partie et **Infos du groupe** ouvre la séance. Dans la liste des groupes, chaque adversaire apparaît à côté des victoires et des défaites de notre équipe. Un bloc avec plusieurs adversaires détaille le bilan de chacun. Les parties dont le résultat ou l’adversaire manque restent identifiables. Ouvrir le nom d’un adversaire mène à sa fiche. Chaque fiche adverse présente les groupes correspondants et permet de les ouvrir. Les liens conservent aussi l’équipe NXT5 active. Les statistiques restent calculées à partir des parties uniques : une partie dans deux groupes n’est pas comptée deux fois.
 
 Une partie appartenant à plusieurs groupes liés doit avoir le même adversaire dans chacun. Une association incompatible renvoie un conflit sans modification partielle. Dans sa fiche, une partie dont l’adversaire dépend d’un groupe renvoie vers les groupes concernés pour modifier le lien. Retirer le lien d’un groupe, retirer une partie du groupe ou supprimer le groupe conserve les équipes déjà associées aux parties. Le créateur peut toujours modifier le nom et la description ; changer les parties d’un groupe lié requiert le propriétaire ou le staff.
 

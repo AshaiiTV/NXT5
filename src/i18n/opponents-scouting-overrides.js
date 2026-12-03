@@ -1,5 +1,13 @@
 // Compact scouting controls and observed results in opponent dossiers.
 export const en = {
+  "Leurs bans": "Their bans",
+  "1 relevé partiel": "1 partial record",
+  "{0} relevés partiels": "{0} partial records",
+  "Bans non renseignés.": "No bans recorded.",
+  "Aucun champion banni identifié.": "No banned champion identified.",
+  "Retour aux bans": "Back to bans",
+  "{0} · Voir la partie avec ce ban": "{0} · View the game with this ban",
+  "{0} · Voir les {1} parties avec ce ban": "{0} · View the {1} games with this ban",
   "Picks adverses": "Opponent picks",
   "Manche {0}": "Game {0}",
   "Incomplets": "Incomplete",
@@ -71,6 +79,14 @@ export const en = {
 };
 
 export const es = {
+  "Leurs bans": "Sus bloqueos",
+  "1 relevé partiel": "1 registro parcial",
+  "{0} relevés partiels": "{0} registros parciales",
+  "Bans non renseignés.": "Bloqueos sin registrar.",
+  "Aucun champion banni identifié.": "Ningún campeón bloqueado identificado.",
+  "Retour aux bans": "Volver a los bloqueos",
+  "{0} · Voir la partie avec ce ban": "{0} · Ver la partida con este bloqueo",
+  "{0} · Voir les {1} parties avec ce ban": "{0} · Ver las {1} partidas con este bloqueo",
   "Picks adverses": "Picks rivales",
   "Manche {0}": "Partida {0}",
   "Incomplets": "Incompletos",

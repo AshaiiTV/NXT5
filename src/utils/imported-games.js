@@ -63,7 +63,7 @@ function searchableDates(match) {
   });
 }
 
-function searchableText(match, categoryNames) {
+function searchableText(match, categoryNames, memberships) {
   const participants = (match.participants || []).flatMap((row) => [
     row.summoner_name, row.riot_id, row.player_name, row.champion, row.role,
     row.raw?.summonerName, row.raw?.riotIdGameName, row.raw?.riotIdTagline,
@@ -73,7 +73,8 @@ function searchableText(match, categoryNames) {
   const resultAliases = resultSearchAliases.find((aliases) => aliases.includes(normalize(match.result).trim())) || [];
   // Read only searchable metadata, never stringify potentially large raw timelines.
   return normalize([
-    matchDisplayName(match), match.title, match.label, match.game_id, match.opponent,
+    matchDisplayName(match), match.title, match.label, match.game_id, match.opponent, match.opponent_name,
+    ...(memberships || []).flatMap(({ archive }) => [archive.name, archive.opponent_name]),
     match.result, match.duration, match.patch, match.side,
     match.created_by_name, match.created_by_account,
     match.raw?.nxt5Label, match.raw?.label, match.raw?.opponent,
@@ -86,7 +87,7 @@ function searchableText(match, categoryNames) {
 }
 
 /** Filter the loaded history; sort copies only and keep unknown values last. */
-export function filterImportedGames(matches = [], { query = "", result = "", review = "", side = "", category = "", sort = "newest" } = {}, categories = []) {
+export function filterImportedGames(matches = [], { query = "", result = "", review = "", side = "", category = "", sort = "newest" } = {}, categories = [], membershipsByMatch) {
   const words = normalize(query).trim().split(/\s+/).filter(Boolean);
   const categoryNames = new Map(categories.map((category) => [String(category.id), category.name]));
   const categoryId = String(category ?? "").trim();
@@ -105,7 +106,7 @@ export function filterImportedGames(matches = [], { query = "", result = "", rev
       if (review && reviewStatus !== review) return false;
       if (side && importedGameSide(match) !== side) return false;
       if (!words.length) return true;
-      const text = searchableText(match, categoryNames);
+      const text = searchableText(match, categoryNames, membershipsByMatch?.get(match.id));
       return words.every((word) => text.includes(word));
     })
     .map((entry) => ({ ...entry, value: valueForMatch(entry.match) }))

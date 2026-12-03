@@ -159,7 +159,8 @@ describe("opponent game dossiers", () => {
     expect(renderedText()).toContain("Lecture seule");
     await click("OPIF");
     expect(button("Ajouter un adversaire")).toBeUndefined();
-    expect(text(tab("Parties"))).toBe("Parties1"); expect(renderedText()).toContain("Scrim OPIF");
+    expect(text(tab("Parties"))).toBe("Parties1");
+    expect(renderer.root.findByProps({ className: "opponent-last-meeting" }).props.title).toBe("Scrim OPIF");
     expect(text(metric("Notre bilan"))).toContain("1 victoire");
     await selectTab("Parties");
     expect(text(renderer.root.findByProps({ "data-result": "win" }))).toBe("Victoire");
@@ -179,9 +180,12 @@ describe("opponent game dossiers", () => {
     await selectTab("Drafts");
     expect(renderedText()).not.toContain("Picks non confirmés");
     expect(renderedText()).not.toContain("Yunara"); expect(renderedText()).not.toContain("Lux");
-    await click("Bans adverses");
-    const bans = renderer.root.findAllByType("section").find((node) => node.props.className === "opponents-frequency" && text(node).startsWith("Bans adverses"));
-    expect(text(bans)).toContain("Aucun relevé de bans complet."); expect(text(bans)).not.toContain("Diana");
+    await selectTab("Bans");
+    const enemyBans = text(renderer.root.findByProps({ "data-camp": "enemy" }));
+    expect(enemyBans).toContain("1 relevé partiel");
+    expect(enemyBans).toContain("Diana×1");
+    expect(enemyBans).not.toContain("Lux");
+    expect(text(renderer.root.findByProps({ "data-camp": "ally" }))).toContain("Jhin×1");
   });
 
   it("labels linked draft fallback as picks, not confirmed played champions", async () => {
@@ -343,7 +347,8 @@ describe("opponent game dossiers", () => {
     mockApi({ list: () => ++calls === 2 ? Promise.reject(Object.assign(new Error("Actualisation indisponible."), { status: 503 })) : Promise.resolve({ ...list, opponentMatches: [played] }) });
     await mount(); await click("OPIF"); await selectTab("Parties");
     await update({ refreshRevision: 1 });
-    expect(dossierName()).toBe("OPIF"); expect(renderedText()).toContain("Scrim OPIF");
+    expect(dossierName()).toBe("OPIF");
+    expect(renderer.root.findByProps({ className: "opponent-last-meeting" }).props.title).toBe("Scrim OPIF");
     expect(tab("Parties").props["aria-selected"]).toBe(true);
     expect(renderer.root.findAllByProps({ role: "alert" }).some((node) => text(node).includes("Actualisation indisponible."))).toBe(true);
     await click("Réessayer");
@@ -415,7 +420,8 @@ describe("opponent game dossiers", () => {
     await act(async () => refreshed.resolve({ ...list, opponentMatches: [played] }));
     expect(text(tab("Parties"))).toBe("Parties1");
     await act(async () => stale.resolve({ ...list, opponents: [] }));
-    expect(dossierName()).toBe("OPIF"); expect(renderedText()).toContain("Scrim OPIF");
+    expect(dossierName()).toBe("OPIF");
+    expect(renderer.root.findByProps({ className: "opponent-last-meeting" }).props.title).toBe("Scrim OPIF");
   });
 
   it("opens an opponent from a group link and lists all its groups without counting games twice", async () => {
@@ -491,12 +497,12 @@ describe("opponent game dossiers", () => {
     expect(directoryDescription("Alpha")).toContain("Date non renseignée");
   });
 
-  it("keeps the overview concise and mounts only the active accessible tab panel", async () => {
+  it("opens on bans and mounts only the active accessible tab panel", async () => {
     const matches = Array.from({ length: 4 }, (_, index) => ({ ...played, id: `match-${index}`, gameId: `EUW1_${index}`, label: `Rencontre ${index + 1}`, date: `2026-10-${String(9 + index).padStart(2, "0")}T12:00:00Z` }));
     mockApi({ list: { ...list, opponentMatches: matches } }); await mount(); await click("OPIF");
-    expect(renderer.root.findAllByProps({ role: "tab" })).toHaveLength(3);
+    expect(renderer.root.findAllByProps({ role: "tab" })).toHaveLength(4);
     expect(renderer.root.findByProps({ role: "tablist" }).props["aria-label"]).toBe("Contenu de la fiche adverse");
-    expect(tab("À retenir").props["aria-selected"]).toBe(true);
+    expect(tab("Bans").props["aria-selected"]).toBe(true);
     expect(renderedText()).not.toContain("Rencontre 1");
     expect(renderer.root.findAllByProps({ className: "opponent-meeting-lineup" })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ className: "opponent-draft-library" })).toHaveLength(0);
@@ -515,7 +521,12 @@ describe("opponent game dossiers", () => {
     expect(tab("Parties").props["aria-controls"]).toBe(panel.props.id);
     const preventDefault = vi.fn();
     act(() => tab("Parties").props.onKeyDown({ key: "ArrowRight", preventDefault }));
-    expect(preventDefault).toHaveBeenCalledOnce(); expect(tab("Drafts").props["aria-selected"]).toBe(true);
+    expect(preventDefault).toHaveBeenCalledOnce();
+    expect(tab("Joueurs").props["aria-selected"]).toBe(true);
+    expect(renderedText()).toContain("Aucun joueur adverse identifié");
+    expect(renderer.root.findByProps({ role: "tabpanel" }).props["aria-labelledby"]).toBe(tab("Joueurs").props.id);
+    act(() => tab("Joueurs").props.onKeyDown({ key: "ArrowRight", preventDefault }));
+    expect(tab("Drafts").props["aria-selected"]).toBe(true);
     expect(tab("Drafts").props.tabIndex).toBe(0); expect(tab("Parties").props.tabIndex).toBe(-1);
     panel = renderer.root.findByProps({ role: "tabpanel" });
     expect(panel.props["aria-labelledby"]).toBe(tab("Drafts").props.id);

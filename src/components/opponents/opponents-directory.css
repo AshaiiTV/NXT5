@@ -10,7 +10,7 @@
 .opponent-groups h3 > span { margin-inline-start: 4px; color: var(--nxt5-text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; }
 .opponent-history h3, .opponent-groups h3, .opponent-draft-library h3 { font-size: 20px; font-weight: 700; }
 .opponent-match-list { list-style: none; padding: 0; margin: 0; }
-.opponent-match-list > li, .opponent-draft-library li { border-top: 1px solid var(--nxt5-border); }
+.opponent-match-list > li:not(.ig-group-frame), .opponent-draft-library li { border-top: 1px solid var(--nxt5-border); }
 .opponent-draft-row { width: 100%; text-align: start; color: var(--nxt5-text); }
 .opponent-draft-row > strong { grid-area: name; }
 .opponent-draft-row > .opponent-history-lineup { grid-area: lineup; }

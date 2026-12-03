@@ -14,14 +14,14 @@ export const GUIDE_SECTIONS = [
   {
     id: "opponents", label: "Équipes adverses", icon: Users,
     title: "Lire la fiche d’un adversaire",
-    intro: "Choisis un adversaire pour voir votre bilan, la dernière partie et ses champions récurrents.",
+    intro: "Retrouve les bans, les rencontres et les joueurs de chaque équipe adverse.",
     path: "/games?view=teams", action: "Ouvrir les équipes adverses",
     steps: [
       "Dans Parties > Équipes, recherche un adversaire par son nom et ouvre sa fiche. Le staff peut ajouter une équipe et des notes.",
-      "« À retenir » montre jusqu’à deux champions joués et deux bans observés au moins deux fois, ainsi que les notes du staff.",
-      "Dans Parties, lis le résultat et la composition adverse de chaque rencontre. Ouvre « Champions joués » pour filtrer par champion.",
-      "Dans Drafts, les portraits montrent les picks adverses. Choisis une draft pour la revoir, ou « Bans adverses » pour voir leur fréquence.",
-      "Chaque partie compte une fois. Les champions joués proviennent des compositions complètes. Une draft compte pour les bans si ses cinq bans adverses sont renseignés ou passés. Les égalités sont triées par nom.",
+      "Dans Bans, compare Leurs bans et Nos bans. Choisis un champion pour retrouver les parties où ce camp l’a banni.",
+      "Dans Parties, repère la date et le résultat. Ouvre une partie ou choisis Infos du groupe sur le cadre de la séance.",
+      "Dans Joueurs, choisis un profil pour voir ses champions, ses postes et ses parties datées.",
+      "Dans Drafts, choisis une rencontre pour revoir les picks et les bans sur le tableau de draft.",
       "Pour rattacher un résultat à la fiche, le staff choisit l’équipe adverse pendant l’import, dans la partie ou dans son groupe.",
     ],
   },
@@ -39,7 +39,7 @@ export const GUIDE_SECTIONS = [
       "Si la lecture échoue, vérifier que le lien est public et la draft terminée. Un aperçu expiré doit être vérifié à nouveau avant l’enregistrement.",
     ],
   },
-  { id: "statistics", label: "Lire une partie", icon: BarChart3, title: "Lire le bilan d’une partie", intro: "Le résumé réunit les débriefs enregistrés, les compositions, les objectifs et les moments clés de la partie.", path: "/games", action: "Ouvrir les parties", steps: ["Dans Parties, rechercher puis ouvrir la partie à revoir. Les groupes réunissent les parties d’une même séance.", "Dans Résumé, ouvrir un débrief enregistré ou parcourir la courbe d’or, la carte des éliminations et les moments clés.", "Sur la carte, filtrer par équipe ; dans les moments clés, choisir une phase. Ouvrir Comment lire ces données pour comprendre les repères.", "Utiliser Face-à-face pour comparer les joueurs et Drafting pour consulter les choix de champions.", "Pour écrire sur cette partie, ouvrir Notes puis Nouvelle note."] },
+  { id: "statistics", label: "Lire une partie", icon: BarChart3, title: "Lire le bilan d’une partie", intro: "Le résumé réunit les débriefs enregistrés, les compositions, les objectifs et les moments clés de la partie.", path: "/games", action: "Ouvrir les parties", steps: ["Dans Parties, ouvre une partie pour la revoir ou choisis Infos du groupe sur le cadre de la séance pour lire son bilan.", "Dans Résumé, ouvrir un débrief enregistré ou parcourir la courbe d’or, la carte des éliminations et les moments clés.", "Sur la carte, filtrer par équipe ; dans les moments clés, choisir une phase. Ouvrir Comment lire ces données pour comprendre les repères.", "Utiliser Face-à-face pour comparer les joueurs et Drafting pour consulter les choix de champions.", "Pour écrire sur cette partie, ouvrir Notes puis Nouvelle note."] },
   { id: "reviews", label: "Notes", icon: FileText, title: "Garder les décisions de l’équipe", intro: "Notes conserve les observations et décisions rédigées par l’équipe. Les chiffres et moments de jeu restent dans Parties.", path: "/notes", action: "Ouvrir les notes", steps: ["Depuis une partie, ouvrir l’onglet Notes puis Nouvelle note. Depuis le menu d’équipe, ouvrir Notes pour écrire sans partie liée.", "Donner un titre à la note, écrire un fait à retenir et une action à essayer, puis enregistrer.", "Associer une ou plusieurs parties si cela aide à retrouver le contexte. Les liens ouvrent leur bilan dans Parties.", "Selon tes droits, modifier ou supprimer une note existante.", "Revenir aux parties et aux séances suivantes pour vérifier l’évolution du point travaillé."] },
   { id: "trends", label: "Analyses", icon: Activity, title: "Repérer ce qui revient dans vos parties", intro: "Analyses compare plusieurs parties. Une répétition peut donner une piste de travail ; elle ne suffit pas à expliquer une action isolée.", path: "/tendances", action: "Ouvrir les analyses", steps: ["Choisir une période et une catégorie de parties comparables.", "Vérifier combien de parties sont analysées avant de lire le taux de victoire.", "Ouvrir Statistiques pour comparer les joueurs en vision, combat, farm et économie.", "Ouvrir Style de jeu pour lire les habitudes collectives, vérifier leurs parties sources et choisir une piste de travail.", "Repérer les écarts qui reviennent selon les rôles et les moments de jeu.", "Rouvrir les parties concernées pour vérifier l’observation.", "Ouvrir Drafts & bans pour étudier les drafts Drafter enregistrées. Cette rubrique possède ses propres filtres d’adversaire, de camp et de liaison aux parties."] },
   {
