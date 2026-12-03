@@ -1,7 +1,7 @@
 import { publicDrafterLink } from '../../../shared/drafter-link.js';
 import { canonicalChampion, championNameKey } from '../../../shared/champions.js';
 import { sql } from './db';
-import championIds from '../../../shared/riot-champion-ids.json';
+import { championById, matchBans } from './match-bans';
 import { fetchRiotMatch, isRiotConfigured, getChampionDataMap } from './riot';
 
 type Five<T> = [T, T, T, T, T];
@@ -38,20 +38,6 @@ export type DrafterSnapshot = {
 
 const selections: Selection[] = ['bluePicks', 'redPicks', 'blueBans', 'redBans'];
 const sides: Side[] = ['blue', 'red'];
-// Riot Data Dragon 16.23.1. New champions are resolved through the live catalogue.
-const championById = new Map<number, string>(championIds.map(([key, id]) => [Number(key), String(id)]));
-function banId(ban: any): number | null {
-  const raw = typeof ban === 'object' ? ban?.championId : ban;
-  if (typeof raw !== 'number' && !(typeof raw === 'string' && /^-?\d+$/.test(raw))) return null;
-  const id = Number(raw);
-  return Number.isSafeInteger(id) && (id > 0 || id === -1) ? id : null;
-}
-function matchBans(teams: any, sideId: number): (number | null)[] {
-  if (!Array.isArray(teams)) return [];
-  const rows = teams.filter(team => Number(team?.teamId) === sideId);
-  if (rows.length !== 1 || !Array.isArray(rows[0].bans) || rows[0].bans.length > 5) return [];
-  return rows[0].bans.map(banId);
-}
 function knownCount(ids: (number | null)[]) { return ids.filter(id => id !== null).length; }
 
 function failure(message: string, code = 'INVALID_DRAFT_SELECTIONS', status = 400) {

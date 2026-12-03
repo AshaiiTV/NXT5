@@ -24,6 +24,20 @@ describe("imported game search", () => {
     expect(ids([example], { query }, categories)).toEqual(["one"]);
   });
 
+  it("finds the linked opponent and all group names while preserving a single chronological row per match", () => {
+    const first = game("one", { game_date: "2026-12-02", opponent_name: "Étoile" });
+    const second = game("two", { game_date: "2026-12-01", opponent: "Manche 2" });
+    const third = game("three", { game_date: "2026-12-03" });
+    const series = { archive: { name: "Scrim du soir", opponent_name: "Étoile" } };
+    const cup = { archive: { name: "Coupe régionale" } };
+    const groups = new Map([["one", [cup, series]], ["two", [series]]]);
+    const matches = [second, third, first];
+    expect(filterImportedGames(matches, { query: "etoile SCRIM" }, [], groups)).toEqual([first, second]);
+    expect(filterImportedGames(matches, { query: "regionale soir" }, [], groups)).toEqual([first]);
+    expect(filterImportedGames(matches, { query: "regionale" })).toEqual([]);
+    expect(filterImportedGames(matches, { query: "etoile" })).toEqual([first]);
+  });
+
   it("searches both legacy and multi-category names", () => {
     expect(ids([example], { query: "entrainement regionale" }, categories)).toEqual(["one"]);
     expect(ids([example], { query: "regionale" }, [])).toEqual([]);

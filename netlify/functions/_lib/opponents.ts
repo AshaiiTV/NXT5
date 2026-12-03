@@ -2,8 +2,11 @@ import crypto from 'node:crypto';
 import { sql } from './db';
 import { assertSessionSecret } from './auth';
 import { TEAM_STAFF_ROLES } from './teams';
+import { recordedMatchBans } from './match-bans';
 import type { DrafterSnapshot } from './drafter-import';
 import { canonicalChampion } from '../../../shared/champions.js';
+import { completeRiotId } from '../../../shared/riot-id.js';
+import { canonicalRole } from '../../../shared/roles.js';
 import type { NeonQueryFunctionInTransaction } from '@neondatabase/serverless';
 
 export const OPPONENTS_SCHEMA_VERSION = 'opponents-drafts-20261012-v1';
@@ -212,9 +215,11 @@ export async function listOpponents(teamId: string) {
     sql`select id, name, notes, created_at from team_opponents where team_id = ${teamId} order by name, id limit ${OPPONENT_LIMITS.opponents + 1}`,
     listDraftPage(teamId),
     sql`select m.id, m.opponent_id, m.game_id, m.opponent, m.result, m.created_at,
-        left(m.raw->>'nxt5Label', 200) as label, m.raw->'info'->>'gameCreation' as game_creation,
-        (select jsonb_agg(p.champion order by p.role, p.id) from match_participants p
-          where p.match_id = m.id and p.team_key = 'ENEMY') as enemy_champions
+        m.side, m.raw #> '{info,teams}' as ban_teams,
+        left(m.raw->>'nxt5Label', 200) as label, nxt5_match_started_at(m.raw) as played_at,
+        (select jsonb_agg(jsonb_build_object('champion', p.champion, 'role', p.role,
+            'name', p.summoner_name, 'riotId', p.riot_id, 'puuid', p.raw->>'puuid') order by p.role, p.id)
+          from match_participants p where p.match_id = m.id and p.team_key = 'ENEMY') as enemy_participants
       from matches m where m.team_id = ${teamId} and m.opponent_id is not null
       order by m.created_at desc, m.id desc limit ${OPPONENT_LIMITS.opponentMatches + 1}`,
     sql`select id, name, opponent_id, match_ids, updated_at from match_archives
@@ -226,22 +231,39 @@ export async function listOpponents(teamId: string) {
     || matches.length > OPPONENT_LIMITS.opponentMatches || groups.length > OPPONENT_LIMITS.opponentGroups) {
     throw failure('La limite de ce prototype est dépassée. Contacte le staff NXT5.', 409, 'OPPONENT_LIMIT_REACHED');
   }
-  return { opponents: opponents.map(opponentView), ...draftPage, opponentMatches: matches.map(opponentMatchView),
+  return { opponents: opponents.map(opponentView), ...draftPage, opponentMatches: matches.map(row => opponentMatchView(row, teamId)),
     opponentGroups: groups.map(row => ({ id: row.id, name: row.name, opponentId: row.opponent_id,
       matchIds: row.match_ids, updatedAt: new Date(row.updated_at).toISOString() })), limits: OPPONENT_LIMITS };
 }
 
-function opponentMatchView(row) {
-  const champions: unknown[] = Array.isArray(row.enemy_champions) ? row.enemy_champions : [];
-  const picks = champions.map(value => typeof value === 'string' && value.length <= 48
-    ? canonicalChampion(value) : '').filter(value => value && !/^(none|null|unknown|undefined|0)$/i.test(value));
-  const enemyPicks = [...new Set(picks)];
-  const gameCreation = Number(row.game_creation);
-  const gameDate = Number.isFinite(gameCreation) && gameCreation > 0 ? new Date(gameCreation) : null;
-  return { id: row.id, opponentId: row.opponent_id, gameId: row.game_id,
+function gameChampion(value: unknown) {
+  const champion = typeof value === 'string' && value.length <= 48 ? canonicalChampion(value) : '';
+  return /^(none|null|unknown|undefined|0)$/i.test(champion) ? '' : champion;
+}
+
+function playerName(value: unknown) {
+  const name = typeof value === 'string' ? value.trim() : '';
+  return name.length <= 32 && !/^(unknown|inconnu|joueur (inconnu|supprimé)|deleted player|null|undefined)$/i.test(name)
+    && !/[\u0000-\u001f\u007f#]/.test(name) ? name : '';
+}
+
+function opponentMatchView(row, teamId: string) {
+  const participants: Record<string, unknown>[] = Array.isArray(row.enemy_participants) ? row.enemy_participants : [];
+  const enemyPlayers = participants.flatMap(player => {
+    const tagged = completeRiotId(player.riotId) ? String(player.riotId).trim() : '';
+    const name = playerName(tagged.split('#')[0]) || playerName(player.name) || playerName(player.riotId);
+    if (!name) return [];
+    const riotId = tagged && playerName(tagged.split('#')[0]) ? tagged : '';
+    // A private key scoped to this dossier identifies renamed players across matches.
+    const puuid = typeof player.puuid === 'string' && /^(?:[a-zA-Z0-9_-]{40,100}|[a-f0-9-]{36})$/.test(player.puuid) ? player.puuid : '';
+    const playerKey = puuid ? crypto.createHmac('sha256', secret()).update(JSON.stringify(['opponent-player', teamId, row.opponent_id, puuid])).digest('base64url') : '';
+    return [{ name, riotId, playerKey, role: canonicalRole(player.role), champion: gameChampion(player.champion) }];
+  });
+  const enemyPicks = [...new Set(participants.map(player => gameChampion(player.champion)).filter(Boolean))];
+  return { id: row.id, opponentId: row.opponent_id, gameId: row.game_id, recordedBans: recordedMatchBans(row.ban_teams, row.side),
     label: row.label?.trim() || row.opponent?.trim() || row.game_id,
-    date: gameDate && Number.isFinite(gameDate.getTime()) ? gameDate.toISOString() : new Date(row.created_at).toISOString(),
-    result: row.result, enemyPicks, enemyPicksComplete: champions.length === 5 && enemyPicks.length === 5 };
+    date: new Date(row.played_at ?? row.created_at).toISOString(), dateSource: row.played_at ? 'played' : 'imported',
+    result: row.result, enemyPlayers, enemyPicks, enemyPicksComplete: participants.length === 5 && enemyPicks.length === 5 };
 }
 
 export async function getMatchDraft(teamId: string, matchId: string) {

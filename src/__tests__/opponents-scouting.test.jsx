@@ -193,25 +193,21 @@ describe("opponent scouting shortcuts", () => {
     expect(button("Tous les champions")).toBeUndefined();
   });
 
-  it("highlights only repeated picks, caps the summary at two and preserves the other observations", async () => {
+  it("lists repeated and one-off played champions with their correct denominator", async () => {
     const partialRepeat = ["Ornn", "Viego", "Ahri", "Jinx", "Nami"];
     await mount(collection({ opponentMatches: [
       game("first", "aegis", "2026-10-02"),
       game("second", "aegis", "2026-10-03", { enemyPicks: partialRepeat }),
       game("third", "aegis", "2026-10-04", { enemyPicks: ["Poppy", "Rell", "Syndra", "Xayah", "Pyke"] }),
     ] }), { opponentId: "aegis" });
-    const picksList = frequency("Champions joués");
-    const takeaway = content(picksList.findByProps({ className: "opponent-takeaway" }));
-    expect(takeaway).toMatch(/3 compositions connues/);
-    expect(takeaway).toMatch(/joué Jinx et Nami 2 fois chacun/);
-    expect(takeaway).not.toContain("Viego");
-    const summary = picksList.children.find((node) => node.type === "ul");
-    expect(summary.findAllByType("strong").map(content)).toEqual(["2 / 3", "2 / 3"]);
-    expect(summary.findAllByType("button").map((node) => node.props["aria-label"])).toEqual(["Voir les parties avec Jinx", "Voir les parties avec Nami"]);
-    expect(renderer.root.findAllByType("details")).toHaveLength(0);
+    expect(tab("Bans").props["aria-selected"]).toBe(true);
+    expect(frequency("Champions joués")).toBeUndefined();
     await selectTab("Parties");
     await click("Champions joués");
     const allPlayed = frequency("Champions joués");
+    expect(allPlayed.findAllByType("button").slice(0, 3).map(node => node.props["aria-label"])).toEqual([
+      "Voir les parties avec Jinx", "Voir les parties avec Nami", "Voir les parties avec Viego",
+    ]);
     expect(content(allPlayed)).toContain("Viego2 / 3");
     expect(content(allPlayed)).toContain("Gnar1 / 3");
     expect(content(allPlayed)).toContain("3/3 parties documentées");
@@ -236,31 +232,28 @@ describe("opponent scouting shortcuts", () => {
       } },
     ];
     await mount(collection({ opponentMatches: matches, drafts }), { opponentId: "aegis" });
-    const played = content(frequency("Champions joués").findByProps({ className: "opponent-takeaway" }));
-    const banned = content(frequency("Bans adverses").findByProps({ className: "opponent-takeaway" }));
-    expect(played).toMatch(/joué Jinx.*3 des 4 compositions connues/);
-    expect(played).not.toMatch(/Nami|Viego/);
-    expect(banned).toMatch(/banni Zed.*les 2 drafts/);
-    expect(banned).not.toContain("Ashe");
+    const theirBans = renderer.root.findByProps({ "data-camp": "enemy" });
+    const ours = renderer.root.findByProps({ "data-camp": "ally" });
+    expect(content(theirBans)).toContain("2/5 parties documentées");
+    expect(content(theirBans)).toContain("Zed×2");
+    expect(content(theirBans)).not.toContain("Ashe");
+    expect(content(ours)).toContain("Ashe×2");
+    expect(content(ours)).not.toContain("Zed");
     await selectTab("Parties");
     await click("Champions joués");
-    expect(content(frequency("Champions joués"))).toContain("4/5 parties documentées");
-    expect(frequency("Bans adverses")).toBeUndefined();
+    const played = content(frequency("Champions joués"));
+    expect(played).toContain("4/5 parties documentées");
+    expect(played).toContain("Jinx3 / 4");
+    expect(played).toContain("Nami2 / 4");
     await selectTab("Drafts");
-    const repeatedBans = renderer.root.findByProps({ "aria-label": "Bans répétés" });
-    expect(repeatedBans.findAllByType("li")).toHaveLength(1);
-    expect(content(repeatedBans)).toContain("Zed2/2");
-    expect(content(repeatedBans)).toContain("2 sur 2 drafts documentées");
-    expect(frequency("Bans adverses")).toBeUndefined();
-    await click("Bans adverses");
-    expect(content(frequency("Bans adverses"))).toContain("2/5 parties documentées");
-    expect(frequency("Champions joués")).toBeUndefined();
+    expect(renderer.root.findAllByProps({ className: "opponent-draft-row" })).toHaveLength(2);
+    expect(renderer.root.findAllByProps({ "data-camp": "enemy" })).toHaveLength(0);
     expect(renderer.root.findAllByType("details")).toHaveLength(0);
   });
 
-  it("keeps single sightings out of the takeaway", async () => {
+  it("keeps single sightings available in the played champions list", async () => {
     await mount(collection({ opponentMatches: [game("only", "aegis", "2026-10-02")] }), { opponentId: "aegis" });
-    expect(renderer.root.findAllByProps({ className: "opponent-takeaway" })).toHaveLength(0);
+    expect(content(renderer.root.findByProps({ "data-camp": "enemy" }))).toContain("Bans non renseignés.");
     expect(championButton("Champions joués", "Jinx")).toBeUndefined();
     await selectTab("Parties");
     await click("Champions joués");
@@ -342,11 +335,11 @@ describe("opponent scouting shortcuts", () => {
     await selectTab("Parties");
     await chooseChampion("Champions joués", "Jinx");
     expect(historyMatchIds()).toEqual(["a1"]);
-    await selectTab("Drafts");
-    await click("Bans adverses");
-    expect(content(frequency("Bans adverses"))).toContain("Zed1 / 1");
+    await selectTab("Bans");
+    expect(content(renderer.root.findByProps({ "data-camp": "enemy" }))).toContain("Zed×1");
+    expect(button("Zed · Voir la partie avec ce ban")).toBeDefined();
     expect(button("Voir les parties avec Zed")).toBeUndefined();
-    await click("Retour aux drafts");
+    await selectTab("Drafts");
     await chooseChampion("Picks non confirmés", "Jinx");
     expect(historyMatchIds()).toEqual(["a3"]);
     expect(content(history())).toContain("Picks non confirmés");

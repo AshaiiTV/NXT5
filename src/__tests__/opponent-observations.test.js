@@ -93,3 +93,27 @@ describe('opponent game observations', () => {
     expect(result.bans.every(entry => entry.champion !== 'None' && entry.total === 1)).toBe(true);
   });
 });
+
+
+describe('bans by team in an opponent dossier', () => {
+  it('includes observed champions even in partial records, keeping complete, skipped and missing camps distinct', () => {
+    const recorded = { ally: ['Wukong', 'MonkeyKing', null], enemy: ['Poppy', 'Ahri', false, false, false] };
+    const second = { ...game, id: 'm2', gameId: 'second', recordedBans: { enemy: ['Poppy', null], ally: [] } };
+    const record = model([{ ...game, recordedBans: recorded }, second, { ...game, id: 'foreign', gameId: 'third', opponentId: 'elsewhere', recordedBans: recorded }]);
+    expect(record.banComparison.enemy).toEqual({ complete: 1, partial: 1, entries: [{ champion: 'Poppy', count: 2 }, { champion: 'Ahri', count: 1 }] });
+    expect(record.banComparison.ally).toEqual({ complete: 0, partial: 1, entries: [{ champion: 'MonkeyKing', count: 1 }] });
+    expect(record.observations.find(m => m.id === 'm2').banRecords.ally).toBeFalsy();
+    expect(model([{ ...game, recordedBans: { ally: Array(5).fill(false), enemy: Array(5).fill(null) } }]).banComparison)
+      .toEqual({ enemy: { complete: 0, partial: 0, entries: [] }, ally: { complete: 1, partial: 0, entries: [] } });
+  });
+
+  it('uses each linked draft camp independently and can restore records available only on a duplicated match', () => {
+    const record = model([{ ...game, enemyPicksComplete: false, recordedBans: { ally: ['Anivia', 'Kennen', 'Shen', 'Illaoi', 'Jax'], enemy: ['Zyra'] } },
+      { ...game, id: 'second-copy' }], [{ ...draft, allySide: 'red', snapshot: { ...draft.snapshot, blueBans: ['Aatrox', 'Ashe', 'Zilean', 'Varus', 'Xayah'], redBans: ['Ashe', null, null, null, null] } }]);
+    expect(record.total).toBe(1);
+    expect(record.observations[0].banRecords.ally.selected).toEqual(['Anivia', 'Kennen', 'Shen', 'Illaoi', 'Jax']);
+    expect(record.observations[0].banRecords.enemy.selected).toEqual(['Aatrox', 'Ashe', 'Zilean', 'Varus', 'Xayah']);
+    expect(record.banComparison.enemy.complete).toBe(1);
+    expect(record.banComparison.ally.complete).toBe(1);
+  });
+});
