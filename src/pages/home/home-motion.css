@@ -111,9 +111,7 @@
   padding: var(--hm-header-scrolled-height) var(--hm-outer-gutter) 20px;
   background: var(--nxt5-bg);
 }
-.hm-sticky::before {
-  /* Extend the waterline into the copy area using the existing unlettered landscape. */
-  content: "";
+.hm-waterline {
   position: relative;
   grid-area: 1 / 1 / 2 / -1;
   align-self: center;
@@ -121,14 +119,19 @@
   width: var(--hm-scene-width);
   aspect-ratio: 16 / 9;
   margin-left: calc(-1 * var(--hm-outer-gutter));
-  transform: translateY(3%);
+  pointer-events: none;
+}
+.hm-waterline::before {
+  /* The shore sits 3% lower within its frame, independent of the scroll transform. */
+  content: "";
+  position: absolute;
+  inset: 3% 0 -3%;
   background: url("/assets/brand/prisme/monolithe-horizon-1664.webp") center / 100% 100%;
   opacity: .52;
   mask-image:
     linear-gradient(to right, #000 20%, #000c 38%, transparent 64%),
     linear-gradient(to bottom, transparent, #000 35%, #000 79%, transparent 98%);
   mask-composite: intersect;
-  pointer-events: none;
 }
 .hm-signature-stage {
   position: relative;
@@ -299,7 +302,7 @@
 }
 @media (max-width: 700px), (max-width: 1050px) and (orientation: portrait) {
   .hm-journey { height: 195svh; }
-  .hm-sticky::before { display: none; }
+  .hm-waterline { display: none; }
   .hm-sticky {
     grid-template: minmax(0, .50fr) auto auto minmax(0, 1fr) auto / minmax(0,1fr);
     gap: clamp(12px, 2svh, 20px);
@@ -343,7 +346,7 @@
   .hm-hero-controls { gap: 6px; }
 }
 @media (max-height: 600px) and (min-width: 600px) {
-  .hm-sticky::before { display: block; }
+  .hm-waterline { display: block; }
   .hm-sticky { min-height: 365px; grid-template: minmax(0,1fr) auto / minmax(0,.92fr) minmax(0,1.08fr); gap: 16px; padding-bottom: 6px; }
   .hm-signature-stage { grid-area: 1 / 2; justify-self: end; width: 63vw; max-width: none; margin-right: calc(-1 * var(--hm-outer-gutter)); }
   .hm-intro { grid-area: 1 / 1; margin-top: 0; }

@@ -87,6 +87,7 @@ export default function HomeMotion({ navigate }) {
         if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
         context = gsap.context(() => {
+          const photograph = page.querySelector(".hm-signature-stage");
           const driver = { value: 0 };
           const timeline = gsap.timeline({
             defaults: { ease: "none" },
@@ -104,7 +105,7 @@ export default function HomeMotion({ navigate }) {
               value: 1,
               duration: 1,
               onUpdate: () => {
-                const fading = driver.value > 0.05;
+                const fading = driver.value > 0.10;
                 if (
                   fading &&
                   !introActions.inert &&
@@ -121,16 +122,15 @@ export default function HomeMotion({ navigate }) {
             },
             0,
           );
+          // Keep the photograph and its waterline aligned as the nearer text passes them.
           timeline.to(
-            ".hm-signature-stage",
-            { yPercent: -4, opacity: 0.22, duration: 0.55 },
-            0.16,
+            [photograph, page.querySelector(".hm-waterline")],
+            { y: () => -Math.min(48, photograph.offsetHeight * 0.09), duration: 0.60, ease: "power1.out" },
+            0,
           );
-          timeline.to(
-            ".hm-intro, .hm-scroll-cue",
-            { opacity: 0, y: -35, duration: 0.2 },
-            0.05,
-          );
+          timeline.to(".hm-intro", { yPercent: -42, duration: 0.36, ease: "power1.out" }, 0);
+          timeline.to(photograph, { opacity: 0.22, duration: 0.52 }, 0.19);
+          timeline.to(".hm-intro, .hm-scroll-cue", { opacity: 0, duration: 0.22 }, 0.10);
           timeline.fromTo(
             ".hm-manifesto-line",
             { yPercent: 108, opacity: 0 },
@@ -230,7 +230,9 @@ export default function HomeMotion({ navigate }) {
 
   function toggleMotion() {
     const page = pageRef.current;
-    const anchor = [
+    const hero = page.querySelector(".hm-journey");
+    const onIntro = hero.getBoundingClientRect().bottom > window.innerHeight * 0.55;
+    const anchor = !onIntro && [
       ...page.querySelectorAll(".ps-product, .ps-team, .ps-final, .nxt5-footer"),
     ].find((element) => {
       const bounds = element.getBoundingClientRect();
@@ -238,7 +240,7 @@ export default function HomeMotion({ navigate }) {
     });
     motionPositionRef.current = anchor
       ? { anchor, top: anchor.getBoundingClientRect().top }
-      : { anchor: page.querySelector(".hm-journey"), top: 0 };
+      : { anchor: hero, top: 0 };
     setPaused((value) => !value);
   }
 
@@ -282,6 +284,7 @@ export default function HomeMotion({ navigate }) {
       <main>
         <section id="accueil" className="hm-journey" aria-labelledby="home-title">
           <div className="hm-sticky">
+            <div className="hm-waterline" aria-hidden="true" />
             <LueurDouceScene animate={motionConfigured && !reduced} />
             <div className="hm-cinematic-shade" aria-hidden="true" />
             <div className="hm-intro">

@@ -407,7 +407,7 @@ Dans une salle, les onglets Draft, Historique et Salle restent sur une ligne, y 
 
 ### Accueil public
 
-`HomeMotion.jsx` et `home-motion.css` organisent le passage de Monolithe « Lueur Douce » à la présentation du produit au défilement. Le mouvement de la scène vient du film « Averse ». Le contrôle de mouvement et le lien pour passer l’introduction sont accessibles au clavier. La navigation porte la petite signature « Lueur Douce » et donne accès à la démonstration et à la connexion. « Créer mon espace » reste accessible sur l’image fixe comme pendant la lecture.
+`HomeMotion.jsx` et `home-motion.css` organisent le passage de Monolithe « Lueur Douce » à la présentation du produit au défilement. Le film « Averse » anime la pluie et le néon. Dès le début du défilement, le titre monte plus vite que la photographie. Le logo, son reflet et la ligne d’eau se déplacent ensemble, avec une course plus courte sur téléphone. En mouvement réduit et en mode économie, le défilement reste natif sans parallaxe. Le contrôle de mouvement et le lien pour passer l’introduction sont accessibles au clavier. La navigation porte la petite signature « Lueur Douce » et donne accès à la démonstration et à la connexion. « Créer mon espace » reste accessible sur l’image fixe comme pendant la lecture.
 
 `ProductStory.jsx` présente les trois aperçus interactifs Analyse, Draft et Planning, avec données fictives explicitement identifiées. L’instant sélectionné doit rester cohérent entre courbe, repères, valeurs et notes. Aucun chiffre de performance inventé, faux client ou exemple présenté comme une donnée réelle. Cette composition remplace l’ancien accueil à simple aperçu Games ; les textes, contrôles et navigation FR/EN/ES restent accessibles sur mobile.
 
