@@ -1,14 +1,14 @@
 # NXT5 — Charte graphique Prisme
 
-**Édition 4.1 · 30 novembre 2026**
+**Édition 4.2 · 3 décembre 2026**
 
-Signature **Cristal** · Campagne **Monolithe**
+Signature **Lueur Douce** · Campagne **Monolithe**
 
-![La sculpture NXT5 entière dans l’eau de nuit. L’arête cyan du N rejoint le 5 indigo et une lueur lavande traverse l’ouverture entre X et T.](assets/prisme-monolithe/campagne-cristal.png)
+![Monolithe « Lueur Douce ». Le néon passe du cyan du N au violet du 5. Les lettres se reflètent dans l’eau noire sous le halo diffus.](assets/prisme-monolithe/campagne-lueur-douce.png)
 
-*La campagne réunit le décor photographique de Monolithe et la pose au repos de la sculpture Cristal. Le même verre indigo sert au mot complet et au chiffre isolé.*
+*La photographie « Lueur Douce » du 25 novembre 2026 fixe la forme du mot NXT5, ses proportions et l’éclairage de ses facettes. Le logo transparent et son 5 isolé en reprennent les pixels détourés.*
 
-**Fichiers de travail** · [Kit de production 4.1](assets/prisme-monolithe/kit-nxt5-prisme-4.1.zip) · [Visuel de campagne 1 920 × 1 080](assets/prisme-monolithe/campagne-cristal.png) · [Planche de la signature et du 5](assets/prisme-monolithe/signature-supports.png)
+**Fichiers de travail** · [Kit de production 4.2](assets/prisme-monolithe/kit-nxt5-prisme-4.2.zip) · [Photographie de campagne 1 920 × 1 080](assets/prisme-monolithe/campagne-lueur-douce.png) · [Planche des signatures](assets/prisme-monolithe/lueur-douce-signatures.png)
 
 ## Trouver la règle utile
 
@@ -23,14 +23,14 @@ NXT5 accompagne les équipes et les coachs de League of Legends dans trois momen
 
 | Situation | Ce que le lecteur doit retenir | Choix de mise en page |
 | --- | --- | --- |
-| Un joueur découvre NXT5 | Le nom et l’univers compétitif de la marque | Sur ordinateur, titre et action à gauche, signature NXT5 complète en volume à droite. Sur téléphone, le mot entier précède le titre et son action. |
+| Un joueur découvre NXT5 | Le nom et l’univers compétitif de la marque | Sur ordinateur, titre et action à gauche, scène photographique « Lueur Douce » à droite. Sur téléphone en portrait, le plan paysage précède le titre et son action. |
 | Un coach présente une analyse | La partie, un fait de jeu et la décision qui en découle | Une capture ou des données datées, des chiffres alignés et des annotations courtes. |
 | Une équipe prépare sa prochaine séance | L’action à entreprendre et qui elle concerne | Identité de l’équipe en premier, libellés concrets, un bouton principal dans le groupe d’actions. |
 | Un coach prépare une rencontre | Le bilan contre cet adversaire et les choix observés plusieurs fois | Choisir le nom dans l’annuaire, puis lire une synthèse avec les fréquences et leurs échantillons. |
 
 **Trois usages d’intensité différente.** La campagne emploie toute la scène. Une page d’entrée peut en reprendre un bord lumineux ou un volume isolé. Sur les écrans de travail, la signature couleur, les titres et les contrôles suffisent. Un coach doit pouvoir lire une série de défaites, distinguer le côté de jeu ou retrouver une note sans traverser un décor.
 
-Le tracé officiel est la ligature soudée du 23 novembre. Depuis le 30 novembre, toutes les signatures couleur viennent de la sculpture Cristal de l’accueil. Le logo d’interface, le chiffre du chargement et l’icône d’application partagent sa pose au repos, ses biseaux et son éclairage.
+L’accueil et les grandes images de campagne montrent le monolithe dans son environnement. En navigation, dans les emails et sur les exports, utiliser le mot détouré sur une surface stable. Le chiffre isolé identifie les onglets, les applications, le chargement et les scènes compactes. Une même photographie fournit les trois usages.
 
 ## Campagne Monolithe
 
@@ -42,38 +42,38 @@ La caméra se tient au ras d’une eau noire peu profonde, avec une perspective 
 
 ### Cadrer et décliner
 
-- **Paysage de référence.** En 16:9, poser la signature entière sur la ligne d’eau, à environ 72 % de la hauteur. Garder dans le cadre l’extrémité du N, la pointe supérieure du 5 et l’encoche sous la barre du T.
+- **Paysage de référence.** Conserver le plan 16:9 du master. Le logo occupe l’horizon au ras de l’eau. Le bord cyan du N, la lumière entre X et T et la pointe droite du 5 sont les repères de cadrage.
 - **Zone de texte.** Sur la campagne, prendre comme point de départ le rectangle allant d’environ 4 à 30 % de la largeur et de 6 à 28 % de la hauteur, mesuré depuis l’angle supérieur gauche. Tester la copie à la taille finale. Si elle empiète sur le métal ou le halo, raccourcir le titre ou lui réserver un bandeau nuit. Le fond d’écran choisi reste sans texte ajouté.
 - **Portrait et carré.** Inscrire l’image paysage entière dans une bande, prolonger le fond nuit puis placer le titre et la date dans l’espace obtenu. Pour une affiche pleine hauteur, recomposer la scène à partir du master. Une découpe centrée du 16:9 en 9:16 ferait disparaître le N et le 5.
 - **Étalonnage.** Le contre-jour lavande reste doux et localisé dans l’ouverture X/T. Le cyan éclaire le bord du N et se fragmente dans l’eau sous son pied. Le magenta accroche l’extrémité du cristal.
-- **Déclinaisons.** Poser le master transparent du mot ou du chiffre. Contrôler à la taille finale les deux ouvertures, la jonction T–5 et la lisibilité des facettes. Sur les supports animés, utiliser la géométrie et le matériau de la scène.
+- **Déclinaisons.** Pour une interface, poser le mot ou le 5 détouré sans eau ni ciel. Conserver la perspective photographique, les ouvertures entre les lettres et les nuances des faces de verre.
 
-![Planche de cadrage de la campagne, avec le ciel libre en haut à gauche et deux détails du contre-jour et de la jonction T–5.](assets/prisme-monolithe/campagne-cadrage.png)
+![Planche de cadrage de la photographie choisie, détail du halo derrière X/T et accroche du néon sur le 5.](assets/prisme-monolithe/lueur-douce-cadrage.png)
 
-**Fabrication de la campagne.** Placer le mot sur l’horizon Monolithe, aligner les pieds avec l’eau et la source avec l’ouverture X/T. La pose du hero fournit le reflet. Pour une interface, utiliser la pose transparente sans eau. [Composition de référence](../tools/prisme/build-campaign.mjs)
+**Fabrication de la campagne.** Le logo, ses pieds et leurs reflets sont déjà présents dans le master « Lueur Douce ». Dériver la diffusion paysage de cette image. La boucle « Averse » anime ce même plan avec sa pluie oblique et les variations locales du néon.
 
 ## Signature et cohabitation
 
 ### Construction du mot
 
-La signature se lit en un seul contour. N, X et T forment une ligature avec deux contre-formes. La barre supérieure du T rejoint le 5 ; une encoche profonde sépare leur pied. Le cristal naît à l’extrémité de cette barre. Le 5 monte à **1,3 fois la hauteur de capitale** et repose sur la même ligne de pied. Les trois grands plans du verre et le biseau intérieur appartiennent au dessin. Les fichiers officiels comprennent l’inclinaison, les transparences et les épaisseurs optiques.
+Le N, le X et le T ont des faces sombres qu’un tube clair dessine au premier plan. Le 5 est taillé dans un bloc de verre violet et indigo. Le détourage suit le bord du métal et du cristal jusqu’à la ligne d’eau et conserve les ouvertures visibles dans la photographie. Le cadrage paysage coupe l’extrémité droite du 5. Pour les signatures et le chiffre isolé, reprendre ce bord dans le master portrait validé le même jour. La campagne et sa boucle conservent leur cadrage d’origine. Les caractères et les facettes gardent leurs proportions photographiques, y compris en petit format.
 
-![Planche des signatures NXT5 pour les grands et petits formats, avec leurs marges de protection.](assets/prisme-monolithe/signature-supports.png)
+![Le mot NXT5 sur fond nuit et fond clair, avec ses silhouettes monochromes et le 5 pour les petits formats.](assets/prisme-monolithe/lueur-douce-signatures.png)
 
 | Besoin | Fichier dans le kit | Placement |
 | --- | --- | --- |
-| Affiche, ouverture de présentation, grande signature | `Signatures/nxt5-cristal-source.png` ou `nxt5-cristal.svg` | Utiliser le master transparent 1 600 × 600. Les SVG couleur incorporent le rendu matriciel. Pour une grande impression, refaire le rendu à la taille nécessaire. |
-| Navigation, application, export, email | `Signatures/nxt5-cristal-interface.svg`, WebP 320/640 ou PNG 640 | Utiliser la variante d’interface à l’échelle réelle du header, de la fenêtre Importer ou du pied d’email. |
-| Onglet de navigateur | `Icones/cristal-favicon.svg`, `favicon-16x16.png`, `favicon-32x32.png` et `favicon.ico` | Le 5 conserve son contour et son biseau officiels. Sur la tuile nuit, de larges facettes indigo et une arête lavande gardent les deux encoches lisibles à 16 px. |
-| Icône installée ou avatar par défaut | `Icones/cristal-icon-*.png` | Utiliser le rendu du 5 Cristal sur tuile nuit. La version masquable laisse la marge nécessaire au recadrage du système. |
-| Support clair | `Signatures/nxt5-cristal-clair.svg` | Vérifier le contraste du néon et des facettes sur le fond final. |
-| Production à une seule encre | `Signatures/nxt5-cristal-mono-nuit.svg` ou `nxt5-cristal-mono-blanc.svg` | Les deux silhouettes vectorielles reprennent le tracé officiel pour la gravure, la sérigraphie et la fabrication monochrome. |
+| Affiche, ouverture de présentation, grande signature | `Signatures/nxt5-lueur-douce-source.png` ou `nxt5-lueur-douce.svg` | Garder les proportions du master transparent. Les SVG couleur incorporent l’image détourée. Vérifier la définition effective à la taille de sortie. |
+| Navigation, application, export, email | `Signatures/nxt5-lueur-douce-interface.svg`, WebP 320/640 ou PNG 640 | Employer le petit mot en couleur sur le site, dans l’Importer et en signature des messages et des PNG de résultat. |
+| Onglet de navigateur | `Icones/favicon.svg`, `favicon-16x16.png`, `favicon-32x32.png` et `favicon.ico` | Utiliser le signe compact dérivé du 5. Vérifier la lecture à 16 et 32 px sur la barre d’onglets. |
+| Icône installée ou avatar par défaut | `Icones/lueur-douce-icon-*.png` | Placer le 5 sur la tuile nuit. La version masquable laisse la marge nécessaire au recadrage du système. |
+| Support clair | `Signatures/nxt5-lueur-douce-clair.svg` | Garder les tons du néon et donner aux bords une séparation visible avec le fond. |
+| Production à une seule encre | `Signatures/nxt5-lueur-douce-mono-nuit.svg` ou `nxt5-lueur-douce-mono-blanc.svg` | Poser la silhouette vectorielle tirée du détourage et contrôler les contre-formes à la taille de fabrication. |
 
 **Protection.** Mesurer H sur la hauteur visible des lettres, en excluant les marges transparentes du fichier. Réserver au minimum H/4 entre la signature et tout texte, bord de panneau ou autre logo, et H/5 autour du signe compact. Exemple : pour H = 40 px, la respiration minimale est de 10 px autour du mot. Conserver les proportions dans les deux axes. Présenter le mot et le signe en entier dans les interfaces et les versions de campagne actuelles.
 
 **En association.** Pour un partenariat annoncé, placer les deux logos dans des zones distinctes sur un même fond stable, les aligner par leur centre optique et conserver la plus grande des deux marges de protection. Sur un résultat de match, le nom et le blason des équipes ont priorité. NXT5 signe discrètement le support. Pour une connexion Google, Discord, Apple ou Riot, employer la signature du fournisseur et son libellé officiel.
 
-**Contrôle du fichier.** L’étirement du mot, la séparation T/5, la suppression d’une contre-forme, l’ajout d’un ancien trident, un 5 recoloré ou un halo ajouté changent le dessin. Reprendre le fichier de la bonne variante. Pour la petite navigation, conserver un PNG alpha ou un WebP transparent, ses dimensions explicites et `object-fit: contain`. Le lien qui ramène au site peut être nommé « NXT5 — Accueil ».
+**Contrôle du fichier.** Comparer le N, les ouvertures du X, la jonction avec le T et les angles du chiffre à la photo de référence. L’eau, la fumée et les reflets appartiennent au décor de campagne. Sur les petits supports, réserver la transparence au contour du logo et à ses ouvertures. Conserver ses dimensions et `object-fit: contain`. Le lien qui ramène au site peut être nommé « NXT5 — Accueil ».
 
 ## Couleurs et contrastes
 
@@ -90,7 +90,7 @@ Les valeurs maîtresses sont en **sRGB**. Utiliser les valeurs numériques pour 
 | Lavande | `#C4B5FD` · 196, 181, 253 | Continuité de la lumière sur la ligature. |
 | Magenta | `#E879F9` · 232, 121, 249 | Accents d’extrémité, biseau et reflets. |
 
-**Matière du master.** La rampe du verre suit `#6B7AD1`, `#4E56C1`, `#383DA4`, `#2A2389`, `#191676`, `#231D82`. Les arêtes emploient `#B9F4FF`, `#EEE8FF` et `#F6D8FF`. Les faces gardent leur masse sombre lorsqu’on réduit le logo. La pervenche `#A5B4FC` relie le cyan et la lavande dans les éléments d’interface.
+**Matière du master.** Le détourage conserve le bord cyan du N, la transition lavande sur les lettres, les facettes indigo du 5 et les éclats magenta qui bordent le cristal. Repartir du PNG transparent pour reproduire ces variations. La pervenche `#A5B4FC` relie le cyan et la lavande dans les éléments d’interface.
 
 ### Couleurs du produit
 
@@ -174,7 +174,7 @@ Dans le produit, un badge, un titre et un bouton ne doivent pas répéter la mê
 
 ### Construire un écran
 
-1. **Accueil public.** Dans le hero, extruder le contour du master soudé, avec ses deux contre-formes. NXT a une face en verre fumé et des chants métalliques. Les biseaux du 5 accrochent la lumière sur des pans indigo. Faire bouger le mot entier au pointeur ou au toucher. Sur téléphone, garder le logo entier dans la largeur disponible et placer l’introduction en dessous. Le décor de pluie et d’eau à lumière adoucie accompagne le volume interactif et le poster. Le titre et « Créer mon espace » se lisent ensemble sur une zone nuit.
+1. **Accueil public.** Reprendre le plan photographique de Monolithe « Lueur Douce » du 25 novembre, dans sa boucle « Averse ». Le halo violet reste localisé derrière le X et le T. La pluie traverse le cadre en diagonale. Des portions du néon grésillent et leur reflet varie au même instant dans l’eau. Préserver le cadrage du master jusqu’au bord droit du 5. En portrait, placer le plan paysage au-dessus du titre. Réunir le titre et « Créer mon espace » dans la zone sombre.
 2. **Espace connecté.** Donner le premier rôle à l’équipe, au joueur ou à la partie. Placer le titre et l’action dans le même axe que les données. Utiliser une surface de lecture opaque pour les notes, les tableaux et les formulaires. Pour un cadre d’introduction, une seule arête ou une facette périphérique, à 4–10 % de lavande, suffit.
 3. **Importer.** Reprendre la petite signature couleur, les états et l’action principale. Respecter les espaces Exporter, Collecte automatique, Historique et Paramètres, leur propre navigation et leurs dimensions. Vérifier la fenêtre étroite sur les plateformes concernées. Les fournisseurs d’identité portent leurs signes officiels.
 
@@ -204,9 +204,10 @@ Les boutons standards ont une hauteur minimale de 48 px et un interligne de 20 p
 | Contrôle ou retour bref | 120–180 ms | Opacité et couleur ou transformation légère. La cible reste sous le pointeur. |
 | Ouverture d’un panneau | 180–240 ms | Garder le contexte et placer le focus sur la première action utile. Le restituer à la fermeture. |
 | Entrée de marque | 400–600 ms au maximum | Séquence non bloquante. Le contenu arrive dès qu’il est prêt. |
-| Sculpture du mot ou du 5 | Inclinaison amortie au pointeur | La pose au repos s’affiche pendant le chargement. Le moteur se charge à la demande et suspend le rendu hors champ ou en arrière-plan. Le hero complet répond aussi au toucher. |
+| Monolithe « Lueur Douce » sur l’accueil | Boucle « Averse » de 18 s | Montrer dès l’ouverture une image fixe issue du film, au même cadrage. Lire la boucle muette lorsque la scène est visible. En mouvement réduit, en mode économie ou si la lecture échoue, présenter l’image fixe. |
+| Scènes du 5 | Animation discrète du chiffre photographique | Afficher le détourage dès l’ouverture. Conserver l’image fixe en mouvement réduit et en mode économie. |
 
-Le chargement, la connexion, l’accueil d’équipe et la dernière invitation du site affichent le 5 extrait de la signature Cristal. Le chiffre utilise la même géométrie et les mêmes facettes que le chiffre soudé au T. Son poster transparent s’affiche avant la première image 3D, en mouvement réduit et en mode économie. Le chargement conserve ses phases Ouverture, Connexion et Synchronisation, sa progression réelle et ses annonces accessibles.
+Le chargement, la connexion, l’accueil d’équipe et la dernière invitation du site affichent le 5 isolé de « Lueur Douce ». Son contour, ses faces de verre et sa lumière proviennent du détourage photographique. Le chargement conserve ses phases Ouverture, Connexion et Synchronisation, sa progression réelle et ses annonces accessibles.
 
 **Contrôles de lecture.** Concevoir à 390 px, vérifier 320, 360, 768, 1 024 et 1 440 px, le paysage court et jusqu’à 1 920 px pour le shell. À 200 % de zoom, garder chaque action et information accessible. Un tableau large défile dans son conteneur nommé. Une fenêtre modale conserve le focus, se ferme au clavier et rend le focus au déclencheur. Accompagner les erreurs et changements d’état asynchrones d’un texte lisible par les technologies d’assistance.
 
@@ -238,7 +239,7 @@ Le titre d’un partage est un texte éditable ou une métadonnée quand le cana
 
 **Annonce de scrim.** Les deux SVG du kit appliquent la même hiérarchie. « Partie d’entraînement » introduit l’affiche. Les noms « Orage × Sillage » se lisent en Inter sur fond nuit. Monolithe occupe la bande centrale entière, puis viennent le jour, la date et l’heure de Paris. Dans la story, les deux noms passent sur deux lignes et les informations utiles restent en retrait des extrémités. Dupliquer le SVG, modifier ses champs de texte puis exporter en PNG sRGB. Remplacer toutes les données fictives par les coordonnées confirmées de la rencontre.
 
-<img src="assets/prisme-monolithe/scrim-portrait.png" width="288" alt="Exemple fictif de publication portrait, Orage contre Sillage avec la photographie en bande centrale." /> <img src="assets/prisme-monolithe/scrim-story.png" width="203" alt="Déclinaison story du même match avec les noms sur deux lignes et une réserve en haut et en bas." />
+<img src="assets/prisme-monolithe/lueur-douce-scrim-portrait.png" width="288" alt="Exemple fictif de publication portrait, Orage contre Sillage avec la photographie en bande centrale." /> <img src="assets/prisme-monolithe/lueur-douce-scrim-story.png" width="203" alt="Déclinaison story du même match avec les noms sur deux lignes et une réserve en haut et en bas." />
 
 **Compte rendu pour le staff.** Placer le nom de la rencontre, la date et le patch en tête. Afficher l’issue avec son libellé, puis les deux équipes dans leur ordre de côté. Aligner les chiffres et leurs unités. Isoler la décision de séance sous « À travailler ». Pour un partage externe, utiliser les champs prévus par le modèle de publication ; les notes privées du staff restent dans leur espace.
 
@@ -248,7 +249,7 @@ Le titre d’un partage est un texte éditable ou une métadonnée quand le cana
 
 | Symptôme visible | Correction |
 | --- | --- |
-| Le mot se lit « NX5 » ou le N disparaît sur téléphone. | Reprendre le master et rétablir la ligature complète. Pour le portrait, réduire la bande image ou recomposer les masses. |
+| Le mot se lit « NX5 » ou le N disparaît sur téléphone. | Reprendre le mot détouré et son rapport largeur/hauteur. Pour le portrait, réduire la bande image ou recomposer les masses. |
 | La date se perd dans les rayons. | Rentrer le texte dans la zone sombre ou créer un bloc nuit éditable. Tester sur l’aperçu réellement affiché. |
 | Le bouton principal semble appartenir au côté bleu. | Restaurer le dégradé cyan–pervenche–lavande et l’encre nuit. Garder la couleur de côté auprès du nom de l’équipe. |
 | Le rapport donne l’impression d’une affiche. | Revenir aux surfaces opaques, retirer les reflets derrière les chiffres et faire passer l’identité des équipes en premier. |
@@ -258,14 +259,14 @@ Le titre d’un partage est un texte éditable ou une métadonnée quand le cana
 
 | Usage | Fichier de départ | Point à valider avec le fabricant |
 | --- | --- | --- |
-| Affiche, fiche de présentation, dossier partenaire | Master Cristal rendu à la définition de sortie ou campagne Monolithe | Format fini, fond perdu, taille effective du rendu, profil ICC et épreuve à la taille utile. |
+| Affiche, fiche de présentation, dossier partenaire | Master photographique « Lueur Douce » ou mot détouré | Format fini, fond perdu, taille effective du rendu, profil ICC et épreuve à la taille utile. |
 | Sérigraphie monochrome, gravure, marquage textile | Master mono clair ou nuit selon le support | Limite du trait, ouverture des contre-formes N/X et X/T et lisibilité de l’encoche T–5 sur un échantillon physique. |
 | Broderie ou très petit marquage | Signe compact ou version monochrome adaptée à la place disponible | Faire valider une broderie d’essai. Agrandir le signe si le fil remplit l’ouverture ou relie deux bords. |
-| Signalétique de grand format | Tracé vectoriel pour une encre ou rendu couleur à la définition de fabrication | Contrôler à distance d’usage les deux ouvertures, la soudure supérieure et la séparation des pieds. |
+| Signalétique de grand format | Silhouette pour une encre ou master photographique adapté à la taille de sortie | Contrôler à distance d’usage les ouvertures entre les lettres et le contour du 5. |
 
 **Couleur imprimée.** Le cyan et le violet lumineux viennent d’un écran émissif. Convertir le fichier sRGB au profil fourni pour le papier et la machine. Comparer une épreuve physique au master, en priorité sur la séparation entre indigo et nuit, les biseaux et le détail de l’eau. Un ton direct ou une encre spéciale se décide sur un nuancier physique. Conserver dans le bon à tirer le support, le profil et le procédé retenus.
 
-**Définition de fabrication.** À 300 pixels par pouce, le visuel de campagne de 1 920 × 1 080 pixels couvre environ 16,3 × 9,1 cm. Pour une plus grande pièce couleur, choisir la définition en fonction de la distance de lecture et rendre la sculpture à cette définition. Les textes et les silhouettes monochromes restent vectoriels.
+**Définition de fabrication.** À 300 pixels par pouce, le visuel de campagne de 1 920 × 1 080 pixels couvre environ 16,3 × 9,1 cm. Pour une pièce couleur plus grande, repartir du master photographique haute définition et vérifier la résolution effective à la distance de lecture prévue.
 
 ## Fichiers et contrôle final
 
@@ -274,8 +275,11 @@ Le titre d’un partage est un texte éditable ou une métadonnée quand le cana
 | Dossier | À remettre |
 | --- | --- |
 | `Signatures/` | Les cinq SVG officiels, les PNG transparents et les WebP grand format et interface. |
-| `Icones/` | Le 5 transparent en PNG et WebP, les icônes optiques, la version masquable et le favicon. |
-| `Campagne/` | La composition Cristal sur l’eau au format 16:9. |
+| `Icones/` | Le 5 transparent, les icônes d’application, la version masquable et les formats de favicon. |
+| `Chargement/` | Les variantes du 5 pour les scènes du site. |
+| `Campagne/` | Photographie « Lueur Douce » en 16:9, images fixes et boucle web « Averse » en deux définitions. |
+| `Partage/` | Aperçu Open Graph et Twitter de 1 200 × 630 px. |
+| `Planches/` | Cadrage, variantes de la signature, exemples de publications et palette du produit. |
 | `Couleurs/` | 23 nuances sRGB en Adobe Swatch Exchange (.ase) et GIMP Palette (.gpl), plus les variables CSS de référence du produit et les trois dégradés du bouton principal. |
 | `Polices/` | Inter et Chakra Petch 600 italique pour le web (WOFF2) et les logiciels de création (TTF), avec leurs licences OFL. Installer les TTF du dossier `Bureau/` de chaque famille avant de modifier les gabarits. |
 | `Gabarits/` | Deux annonces de scrim éditables en SVG, portrait 1 080 × 1 350 px et story 1 080 × 1 920 px. L’image Monolithe est incorporée à chaque fichier. |
@@ -286,16 +290,16 @@ Les signatures, les icônes et les polices web proviennent du dépôt NXT5. Les 
 ### Épreuve avant livraison
 
 - **Marque.** Lire « NXT5 » à la taille finale, puis vérifier la barre du T, l’encoche en dessous et le contour du 5. Contrôler la réserve de la signature complète. À 16 et 32 px, examiner le signe compact dédié.
-- **Image.** Comparer la composition avec le visuel Cristal sur l’eau. Le reflet et la brume appartiennent à la même lumière. Aucun ajout ne masque les ouvertures ni la zone de lecture. Identifier dans le nom de livraison le canal, la dimension et la version.
+- **Image.** Comparer la composition avec la photographie « Lueur Douce » sur l’eau. Le reflet et la brume appartiennent à la même lumière. Aucun ajout ne masque les ouvertures ni la zone de lecture. Identifier dans le nom de livraison le canal, la dimension et la version.
 - **Produit.** Vérifier les états du contrôle principal, les touches clavier, la réduction du mouvement, les noms longs et les écrans étroits. Lire le résultat et le côté sans couleur. Distinguer les données absentes des zéros.
 - **Diffusion.** Ouvrir l’export réel dans son contexte : miniature de partage, fenêtre de l’Importer, client email ou épreuve imprimée. Contrôler transparence, crop, fonds clairs/sombres, accents et liens. Conserver le fichier source ayant produit le support accepté.
 
 ### Sources de production et entretien
 
-- Le tracé soudé et le moteur Three.js fournissent la signature, le 5 et leurs poses de référence. Les ressources de marque utilisent des noms versionnés. Les anciennes adresses du CDN sont dirigées vers les équivalents courants. [Tracé](../tools/prisme/soude-geometry.mjs) · [Scène](../src/pages/home/wordmark-scene.js) · [Fabrication des rendus et des icônes](../tools/prisme/README.md)
+- Les PNG détourés du mot et du 5 fournissent la matière de toutes les signatures. Les variantes du site utilisent des noms de fichiers versionnés. Les anciennes adresses du CDN dirigent vers les équivalents courants. [Kit Lueur Douce](assets/prisme-monolithe/kit-nxt5-prisme-4.2.zip) · [Fabrication des fichiers de marque](../tools/prisme/README.md)
 - Pour le site, lire `BrandAssets.jsx`, `Core.jsx`, `core.css`, `src/index.css` et les styles de la surface concernée. Le shell, les parcours légers et les scènes animées ont leurs propres consommateurs. Pour le PNG et le bot, prendre comme référence le générateur de la révision livrée. [Composants de marque](../src/components/brand) · [Rendus des publications](../shared/publications)
 - Les objectifs de contraste s’appuient sur les critères relatifs aux textes et aux éléments non textuels. La mesure d’un nuancier se complète par celle du rendu réel. [Contraste du texte](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [Contraste des éléments non textuels](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
-- Le 30 novembre, la sculpture Cristal est devenue la source du logo et du chiffre sur tous les supports NXT5. La direction de campagne reprend l’horizon photographique de Monolithe choisi le 25 novembre. Les évolutions de marque sont reportées dans cette charte, ses planches et son kit.
+- Le 3 décembre 2026, la photographie Monolithe « Lueur Douce » du 25 novembre devient la source du mot et du 5 sur tous les supports NXT5. La boucle « Averse » du 30 novembre apporte le mouvement à la campagne.
 
 ## Annexe A — Contrats de parcours conservés
 
@@ -404,7 +408,7 @@ Dans une salle, les onglets Draft, Historique et Salle restent sur une ligne, y 
 
 ### Accueil public
 
-`HomeMotion.jsx` et `home-motion.css` portent l’accueil public immersif. Le logo du hero est un seul objet Three.js issu de la signature soudée. Le verre fumé et le cristal reprennent les reflets de l’horizon photographié. Le contre-jour lavande reste diffus dans l’ouverture X/T. Les rides de l’eau fragmentent le reflet au pied de chaque lettre. Le poster reprend cette même pose et la présentation du produit suit au défilement natif. Le wordmark officiel conserve sa forme dans la navigation. « Créer mon espace », la démonstration et la connexion restent directement accessibles ; le lien pour passer l’introduction et le contrôle de mouvement font partie du parcours. Le poster et la composition statique restent complets sans WebGL ou en mouvement réduit.
+`HomeMotion.jsx` et `home-motion.css` organisent le passage de Monolithe « Lueur Douce » à la présentation du produit au défilement. Le film « Averse » anime la pluie et le néon. Dès le début du défilement, le titre monte plus vite que la photographie. Le logo, son reflet et la ligne d’eau se déplacent ensemble, avec une course plus courte sur téléphone. En mouvement réduit et en mode économie, le défilement reste natif sans parallaxe. Le contrôle de mouvement et le lien pour passer l’introduction sont accessibles au clavier. La navigation porte la petite signature « Lueur Douce » et donne accès à la démonstration et à la connexion. « Créer mon espace » reste accessible sur l’image fixe comme pendant la lecture.
 
 `ProductStory.jsx` présente les trois aperçus interactifs Analyse, Draft et Planning, avec données fictives explicitement identifiées. L’instant sélectionné doit rester cohérent entre courbe, repères, valeurs et notes. Aucun chiffre de performance inventé, faux client ou exemple présenté comme une donnée réelle. Cette composition remplace l’ancien accueil à simple aperçu Games ; les textes, contrôles et navigation FR/EN/ES restent accessibles sur mobile.
 
@@ -711,7 +715,7 @@ Les règles locales de `compositions.css`, `champion-pool.css` et `Planning.css`
 
 ### Comptes, connexion et emails
 
-La création de compte et la connexion utilisent depuis le 13 octobre une scène dédiée : deux colonnes à partir de 1024 px, avec le 5 sculptural, une accroche courte et les cinq rôles face à une carte de formulaire d’environ 29 rem ; les champs restent toujours sur une seule colonne. Sous 1024 px, conserver une courte introduction avec le poster du 5 et l’accroche, puis le formulaire immédiatement accessible ; les explications longues et la rangée décorative de rôles disparaissent. Cette règle remplace le masquage historique de toute la colonne de présentation sur mobile. Champs et action principale mesurent au moins 52 px de haut ; les champs sont à 16 px et réservent explicitement l’espace des icônes et du bouton de visibilité du mot de passe. Employer les labels persistants en casse normale, les contrôles partagés et les styles locaux de `public-entry.css` / `auth-scene.css`. Consentement, erreurs, chargement et focus clavier restent visibles. `AuthGlassScene` affiche le poster immédiatement ; le même moteur de verre que l’accueil ne s’active que sur bureau compatible, hors mouvement réduit et mode performance. Cette composition conserve les rayons actuels du site : boutons de 2 px, champs de 10 px. Conserver la connexion par ancien pseudo, la préférence de session, le consentement et les paramètres de redirection, y compris vers la récupération. La récupération de compte garde un unique bouton principal, un retour de connexion discret, un succès annoncé et une erreur identifiable.
+La création de compte et la connexion utilisent depuis le 13 octobre une scène dédiée : deux colonnes à partir de 1024 px, avec le 5 sculptural, une accroche courte et les cinq rôles face à une carte de formulaire d’environ 29 rem ; les champs restent toujours sur une seule colonne. Sous 1024 px, conserver une courte introduction avec le poster du 5 et l’accroche, puis le formulaire immédiatement accessible ; les explications longues et la rangée décorative de rôles disparaissent. Cette règle remplace le masquage historique de toute la colonne de présentation sur mobile. Champs et action principale mesurent au moins 52 px de haut ; les champs sont à 16 px et réservent explicitement l’espace des icônes et du bouton de visibilité du mot de passe. Employer les labels persistants en casse normale, les contrôles partagés et les styles locaux de `public-entry.css` / `auth-scene.css`. Consentement, erreurs, chargement et focus clavier restent visibles. `AuthGlassScene` affiche le poster immédiatement ; le 5 détouré garde sa pose fixe en mouvement réduit et en mode performance. Cette composition conserve les rayons actuels du site : boutons de 2 px, champs de 10 px. Conserver la connexion par ancien pseudo, la préférence de session, le consentement et les paramètres de redirection, y compris vers la récupération. La récupération de compte garde un unique bouton principal, un retour de connexion discret, un succès annoncé et une erreur identifiable.
 
 L’entrée « Profil » de la sidebar utilise le pictogramme emoji de silhouette utilisateur (U+1F464), décoratif et accompagné du libellé existant. Cette exception ne change pas la famille d’icônes du reste de l’interface.
 

@@ -12,9 +12,9 @@ Pour une vue d’ensemble du dépôt, de son installation et de ses scripts, voi
 
 ### Identité et présentation publique
 
-- [Charte graphique Prisme](charte-graphique.md)
+- [Charte graphique Prisme 4.2](charte-graphique.md) · [Kit de production Lueur Douce](assets/prisme-monolithe/kit-nxt5-prisme-4.2.zip)
 - [Référencement et présentation publique](seo.md)
-- [Accueil public : scène 3D et provenance des ressources](home-release/README.md) (état d’octobre 2026 ; le 5 et ses couleurs suivent désormais la charte)
+- [Scène 3D d’octobre et provenance des ressources](home-release/README.md) · [Direction actuelle de l’accueil public](charte-graphique.md#construire-un-écran)
 - [Internationalisation : français, anglais et espagnol](internationalisation.md)
 - [Publications YouTube](youtube-playbook.md)
 
@@ -90,6 +90,7 @@ Un nouveau rapport s’écrit dans `docs/rapports/<sujet>-AAAA-MM-JJ.md` et s’
 
 | Date | Rapport |
 | --- | --- |
+| 2026-12-03 | [L’identité « Lueur Douce » sur les supports NXT5](rapports/identite-lueur-douce-2026-12-03.md) |
 | 2026-12-03 | [Bans, rencontres et joueurs par adversaire](rapports/bans-rencontres-joueurs-adverses-2026-12-03.md) |
 | 2026-12-03 | [Les groupes dans l’historique des parties](rapports/groupes-dans-historique-parties-2026-12-03.md) |
 | 2026-11-30 | [Adversaires et résultats des groupes](rapports/adversaires-et-resultats-des-groupes-2026-11-30.md) |

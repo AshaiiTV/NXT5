@@ -5,7 +5,8 @@ import { ArrowDown, ArrowUpRight, Pause, Play } from "lucide-react";
 import { Nxt5Wordmark } from "../../components/brand/BrandAssets.jsx";
 import { Button } from "../../components/ui/Core.jsx";
 import ProductStory from "./ProductStory.jsx";
-import GlassScene from "../../components/brand/GlassScene.jsx";
+import LueurDouceScene from "./LueurDouceScene.jsx";
+import { engineConstrained, subscribeEngineConstraints } from "../../components/brand/glass-engine-gate.js";
 import { LegalLinks, PublicTextLink } from "../public/PublicChrome.jsx";
 import LanguageSwitcher from "../../i18n/LanguageSwitcher.jsx";
 
@@ -16,10 +17,10 @@ export default function HomeMotion({ navigate }) {
   const [paused, setPaused] = useState(false);
   const [systemReduced, setSystemReduced] = useState(false);
   const [shortViewport, setShortViewport] = useState(false);
-  const [lowGpu, setLowGpu] = useState(false);
+  const [economy, setEconomy] = useState(false);
   const [motionConfigured, setMotionConfigured] = useState(false);
   const [motionUnavailable, setMotionUnavailable] = useState(false);
-  const reduced = paused || systemReduced || lowGpu || motionUnavailable;
+  const reduced = paused || systemReduced || economy || motionUnavailable;
 
   useEffect(() => {
     if (!pageRef.current || typeof window.matchMedia !== "function") return;
@@ -29,21 +30,24 @@ export default function HomeMotion({ navigate }) {
     const shortQuery = matchMedia("(max-height: 600px)");
     const resize = () => setShortViewport(shortQuery.matches);
     shortQuery.addEventListener("change", resize);
-    const observer = new MutationObserver(() =>
-      setLowGpu(document.documentElement.classList.contains("nxt5-low-gpu")),
+    const updateEconomy = () => setEconomy(
+      document.documentElement.classList.contains("nxt5-low-gpu") || engineConstrained(),
     );
+    const unsubscribeNetwork = subscribeEngineConstraints(updateEconomy);
+    const observer = new MutationObserver(updateEconomy);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class"],
     });
     change();
     resize();
-    setLowGpu(document.documentElement.classList.contains("nxt5-low-gpu"));
+    updateEconomy();
     setMotionConfigured(true);
     return () => {
       query.removeEventListener("change", change);
       shortQuery.removeEventListener("change", resize);
       observer.disconnect();
+      unsubscribeNetwork();
     };
   }, []);
 
@@ -83,6 +87,7 @@ export default function HomeMotion({ navigate }) {
         if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
         context = gsap.context(() => {
+          const photograph = page.querySelector(".hm-signature-stage");
           const driver = { value: 0 };
           const timeline = gsap.timeline({
             defaults: { ease: "none" },
@@ -100,7 +105,7 @@ export default function HomeMotion({ navigate }) {
               value: 1,
               duration: 1,
               onUpdate: () => {
-                const fading = driver.value > 0.05;
+                const fading = driver.value > 0.10;
                 if (
                   fading &&
                   !introActions.inert &&
@@ -117,26 +122,15 @@ export default function HomeMotion({ navigate }) {
             },
             0,
           );
+          // Keep the photograph and its waterline aligned as the nearer text passes them.
           timeline.to(
-            ".hm-signature-stage",
-            { xPercent: 4, yPercent: -8, scale: 1.09, opacity: 0.16, duration: 0.55 },
-            0.16,
-          );
-          timeline.to(
-            ".hm-atmosphere",
-            { scale: 1.17, yPercent: -7, duration: 1 },
+            [photograph, page.querySelector(".hm-waterline")],
+            { y: () => -Math.min(48, photograph.offsetHeight * 0.09), duration: 0.60, ease: "power1.out" },
             0,
           );
-          timeline.to(
-            ".hm-clouds-front",
-            { scale: 1.2, yPercent: -12, opacity: 0, duration: 0.7 },
-            0.1,
-          );
-          timeline.to(
-            ".hm-intro, .hm-scroll-cue",
-            { opacity: 0, y: -35, duration: 0.2 },
-            0.05,
-          );
+          timeline.to(".hm-intro", { yPercent: -42, duration: 0.36, ease: "power1.out" }, 0);
+          timeline.to(photograph, { opacity: 0.22, duration: 0.52 }, 0.19);
+          timeline.to(".hm-intro, .hm-scroll-cue", { opacity: 0, duration: 0.22 }, 0.10);
           timeline.fromTo(
             ".hm-manifesto-line",
             { yPercent: 108, opacity: 0 },
@@ -236,7 +230,9 @@ export default function HomeMotion({ navigate }) {
 
   function toggleMotion() {
     const page = pageRef.current;
-    const anchor = [
+    const hero = page.querySelector(".hm-journey");
+    const onIntro = hero.getBoundingClientRect().bottom > window.innerHeight * 0.55;
+    const anchor = !onIntro && [
       ...page.querySelectorAll(".ps-product, .ps-team, .ps-final, .nxt5-footer"),
     ].find((element) => {
       const bounds = element.getBoundingClientRect();
@@ -244,7 +240,7 @@ export default function HomeMotion({ navigate }) {
     });
     motionPositionRef.current = anchor
       ? { anchor, top: anchor.getBoundingClientRect().top }
-      : { anchor: page.querySelector(".hm-journey"), top: 0 };
+      : { anchor: hero, top: 0 };
     setPaused((value) => !value);
   }
 
@@ -288,15 +284,8 @@ export default function HomeMotion({ navigate }) {
       <main>
         <section id="accueil" className="hm-journey" aria-labelledby="home-title">
           <div className="hm-sticky">
-            <div className="hm-landscape" aria-hidden="true">
-              <div className="hm-atmosphere" />
-            </div>
-            <div className="hm-horizon" aria-hidden="true" />
-            <div className="hm-signature-stage" aria-hidden="true">
-              <GlassScene variant="wordmark" className="hm-wordmark-scene" motionEnabled={!reduced} priority />
-            </div>
-            <div className="hm-clouds-front" aria-hidden="true" />
-            <div className="hm-ground-shade" aria-hidden="true" />
+            <div className="hm-waterline" aria-hidden="true" />
+            <LueurDouceScene animate={motionConfigured && !reduced} />
             <div className="hm-cinematic-shade" aria-hidden="true" />
             <div className="hm-intro">
               <div>
@@ -328,10 +317,10 @@ export default function HomeMotion({ navigate }) {
                 variant="ghost"
                 aria-pressed={paused}
                 onClick={toggleMotion}
-                disabled={systemReduced || lowGpu || motionUnavailable}
+                disabled={systemReduced || economy || motionUnavailable}
                 icon={reduced ? Play : Pause}
               >
-                <span className="hm-motion-label">{systemReduced || lowGpu || motionUnavailable
+                <span className="hm-motion-label">{systemReduced || economy || motionUnavailable
                   ? t("Mouvement réduit")
                   : paused
                     ? t("Activer les animations")

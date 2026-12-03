@@ -73,14 +73,9 @@ beforeEach(() => {
   frames = new Map(); frameId = 0; size = { width: 400, height: 400 }; scenes = []; intersections = []; resizes = [];
   reduced = { ...target(), matches: false };
   canvas = { ...target(), get clientWidth() { return size.width; }, get clientHeight() { return size.height; }, getBoundingClientRect: () => size };
-  const context = {
-    drawImage: vi.fn(), scale: vi.fn(), fill: vi.fn(), stroke: vi.fn(),
-    createLinearGradient: () => ({ addColorStop: vi.fn() }),
-  };
-  documentTarget = { ...target(), hidden: false, createElement: () => ({ width: 0, height: 0, getContext: () => context }) };
+  documentTarget = { ...target(), hidden: false };
   windowTarget = { ...target(), devicePixelRatio: 3, matchMedia: () => reduced, IntersectionObserver: true, ResizeObserver: true };
   vi.stubGlobal("document", documentTarget); vi.stubGlobal("window", windowTarget);
-  vi.stubGlobal("Path2D", class {});
   vi.stubGlobal("Image", class {
     set src(url) {
       this.url = url;
@@ -104,34 +99,26 @@ beforeEach(() => {
 afterEach(() => { scenes.forEach((scene) => scene.dispose()); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("physical glass renderer lifecycle", () => {
-  it("uses the hero's exact crystal cut, material and optical position for the dry standalone master", async () => {
+  it.each([
+    ["five", "lueur-douce-cinq-1458.webp", 729 / 665],
+    ["wordmark", "nxt5-lueur-douce-1280.webp", 1600 / 600],
+  ])("uses the %s photograph with its original framing when the canvas takes over", async (variant, filename, aspect) => {
     const { createWordmarkScene } = await import("../pages/home/wordmark-scene.js");
-    const models = [];
-    for (const options of [{}, { water: false }, { variant: "five", water: false }]) {
-      const controller = createWordmarkScene({ canvas, ...options });
-      scenes.push(controller);
-      controller.setActive(true);
-      await Promise.resolve();
-      flushFrame();
-      controller.setActive(false);
-      const { scene } = gpu.renderers.at(-1);
-      scene.updateMatrixWorld();
-      const meshes = [];
-      scene.traverse(object => { if (object.isMesh) meshes.push(object); });
-      models.push({
-        crystal: meshes.find(mesh => mesh.material.uniforms?.surface?.value === 2),
-        water: meshes.some(mesh => mesh.material.uniforms?.time),
-      });
-    }
-    const [hero, dry, five] = models;
-    expect(models.map(model => model.water)).toEqual([true, false, false]);
-    for (const { crystal } of [dry, five]) {
-      for (const attribute of ["position", "normal", "color"]) {
-        expect(crystal.geometry.attributes[attribute].array).toEqual(hero.crystal.geometry.attributes[attribute].array);
-      }
-      expect(crystal.material.fragmentShader).toBe(hero.crystal.material.fragmentShader);
-      crystal.matrixWorld.elements.forEach((value, i) => expect(value).toBeCloseTo(hero.crystal.matrixWorld.elements[i], 12));
-    }
+    const controller = createWordmarkScene({ canvas, variant });
+    scenes.push(controller);
+    controller.setActive(true);
+    await Promise.resolve();
+    flushFrame();
+    const renderer = gpu.renderers[0];
+    const meshes = [];
+    renderer.scene.traverse(object => { if (object.isMesh) meshes.push(object); });
+    expect(meshes).toHaveLength(1);
+    const { material, geometry } = meshes[0];
+    expect(material.uniforms.photograph.value.image.url).toBe("/assets/brand/prisme/" + filename);
+    expect(material.uniforms.photograph.value.colorSpace).toBe("srgb");
+    expect(material.transparent).toBe(true);
+    expect(geometry.parameters.width / geometry.parameters.height).toBeCloseTo(aspect);
+    expect(renderer.history[0]).toEqual({ rotation: [0, 0, 0], position: [0, 0, 0] });
   });
 
   it("warms up before showing the canvas, then animates the physical pose with a single active RAF", async () => {
@@ -139,7 +126,7 @@ describe("physical glass renderer lifecycle", () => {
     const renderer = gpu.renderers[0];
     expect(renderer.options).toMatchObject({ alpha: true, antialias: true, powerPreference: "low-power" });
     expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(3);
-    expect(gpu.image.url).toBe("/assets/brand/prisme/monolithe-horizon-1664.webp");
+    expect(gpu.image.url).toBe("/assets/brand/prisme/lueur-douce-cinq-1458.webp");
     expect(frames.size).toBe(1);
     for (const time of [16, 32, 48]) { flushFrame(time); expect(onReady).not.toHaveBeenCalled(); expect(frames.size).toBe(1); }
     flushFrame(64); expect(onReady).toHaveBeenCalledOnce();
@@ -174,12 +161,12 @@ describe("physical glass renderer lifecycle", () => {
     const scene = await start(); warmup(); const renderer = gpu.renderers[0];
     scene.setPointer(50, -50); expect(frames.size).toBe(1);
     flushFrame(80);
-    expect(renderer.history.at(-1).rotation[1]).toBeGreaterThan(-0.275);
-    expect(renderer.history.at(-1).rotation[1]).toBeLessThan(-0.275 + 0.09 + 0.021);
+    expect(renderer.history.at(-1).rotation[1]).toBeGreaterThan(0);
+    expect(renderer.history.at(-1).rotation[1]).toBeLessThan(0.09 + 0.021);
     for (let time = 96; time < 1000; time += 16) flushFrame(time);
     const pose = renderer.history.at(-1);
-    expect(pose.rotation[0]).toBeGreaterThanOrEqual(0.13 - 0.045 - 0.014);
-    expect(pose.rotation[1]).toBeLessThanOrEqual(-0.275 + 0.09 + 0.021);
+    expect(pose.rotation[0]).toBeGreaterThanOrEqual(-0.045 - 0.014);
+    expect(pose.rotation[1]).toBeLessThanOrEqual(0.09 + 0.021);
     scene.setPointer(NaN, Infinity); flushFrame(1016);
     expect(renderer.history.at(-1).rotation.every(Number.isFinite)).toBe(true);
   });
@@ -196,21 +183,11 @@ describe("physical glass renderer lifecycle", () => {
     expect(renderer.history.at(-1).position[2]).toBeCloseTo(0);
   });
 
-  it("accepts the individual glyphs supported by the existing render workbench", async () => {
-    for (const glyph of ["N", "X", "T", "5", "?"]) {
-      const controller = await start({ glyph }); warmup();
-      const meshes = [];
-      gpu.renderers.at(-1).scene.traverse(object => { if (object.isMesh) meshes.push(object); });
-      expect(meshes.some(mesh => mesh.material.uniforms?.surface?.value === 2)).toBe(glyph === "5" || glyph === "?");
-      controller.dispose();
-    }
-  });
-
   it("renders the canonical resting pose once when reduced motion becomes active, then sleeps", async () => {
     const scene = await start(); warmup(); scene.setPointer(1, 1); flushFrame(80);
     reduced.matches = true; reduced.dispatch("change");
     expect(frames.size).toBe(1); flushFrame(96);
-    expect(gpu.renderers[0].history.at(-1)).toEqual({ rotation: [0.13, -0.275, 0], position: [0, 0, 0] });
+    expect(gpu.renderers[0].history.at(-1)).toEqual({ rotation: [0, 0, 0], position: [0, 0, 0] });
     expect(frames.size).toBe(0);
     reduced.matches = false; reduced.dispatch("change"); expect(frames.size).toBe(1);
   });
@@ -239,10 +216,10 @@ describe("physical glass renderer lifecycle", () => {
     expect(frames.size).toBe(1);
   });
 
-  it("keeps the C3 poster visible if the photographic reflection probe is unavailable", async () => {
+  it("keeps the poster visible when its photographic texture is unavailable", async () => {
     gpu.textureMode = "error"; const onError = vi.fn(); const onReady = vi.fn();
     await start({ onError, onReady }); warmup();
-    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: "Wordmark reflection texture unavailable" }));
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: "Brand photograph unavailable" }));
     expect(onReady).not.toHaveBeenCalled(); expect(gpu.renderers[0].render).not.toHaveBeenCalled();
   });
 
@@ -274,7 +251,7 @@ describe("physical glass renderer lifecycle", () => {
       if (item.geometry) resources.add(item.geometry);
       for (const material of Array.isArray(item.material) ? item.material : item.material ? [item.material] : []) {
         resources.add(material);
-        if (material.uniforms?.panorama) resources.add(material.uniforms.panorama.value);
+        if (material.uniforms?.photograph) resources.add(material.uniforms.photograph.value);
       }
     });
     const disposal = [...resources].map((resource) => vi.spyOn(resource, "dispose"));

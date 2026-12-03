@@ -90,7 +90,7 @@
 .ps-section-heading picture {
   display: block;
   mask-image:
-    linear-gradient(to right, transparent, #000 7%, #000 97%, transparent),
+    linear-gradient(to right, transparent, #000 7%),
     linear-gradient(to bottom, transparent, #000 7%, #000 89%, transparent);
   mask-composite: intersect;
 }

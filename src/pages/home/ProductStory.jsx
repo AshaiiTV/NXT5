@@ -14,7 +14,8 @@ import {
   Swords,
   Users,
 } from "lucide-react";
-import { MonolithePicture, RoleIcon } from "../../components/brand/BrandAssets.jsx";
+import { LueurDoucePoster } from "./LueurDouceScene.jsx";
+import { RoleIcon } from "../../components/brand/BrandAssets.jsx";
 import { DemoMatchSummary } from "../../pages/public/DemoMatchSummary.jsx";
 import { Badge } from "../../components/ui/Core.jsx";
 import { DEMO_MATCHES } from "../../pages/public/demo-data.js";
@@ -206,7 +207,7 @@ function ChampionArt({ champion, loading = false, className = "" }) {
 
 function SceneSignature({ children }) {
   useLanguage();
-  return <div className="ps-scene-signature"><img src="/assets/brand/prisme/cristal-icon-128.png" alt="NXT5" width="28" height="28" />
+  return <div className="ps-scene-signature"><img src="/assets/brand/prisme/lueur-douce-icon-128.png" alt="NXT5" width="28" height="28" />
     <span>{children}</span><span className="ps-example">{t("Exemple fictif")}</span></div>;
 }
 
@@ -552,7 +553,7 @@ export default function ProductStory({ reduced = false, motionEnabled = true, na
           <div>
             <h2 id="ps-product-title">{t("La suite se joue ensemble.")}</h2>
           </div>
-          <MonolithePicture sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1499px) 52vw, 800px" />
+          <LueurDoucePoster sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1499px) 52vw, 800px" />
         </header>
         <div
           className="ps-chapters"

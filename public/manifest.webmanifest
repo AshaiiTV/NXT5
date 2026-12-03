@@ -8,17 +8,17 @@
   "background_color": "#070a14",
   "icons": [
     {
-      "src": "/assets/brand/prisme/cristal-icon-192.png",
+      "src": "/assets/brand/prisme/lueur-douce-icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/assets/brand/prisme/cristal-icon-512.png",
+      "src": "/assets/brand/prisme/lueur-douce-icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "/assets/brand/prisme/cristal-icon-maskable-512.png",
+      "src": "/assets/brand/prisme/lueur-douce-icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

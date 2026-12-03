@@ -38,31 +38,37 @@ const logoWidths = [320, 640, 1280];
 const iconSizes = [16, 32, 48, 64, 128, 180, 192, 256, 512, 1024];
 const brandAlias = (from, to) => [`${BRAND}/${from}`, `${BRAND}/${to}`];
 export const RETIRED_BRAND_ASSETS = [
-  ...["nxt5-neon-interface-640.png", "nxt5-neon-mono-640.png", "nxt5-prisme-mono-640.png", "nxt5-unified-mono-640.png"]
-    .map(file => brandAlias(file, "nxt5-cristal-interface-640.png")),
-  ...["nxt5-neon", "nxt5-soude"].flatMap(prefix => [
-    brandAlias(`${prefix}-source.png`, "nxt5-cristal-source.png"),
-    ...logoWidths.map(width => brandAlias(`${prefix}-${width}.webp`, `nxt5-cristal-${width}.webp`)),
-    ...[320, 640].map(width => brandAlias(`${prefix}-interface-${width}.webp`, `nxt5-cristal-interface-${width}.webp`)),
+  ...["nxt5-neon-mono-640.png", "nxt5-prisme-mono-640.png", "nxt5-unified-mono-640.png"]
+    .map(file => brandAlias(file, "nxt5-lueur-douce-interface-640.png")),
+  ...["nxt5-neon", "nxt5-soude", "nxt5-cristal"].flatMap(prefix => [
+    brandAlias(`${prefix}-source.png`, "nxt5-lueur-douce-source.png"),
+    brandAlias(`${prefix}-interface-640.png`, "nxt5-lueur-douce-interface-640.png"),
+    ...logoWidths.map(width => brandAlias(`${prefix}-${width}.webp`, `nxt5-lueur-douce-${width}.webp`)),
+    ...[320, 640].map(width => brandAlias(`${prefix}-interface-${width}.webp`, `nxt5-lueur-douce-interface-${width}.webp`)),
   ]),
-  brandAlias("nxt5-soude-interface-640.png", "nxt5-cristal-interface-640.png"),
-  ...["", "-interface", "-clair", "-mono-nuit", "-mono-blanc"].map(suffix =>
-    brandAlias(`nxt5-soude${suffix}.svg`, `nxt5-cristal${suffix}.svg`)),
-  ...["unified-icon", "soude-icon"].flatMap(prefix => [
-    ...iconSizes.map(size => brandAlias(`${prefix}-${size}.png`, `cristal-icon-${size}.png`)),
-    brandAlias(`${prefix}-maskable-512.png`, "cristal-icon-maskable-512.png"),
+  ...["nxt5-soude", "nxt5-cristal"].flatMap(prefix =>
+    ["", "-interface", "-clair", "-mono-nuit", "-mono-blanc"].map(suffix =>
+      brandAlias(`${prefix}${suffix}.svg`, `nxt5-lueur-douce${suffix}.svg`))),
+  ...["unified-icon", "soude-icon", "cristal-icon"].flatMap(prefix => [
+    ...iconSizes.map(size => brandAlias(`${prefix}-${size}.png`, `lueur-douce-icon-${size}.png`)),
+    brandAlias(`${prefix}-maskable-512.png`, "lueur-douce-icon-maskable-512.png"),
   ]),
-  [`${BRAND}/favicon.svg`, "/favicon.svg"],
-  [`${BRAND}/cristal-favicon.svg`, "/favicon.svg"],
-  ...["2048.png", "256.webp", "512.webp"].map(file => brandAlias(`nxt5-unified-5-${file}`, `cristal-cinq-${file}`)),
-  ...[[729, ""], [1458, "@2x"], [2187, "@3x"]].map(([size, suffix]) =>
-    brandAlias(`classic-poster${suffix}.webp`, `cristal-cinq-${size}.webp`)),
-  ...[960, 1920].map(width => brandAlias(`monolithe-signature-3d-${width}.webp`, `monolithe-cristal-${width}.webp`)),
-  ...[768, 1600].map(width => brandAlias(`monolithe-${width}.webp`, `monolithe-cristal-campagne-${width}.webp`)),
-  ["/assets/brand/nxt5-icone-3d-512.png", `${BRAND}/cristal-icon-512.png`],
-  ["/assets/brand/nxt5-icone-3d-256.webp", `${BRAND}/cristal-cinq-256.webp`],
-  ["/assets/brand/nxt5-logo-3d.png", `${BRAND}/nxt5-cristal-source.png`],
-  ...[320, 640].map(width => [`/assets/brand/nxt5-logo-3d-${width}.webp`, `${BRAND}/nxt5-cristal-${width}.webp`]),
+  ...["favicon.svg", "cristal-favicon.svg", "lueur-douce-favicon.svg"].map(file => [`${BRAND}/${file}`, "/favicon.svg"]),
+  ...["nxt5-unified-5", "cristal-cinq"].flatMap(prefix => ["2048.png", "256.webp", "512.webp"]
+    .map(file => brandAlias(`${prefix}-${file}`, `lueur-douce-cinq-${file}`))),
+  ...[[729, ""], [1458, "@2x"], [2187, "@3x"]].flatMap(([size, suffix]) => [
+    brandAlias(`classic-poster${suffix}.webp`, `lueur-douce-cinq-${size}.webp`),
+    brandAlias(`cristal-cinq-${size}.webp`, `lueur-douce-cinq-${size}.webp`),
+  ]),
+  ...["monolithe-signature-3d", "monolithe-cristal"].flatMap(prefix =>
+    [[960, 640], [1920, 1280]].map(([former, current]) =>
+      brandAlias(`${prefix}-${former}.webp`, `nxt5-lueur-douce-${current}.webp`))),
+  ...["monolithe", "monolithe-cristal-campagne"].flatMap(prefix =>
+    [768, 1600].map(width => brandAlias(`${prefix}-${width}.webp`, `lueur-douce-${width}.webp`))),
+  ["/assets/brand/nxt5-icone-3d-512.png", `${BRAND}/lueur-douce-icon-512.png`],
+  ["/assets/brand/nxt5-icone-3d-256.webp", `${BRAND}/lueur-douce-cinq-256.webp`],
+  ["/assets/brand/nxt5-logo-3d.png", `${BRAND}/nxt5-lueur-douce-source.png`],
+  ...[320, 640].map(width => [`/assets/brand/nxt5-logo-3d-${width}.webp`, `${BRAND}/nxt5-lueur-douce-${width}.webp`]),
 ];
 
 

@@ -1,3 +1,7 @@
+# NXT5 Importer 0.5.4 — Lueur Douce
+
+Le logo de la fenêtre et les icônes macOS et Windows reprennent la signature photographique « Lueur Douce ».
+
 # NXT5 Importer 0.5.3 — Identité Cristal
 
 - La fenêtre d’export et la navigation utilisent la signature Cristal du site, embarquée pour le fonctionnement hors ligne.

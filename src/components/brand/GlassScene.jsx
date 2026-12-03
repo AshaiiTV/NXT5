@@ -3,10 +3,10 @@ import { subscribeGlassPointer } from "./glass-pointer.js";
 import { afterLoadAndIdle, engineConstrained, subscribeEngineConstraints } from "./glass-engine-gate.js";
 import "./glass-scene.css";
 
-const CRYSTAL_FIVE = {
+const FIVE = {
   load: () => import("../../pages/home/glass-scene.js").then(module => module.createGlassScene),
-  poster: "/assets/brand/prisme/cristal-cinq-729.webp",
-  srcSet: "/assets/brand/prisme/cristal-cinq-729.webp 729w, /assets/brand/prisme/cristal-cinq-1458.webp 1458w, /assets/brand/prisme/cristal-cinq-2187.webp 2187w",
+  poster: "/assets/brand/prisme/lueur-douce-cinq-729.webp",
+  srcSet: "/assets/brand/prisme/lueur-douce-cinq-729.webp 729w, /assets/brand/prisme/lueur-douce-cinq-1458.webp 1458w, /assets/brand/prisme/lueur-douce-cinq-2187.webp 2187w",
   sizes: "(max-width: 760px) 90vw, (max-width: 1600px) 50vw, 900px",
   width: 729,
   height: 665,
@@ -14,8 +14,8 @@ const CRYSTAL_FIVE = {
 
 const SIGNATURE = {
   load: () => import("../../pages/home/wordmark-scene.js").then(module => module.createWordmarkScene),
-  poster: "/assets/brand/prisme/monolithe-cristal-960.webp",
-  srcSet: "/assets/brand/prisme/monolithe-cristal-960.webp 960w, /assets/brand/prisme/monolithe-cristal-1920.webp 1920w",
+  poster: "/assets/brand/prisme/nxt5-lueur-douce-640.webp",
+  srcSet: "/assets/brand/prisme/nxt5-lueur-douce-640.webp 640w, /assets/brand/prisme/nxt5-lueur-douce-1280.webp 1280w",
   sizes: "(max-width: 700px) 96vw, (max-width: 1050px) and (orientation: portrait) min(96vw, 840px), (max-width: 1720px) 54vw, 960px",
   width: 960,
   height: 360,
@@ -25,13 +25,14 @@ const SIGNATURE = {
 const NEAR_VIEWPORT = "200px 0px";
 
 /**
- * The hero wordmark and the standalone 5 share one rendering lifecycle.
+ * The photographic wordmark and 5 share one rendering lifecycle.
  * The poster is painted first (LCP); three.js only loads after `load` and idle time,
  * near the viewport, and never with reduced motion, data saving, a slow network or little memory.
  */
 export default function GlassScene({ className = "", posterClassName = "", canvasClassName = "", motionEnabled = true, priority = false, variant = "five" }) {
-  const model = variant === "wordmark" ? SIGNATURE : CRYSTAL_FIVE;
+  const model = variant === "wordmark" ? SIGNATURE : FIVE;
   const sceneRef = useRef(null);
+  const posterRef = useRef(null);
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);
 
@@ -106,6 +107,7 @@ export default function GlassScene({ className = "", posterClassName = "", canva
           if (!createScene || !isCurrent()) return;
           const scene = await createScene({
             canvas,
+            photographUrl: posterRef.current?.currentSrc || model.poster,
             signal: request.abort.signal,
             onReady: () => { if (isCurrent()) setReady(true); },
             onError: fallback,
@@ -185,7 +187,7 @@ export default function GlassScene({ className = "", posterClassName = "", canva
 
   return (
     <div ref={sceneRef} className={`nxt5-glass-scene ${className}${ready ? " is-ready" : ""}`} aria-hidden="true">
-      <img className={`nxt5-glass-poster ${posterClassName}`} src={model.poster}
+      <img ref={posterRef} className={`nxt5-glass-poster ${posterClassName}`} src={model.poster}
         srcSet={model.srcSet} sizes={model.sizes}
         width={model.width} height={model.height} alt="" decoding="async" draggable="false"
         fetchPriority={priority ? "high" : undefined} loading={priority ? "eager" : undefined} />

@@ -2,7 +2,7 @@
  * Standalone sculptures start automatically, including the direct rendering
  * workbench. Keep Three and the photographic model off the SSR path.
  */
-export async function createGlassScene({ canvas, onReady, onError, signal, glyph = "5" } = {}) {
+export async function createGlassScene({ canvas, photographUrl, onReady, onError, signal } = {}) {
   const idle = { setProgress() {}, setPointer() {}, setActive() {}, resize() {}, dispose() {} };
   if (!canvas || typeof window === "undefined" || signal?.aborted) return idle;
   let cancelImport;
@@ -13,7 +13,7 @@ export async function createGlassScene({ canvas, onReady, onError, signal, glyph
       signal.addEventListener("abort", cancelImport, { once: true });
     })]) : await loading;
     if (!engine || signal?.aborted) return idle;
-    const scene = engine.createWordmarkScene({ canvas, onReady, onError, signal, variant: "five", glyph, warmupFrames: 3 });
+    const scene = engine.createWordmarkScene({ canvas, photographUrl, onReady, onError, signal, variant: "five", warmupFrames: 3 });
     scene.setActive(true);
     return scene;
   } catch (error) {
