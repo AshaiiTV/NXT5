@@ -1,4 +1,6 @@
 {
+  "Profils des joueurs": "Perfiles de jugadores",
+  "Aucun joueur adverse identifié dans les parties de cette équipe.": "No se ha identificado a ningún jugador rival en las partidas contra este equipo.",
   "Cinq postes, deux équipes. Ouvrez les détails de chaque poste.": "Cinco posiciones, dos equipos. Abre los detalles de cada posición.",
   "Détails du poste {0}": "Detalles de la posición {0}",
   "Totaux d’équipe": "Totales del equipo",
@@ -3903,6 +3905,7 @@
   "L’import est réservé au staff": "La importación está reservada al personal.",
   "Crée ou rejoins une équipe pour y retrouver tes parties.": "Crea o únete a un equipo para encontrar tus coincidencias allí.",
   "Demande au capitaine ou au staff d’importer la partie. Tu pourras ensuite consulter son bilan et participer au débrief.": "Pídale al capitán o al personal que importe el partido. Luego podrá consultar su informe y participar en el informe.",
+  "Retour à la fiche adverse": "Volver a la ficha rival",
   "Retour aux parties": "Volver a partidos",
   "Prêt à importer": "Listo para importar",
   "À compléter": "Para completar",

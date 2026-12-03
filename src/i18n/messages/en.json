@@ -1,4 +1,6 @@
 {
+  "Profils des joueurs": "Player profiles",
+  "Aucun joueur adverse identifié dans les parties de cette équipe.": "No opposing player has been identified in matches against this team.",
   "Cinq postes, deux équipes. Ouvrez les détails de chaque poste.": "Five roles, two teams. Open each role for details.",
   "Détails du poste {0}": "Details for {0}",
   "Totaux d’équipe": "Team totals",
@@ -3903,6 +3905,7 @@
   "L’import est réservé au staff": "Import is reserved for staff",
   "Crée ou rejoins une équipe pour y retrouver tes parties.": "Create or join a team to find your matches there.",
   "Demande au capitaine ou au staff d’importer la partie. Tu pourras ensuite consulter son bilan et participer au débrief.": "Ask the captain or staff to import the match. You will then be able to consult his report and participate in the debrief.",
+  "Retour à la fiche adverse": "Back to opponent profile",
   "Retour aux parties": "Return to matches",
   "Prêt à importer": "Ready to import",
   "À compléter": "To complete",

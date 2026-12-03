@@ -1408,7 +1408,9 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const [importBusy, setImportBusy] = useState(false);
   const [importDirty, setImportDirty] = useState(false);
   const [workspaceView, setWorkspaceView] = useState(urlView);
-  const libraryTab = workspaceView === "teams" ? "teams" : "games";
+  const opponentId = query.get("opponent") || "";
+  const opponentGroup = Boolean(opponentId && selectedArchiveId && workspaceView === "groups");
+  const libraryTab = workspaceView === "teams" || opponentGroup ? "teams" : "games";
   const countScope = JSON.stringify([selectedTeamId, user?.id]);
   const [opponentCount, setOpponentCount] = useState({ scope: "", value: null });
   const updateOpponentCount = useCallback((value) => {
@@ -1443,7 +1445,7 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const [savingArchive, setSavingArchive] = useState(false);
   const [archiveWorkspaceTab, setArchiveWorkspaceTab] = useState("select");
   const editingSelectedArchive = Boolean(selectedArchive && archiveWorkspaceTab === "create" && archiveForm.id === selectedArchive.id);
-  const showGroupDirectory = workspaceView === "groups" && !selectedArchive;
+  const showGroupDirectory = workspaceView === "groups" && !selectedArchive && !opponentGroup;
   const showHistory = workspaceView === "games" && !selectedArchiveId;
   const [archiveSearch, setArchiveSearch] = useState("");
   const [archivePage, setArchivePage] = useState(1);
@@ -1462,15 +1464,21 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
   const groupTitleRef = useRef(null);
   const groupDetailTitleRef = useRef(null);
   const groupAnchorRef = useRef("");
+  const opponentGroupTrigger = useRef(null);
+  const opponentMatchTrigger = useRef(null);
   const previousGroupView = useRef({ id: selectedArchiveId, view: workspaceView, form: archiveWorkspaceTab });
 
   useEffect(() => {
     const previous = previousGroupView.current;
     previousGroupView.current = { id: selectedArchiveId, view: workspaceView, form: archiveWorkspaceTab };
-    if (selectedMatchId || workspaceView === "teams" || previous.view === "teams") return;
+    if (selectedMatchId) return;
     if (previous.id === selectedArchiveId && previous.view === workspaceView && previous.form === archiveWorkspaceTab) return;
     let target = archiveWorkspaceTab === "create" ? groupTitleRef.current : groupDetailTitleRef.current;
-    if (!selectedArchiveId && workspaceView === "groups") {
+    if (workspaceView === "teams") {
+      target = previous.id && opponentGroupTrigger.current?.isConnected ? opponentGroupTrigger.current : null;
+    } else if (previous.view === "teams" && !selectedArchiveId) {
+      return;
+    } else if (!selectedArchiveId && workspaceView === "groups") {
       const rows = groupListRef.current?.querySelectorAll?.("[data-group-id]") || [];
       target = Array.from(rows).find((row) => row.dataset.groupId === previous.id) || groupTitleRef.current;
     } else if (!selectedArchiveId) {
@@ -1514,6 +1522,29 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
     groupAnchorRef.current = trigger?.dataset.groupAnchor || "";
     updateLocation({ archive: id, match: "", view: "games" });
   }
+  function openOpponentGroup(id, trigger) {
+    opponentGroupTrigger.current = trigger;
+    updateLocation({ view: "groups", archive: id, match: "" });
+  }
+
+  function followOpponentLink(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.origin !== window.location.origin || link.pathname !== "/games") return;
+    const params = new URLSearchParams(link.search);
+    const matchId = params.get("match");
+    const groupId = params.get("archive");
+    if (matchId) {
+      event.preventDefault();
+      opponentMatchTrigger.current = link;
+      selectMatch(matchId);
+    } else if (groupId) {
+      event.preventDefault();
+      openOpponentGroup(groupId, link);
+    }
+  }
+
+  const returnToOpponent = () => updateLocation({ view: "teams", archive: "", match: "" });
   const selectView = (id) => updateLocation({ view: ["groups", "teams"].includes(id) ? id : "", archive: "", match: "", opponent: "" });
   useEffect(() => {
     setArchiveWorkspaceTab("select");
@@ -1524,12 +1555,13 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
       statsRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
     } else if (previousSelection.current) {
       const rows = listRef.current?.querySelectorAll?.("[data-match-id]") || [];
-      const row = Array.from(rows).find((node) => node.dataset.matchId === previousSelection.current);
+      const row = workspaceView === "teams" && opponentMatchTrigger.current?.isConnected ? opponentMatchTrigger.current
+        : Array.from(rows).find((node) => node.dataset.matchId === previousSelection.current);
       row?.focus({ preventScroll: true });
       row?.scrollIntoView({ block: "center", behavior: "instant" });
     }
     previousSelection.current = selectedMatchId;
-  }, [selectedMatchId]);
+  }, [selectedMatchId, workspaceView]);
 
   const matches = baseMatches;
   const scopedMatches = selectedArchive ? matches.filter((match) => archiveMatchIds(selectedArchive).includes(match.id)) : matches;
@@ -1602,7 +1634,7 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
     setSavingArchive(true);
     try {
       await apiFetch("match-archives-manage", { method: "POST", body: JSON.stringify({ action: "delete", teamId: selectedTeamId, archiveId: archive.id }) });
-      if (selectedArchiveId === archive.id) updateLocation({ archive: "", match: "" });
+      if (selectedArchiveId === archive.id) updateLocation({ archive: "", match: "", ...(opponentGroup ? { view: "teams" } : {}) });
       pushToast?.({ type: "green", title: "Archive supprimée", text: "Le groupe a été retiré." });
       await refreshAll?.();
     } catch (err) {
@@ -1660,7 +1692,7 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
 
     {selectedMatchId && <div ref={statsRef} id="selected-game-stats" tabIndex={-1} className="games-detail" aria-label={t("Analyse de la partie")}>
       <div className="games-detail-toolbar">
-        <Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => selectMatch("")}>{selectedArchive ? t("Retour au groupe") : t("Retour aux parties")}</Button>
+        <Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => selectMatch("")}>{selectedArchive ? t("Retour au groupe") : workspaceView === "teams" && opponentId ? t("Retour à la fiche adverse") : t("Retour aux parties")}</Button>
         {selectedMatch && <div className="games-detail-actions">
           {(canManageTeam || selectedMatch.created_by === user?.id) && <Button type="button" variant="ghost" icon={Check} onClick={toggleReviewStatus} disabled={reviewStatusSaving}>{selectedMatch.review_status === "done" ? t("Marquer à revoir") : t("Marquer comme traitée")}</Button>}
           <Button type="button" variant="ghost" icon={Download} onClick={() => downloadStatsPng(false)} disabled={loadingMatchDetail || Boolean(selectedMatchDetailError) || exportingStats}>{exportingStats ? t("Export…") : t("Exporter PNG")}</Button>
@@ -1684,7 +1716,11 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
         <TabNav idPrefix="games-library" panelId="games-library-panel" label={t("Bibliothèque de parties")} items={[{ id: "games", label: "Parties", meta: String(totalMatches) }, { id: "teams", label: "Équipes", meta: teamCount === null ? "—" : String(teamCount) }]} activeId={libraryTab} onChange={selectView} columns="sm:grid-cols-2" />
       </div>
       <div id="games-library-panel" role="tabpanel" aria-labelledby={`games-library-tab-${libraryTab}`} tabIndex={0}>
-      {workspaceView === "teams" && !selectedMatchId && <OpponentsWorkspace selectedTeamId={selectedTeamId} user={user} opponentId={query.get("opponent") || ""} onOpponentChange={(opponent) => updateLocation({ opponent })} refreshRevision={data.bootstrapRevision} onCountChange={updateOpponentCount} embedded />}
+      {(workspaceView === "teams" || opponentGroup) && <div hidden={workspaceView !== "teams" || Boolean(selectedMatchId)} onClick={followOpponentLink}>
+        <OpponentsWorkspace selectedTeamId={selectedTeamId} user={user} opponentId={opponentId} onOpponentChange={(opponent) => updateLocation({ opponent })}
+          groupArchives={Array.isArray(data.matchArchives) ? archives : undefined} onOpenGroup={openOpponentGroup}
+          refreshRevision={data.bootstrapRevision} onCountChange={updateOpponentCount} embedded />
+      </div>}
       {(showGroupDirectory || editingSelectedArchive) && <Surface className="mt-4">
         {!editingSelectedArchive && <Button type="button" variant="ghost" icon={ArrowLeft} className="mb-4" onClick={() => selectView("games")}>{t("Retour aux parties")}</Button>}
         <div className="games-group-heading">
@@ -1708,7 +1744,7 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
         </form>}
       </Surface>}
       {selectedArchive && !editingSelectedArchive && <>
-        <div className="games-detail-toolbar mt-4"><Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => selectView(workspaceView)}>{workspaceView === "groups" ? t("Tous les groupes") : t("Retour aux parties")}</Button><div className="games-detail-actions"><Button type="button" variant="ghost" icon={Download} onClick={() => downloadStatsPng(true)} disabled={!scopedMatches.length || exportingStats}>{t("Exporter le groupe PNG")}</Button>{!selectedMatchId && <DiscordGroupShare teamId={selectedTeamId} archiveId={selectedArchive.id} archiveName={selectedArchive.name} archiveRevision={JSON.stringify([selectedArchive.updated_at, selectedArchive.match_ids, data.bootstrapRevision])} canPublish={canPublishDiscord} />}{selectedArchiveReport && <Button type="button" variant="ghost" icon={FileText} onClick={() => openAppPath(`/notes?report=${encodeURIComponent(selectedArchiveReport.id)}`)}>{t("Ouvrir la note")}</Button>}</div></div>
+        <div className="games-detail-toolbar mt-4"><Button type="button" variant="ghost" icon={ArrowLeft} onClick={opponentGroup ? returnToOpponent : () => selectView(workspaceView)}>{opponentGroup ? t("Retour à la fiche adverse") : workspaceView === "groups" ? t("Tous les groupes") : t("Retour aux parties")}</Button><div className="games-detail-actions"><Button type="button" variant="ghost" icon={Download} onClick={() => downloadStatsPng(true)} disabled={!scopedMatches.length || exportingStats}>{t("Exporter le groupe PNG")}</Button>{!selectedMatchId && <DiscordGroupShare teamId={selectedTeamId} archiveId={selectedArchive.id} archiveName={selectedArchive.name} archiveRevision={JSON.stringify([selectedArchive.updated_at, selectedArchive.match_ids, data.bootstrapRevision])} canPublish={canPublishDiscord} />}{selectedArchiveReport && <Button type="button" variant="ghost" icon={FileText} onClick={() => openAppPath(`/notes?report=${encodeURIComponent(selectedArchiveReport.id)}`)}>{t("Ouvrir la note")}</Button>}</div></div>
         <div className="games-detail-title">
           <div className="games-group-detail-heading">
             <h3 ref={groupDetailTitleRef} tabIndex={-1}>{selectedArchive.name}</h3>
@@ -1724,7 +1760,7 @@ function Statistics({ data, selectedTeamId, refreshAll, pushToast, currentMember
       </>}
       {selectedArchiveId && !selectedArchive && <>
         <p role="status" className="games-load-state">{t("Ce groupe n’est plus disponible. Choisis un autre groupe.")}</p>
-        {workspaceView === "games" && <Button type="button" variant="ghost" icon={ArrowLeft} onClick={() => selectView("games")}>{t("Retour aux parties")}</Button>}
+        {(workspaceView === "games" || opponentGroup) && <Button type="button" variant="ghost" icon={ArrowLeft} onClick={opponentGroup ? returnToOpponent : () => selectView("games")}>{opponentGroup ? t("Retour à la fiche adverse") : t("Retour aux parties")}</Button>}
       </>}
       <div ref={listRef} hidden={!showHistory && (!selectedArchive || editingSelectedArchive)}>
         <ImportedGames

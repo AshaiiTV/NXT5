@@ -224,13 +224,13 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
     title: 'Préparer les équipes adversaires',
     path: '/games?view=teams',
     actionLabel: 'Ouvrir les équipes adversaires',
-    summary: 'Dans Parties → Équipes, choisis un adversaire pour lire notre bilan contre lui, la dernière partie et les champions joués ou bannis à plusieurs reprises. La fiche donne accès aux notes du staff, aux parties, aux groupes et aux drafts liées.',
+    summary: 'Dans Parties → Équipes, choisis un adversaire pour comparer ses bans aux nôtres et retrouver les rencontres datées, les profils des joueurs et les drafts liées.',
     keywords: ['équipe adverse', 'équipes adversaires', 'fiche adversaire', 'fiches adversaires', 'dossier adversaire', 'rattacher une partie', 'associer un adversaire', 'enregistrer l’adversaire', 'équipe adverse du groupe', 'lien du groupe', 'sans drafter', 'scouting'],
     steps: [
       'Sélectionne ton équipe, puis ouvre Parties → Équipes. Le staff peut ajouter une fiche avec un nom et des notes facultatives.',
       'Dans le détail d’une partie, ouvre Équipe adverse et choisis une fiche existante ou Créer une équipe adverse.',
       'Clique sur Enregistrer l’adversaire. Pour associer toute une séance, reviens à Parties et ouvre Infos du groupe. Choisis Équipe adverse du groupe puis Enregistrer le lien.',
-      'Ouvre Parties pour lire les résultats et les compositions adverses. Dans Drafts, choisis une rencontre pour revoir son tableau.'
+      'Dans Bans, sélectionne un champion pour retrouver les rencontres concernées. Dans Joueurs, ouvre un profil pour voir ses parties datées.'
     ],
     suggestions: ['Comment rattacher une partie à une équipe adverse ?', 'Faut-il un lien Drafter pour associer un adversaire ?', 'Que comptent les fréquences d’une fiche adversaire ?'],
     faq: [
@@ -247,7 +247,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Que comptent les fréquences d’une fiche adversaire ?',
         triggers: ['fréquences d’une fiche adversaire', 'champions observés', 'bans des drafts liées', 'viennent les champions d’une fiche adverse'],
-        answer: 'Chaque partie liée compte une fois. Les champions joués viennent des participants. Dans Drafts, « Picks non confirmés » regroupe les picks de draft quand la composition jouée est incomplète. Les bans comptent si les cinq emplacements sont renseignés ou passés. Le classement dans Parties indique combien de compositions sont connues. Celui de Drafts indique combien de parties ont des bans connus.'
+        answer: 'Chaque partie rattachée compte une fois. Les champions joués viennent des participants. Dans Drafts, « Picks non confirmés » indique les picks issus du tableau lorsque la composition jouée est incomplète. Leurs bans et Nos bans comptent les bans identifiés, y compris dans les relevés partiels. Pour chaque camp et chaque partie, la fiche retient la source la plus complète entre le fichier de partie et la draft liée.'
       },
       {
         question: 'Comment associer une équipe adverse à un groupe ?',
@@ -262,7 +262,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment parcourir le dossier d’une équipe adverse ?',
         triggers: ['parcourir le dossier', 'onglets fiche adverse', 'résultats contre un adversaire', 'drafts du dossier'],
-        answer: '« À retenir » donne notre bilan, la dernière partie et les choix répétés. Parties présente cinq rencontres par page avec le résultat et la composition adverse. Ouvre « Champions joués » pour filtrer par champion. Dans Drafts, les portraits montrent les picks adverses. Choisis une ligne pour revoir la draft ou « Bans adverses » pour consulter le classement.'
+        answer: 'Leurs bans et Nos bans montrent les champions bannis par chaque camp. Choisis un champion pour voir les parties correspondantes. Dans Parties, retrouve les rencontres datées, leurs résultats et les cadres de séance. Dans Joueurs, ouvre un profil pour lire ses champions, ses postes et ses parties. Dans Drafts, ouvre la rencontre pour revoir sa draft.'
       }
     ]
   },

@@ -341,12 +341,28 @@ describe('independent opponent affiliation of played matches', () => {
     expect((await (await call('get-match-opponent', { matchId })).json()).opponentId).toBe(opponent.id);
   });
 
+  it('reads imported bans without a linked draft, respects the saved game side and leaves missing slots unknown', async () => {
+    const opponent = await create();
+    await call('set-match-opponent', { matchId, opponentId: opponent.id });
+    const teams = [
+      { teamId: 100, bans: [{ championId: 103 }, { championId: -1 }, { championId: 999999 }] },
+      { teamId: 200, bans: [{ championId: 22 }] },
+    ];
+    const get = async () => (await (await call('list')).json()).opponentMatches.find(row => row.id === matchId).recordedBans;
+    await db.query('update matches set side=$2, raw=$3::jsonb where id=$1', [matchId, 'Red Side', JSON.stringify({ info: { teams } })]);
+    expect(await get()).toEqual({ ally: ['Ashe'], enemy: ['Ahri', false, null] });
+    await db.query("update matches set side='Blue Side' where id=$1", [matchId]);
+    expect(await get()).toEqual({ ally: ['Ahri', false, null], enemy: ['Ashe'] });
+    await db.query("update matches set side=null where id=$1", [matchId]);
+    expect(await get()).toBeUndefined();
+  });
+
   it('lists the canonical known enemy champions of associated matches with explicit completeness and no draft fallback', async () => {
     const opponent = await create();
     await call('set-match-opponent', { matchId, opponentId: opponent.id });
     await call('set-match-opponent', { matchId: otherMatchId, opponentId: opponent.id });
     await linkedDraft();
-    await db.query(`update matches set raw='{"nxt5Label":"  Scrim A  ","info":{"gameCreation":1700000000000}}', result='Victoire' where id=$1`, [matchId]);
+    await db.query(`update matches set raw='{"nxt5Label":"  Scrim A  ","info":{"gameCreation":1699999900000,"gameStartTimestamp":1700000000}}', result='Victoire' where id=$1`, [matchId]);
     for (const [champion, role] of [['Wukong', 'TOP'], ["Kai'Sa", 'ADC'], ['None', 'MID'], ['', 'JUNGLE'], ['unknown', 'SUPPORT']]) {
       await db.query("insert into match_participants(match_id,team_key,champion,role) values($1,'ENEMY',$2,$3)", [matchId, champion, role]);
     }
@@ -354,13 +370,36 @@ describe('independent opponent affiliation of played matches', () => {
     let listed = (await (await call('list')).json()).opponentMatches;
     expect(listed).toHaveLength(2);
     expect(listed.find(row => row.id === matchId)).toMatchObject({ opponentId: opponent.id, gameId: 'first-match', label: 'Scrim A',
-      date: '2023-11-14T22:13:20.000Z', result: 'Victoire', enemyPicks: ['Kaisa', 'MonkeyKing'], enemyPicksComplete: false });
-    expect(listed.find(row => row.id === otherMatchId)).toMatchObject({ enemyPicks: [], enemyPicksComplete: false });
+      date: '2023-11-14T22:13:20.000Z', dateSource: 'played', result: 'Victoire', enemyPicks: ['Kaisa', 'MonkeyKing'], enemyPicksComplete: false });
+    expect(listed.find(row => row.id === otherMatchId)).toMatchObject({ dateSource: 'imported', enemyPicks: [], enemyPicksComplete: false });
     await db.query("update match_participants set champion=case role when 'MID' then 'Ahri' when 'JUNGLE' then 'Lee Sin' when 'SUPPORT' then 'Braum' else champion end where match_id=$1 and team_key='ENEMY'", [matchId]);
     listed = (await (await call('list')).json()).opponentMatches;
     expect(listed.find(row => row.id === matchId)).toMatchObject({ enemyPicksComplete: true });
     await db.query("update match_participants set champion='MonkeyKing' where match_id=$1 and team_key='ENEMY' and role='SUPPORT'", [matchId]);
     expect((await (await call('list')).json()).opponentMatches.find(row => row.id === matchId).enemyPicksComplete).toBe(false);
+  });
+
+  it('only projects named enemy participants of linked team games and scopes private identity keys to the dossier', async () => {
+    const first = await create('First'), second = await create('Second');
+    const puuid = 'test-private-account-identifier-'.repeat(2);
+    await call('set-match-opponent', { matchId, opponentId: first.id });
+    await call('set-match-opponent', { matchId: otherMatchId, opponentId: first.id });
+    for (const [id, side, name] of [[matchId, 'ENEMY', 'Joueur#TAG'], [otherMatchId, 'ENEMY', 'Renommé#TAG'],
+      [matchId, 'ALLY', 'Allié#TAG'], [foreignMatchId, 'ENEMY', 'Autre#TAG']]) {
+      await db.query("insert into match_participants(match_id,team_key,champion,role,riot_id,raw) values($1,$2,'Wukong','JUNGLE',$3,$4)",
+        [id, side, name, JSON.stringify({ puuid, summonerId: 'private-id', accountId: 'private-account' })]);
+    }
+    await db.query("insert into match_participants(match_id,team_key,champion,summoner_name) values($1,'ENEMY','Braum','Unknown')", [matchId]);
+    const list = async () => (await (await call('list')).json()).opponentMatches;
+    const games = await list();
+    const [player] = games.find(game => game.id === matchId).enemyPlayers;
+    expect(player).toEqual({ name: 'Joueur', riotId: 'Joueur#TAG', role: 'JGL', champion: 'MonkeyKing', playerKey: expect.any(String) });
+    expect(player.playerKey).toHaveLength(43);
+    expect(games.find(game => game.id === matchId).enemyPlayers).toHaveLength(1);
+    expect(games.find(game => game.id === otherMatchId).enemyPlayers[0].playerKey).toBe(player.playerKey);
+    expect(JSON.stringify(games)).not.toMatch(/test-private|private-id|private-account|Allié#TAG|Autre#TAG/);
+    await call('set-match-opponent', { matchId, opponentId: second.id });
+    expect((await list()).find(game => game.id === matchId).enemyPlayers[0].playerKey).not.toBe(player.playerKey);
   });
 
   it('requires staff writes, allows member reads and rejects foreign matches and opponents in the API and SQL', async () => {

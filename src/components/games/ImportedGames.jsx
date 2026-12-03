@@ -2,7 +2,7 @@ import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
 import { getLocale } from "../../i18n/locale.js";
 import React, { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, FileText, Folder, Search, X } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock3, FileText, Search, X } from "lucide-react";
 import { Button, SelectInput, Surface } from "../ui/Core.jsx";
 import { SortButton } from "../ui/SortButton.jsx";
 import { ChampionPortrait, championDisplayName, ROSTER_ROLE_ORDER } from "../../pages/workspace/workspace-shared.jsx";
@@ -10,7 +10,7 @@ import { matchCategoryIds, matchDisplayName } from "../../utils/matches.js";
 import { groupMembershipsByMatch, linkedGroupOpponent } from "../../utils/group-overview.js";
 import { trendMatchTimestamp } from "../../utils/trends.js";
 import { filterImportedGames, importedGameDurationSeconds, importedGameImportTimestamp, importedGameSide } from "../../utils/imported-games.js";
-import "./imported-games.css";
+import { GroupedGameList } from "./GroupedGameList.jsx";
 
 const pluralCount = (count) => count !== 1 && (count !== 0 || getLocale() !== "fr-FR");
 
@@ -56,23 +56,6 @@ function ResultsOverview({ results }) {
   </div>;
 }
 
-function groupVisibleGames(matches, memberships) {
-  const sections = [];
-  const membershipsInOrder = matches.map((match) => memberships.get(match.id) || []);
-  for (const [index, match] of matches.entries()) {
-    const groups = membershipsInOrder[index];
-    // Keep a series together if a game also belongs to an isolated group.
-    const group = groups.find((candidate) => membershipsInOrder[index - 1]?.includes(candidate) || membershipsInOrder[index + 1]?.includes(candidate)) || groups[0];
-    const last = sections.at(-1);
-    if (group && last?.group === group) {
-      last.matches.push(match);
-    } else {
-      sections.push({ group, matches: [match] });
-    }
-  }
-  return sections;
-}
-
 function matchSubtitle(name, opponent, gameId) {
   if (name === opponent || name === gameId) return "";
   if (name.startsWith(opponent)) {
@@ -81,25 +64,6 @@ function matchSubtitle(name, opponent, gameId) {
     if (separator.test(suffix)) return suffix.replace(separator, "").trim();
   }
   return name;
-}
-
-function GroupFrame({ group, matches, onOpenGroup, renderGame }) {
-  const { archive, total } = group;
-  const titleId = useId();
-  return <li className="ig-group-frame">
-    <div className="ig-group-heading">
-      <div className="ig-group-identity"><Folder size={18} aria-hidden="true" /><div>
-        <h4 id={titleId}>{archive.name}</h4>
-        <span className="ig-group-total">{t(total === 1 ? "{0} partie au total" : "{0} parties au total", [total])}</span>
-      </div></div>
-      <button type="button" className="ig-group-link" aria-label={t("Infos du groupe {0}", [archive.name])}
-        data-group-id={archive.id} data-history-group-id={archive.id} data-group-anchor={matches[0].id}
-        onClick={(event) => onOpenGroup(archive.id, event.currentTarget)}>
-        <span className="ig-group-full-label">{t("Infos du groupe")}</span><span className="ig-group-short-label">{t("Infos")}</span><ChevronRight size={16} aria-hidden="true" />
-      </button>
-    </div>
-    <ul className="ig-list ig-group-games" aria-labelledby={titleId}>{matches.map((match) => renderGame(match, group))}</ul>
-  </li>;
 }
 
 export function ImportedGames({ filterScope = "", ...props }) {
@@ -155,7 +119,7 @@ function ImportedGamesList({ groupArchives, onOpenGroup, filterScope, filtersByS
     resultsRef.current?.scrollIntoView({ block: "start" });
   };
 
-  function renderGame(match, frameGroup) {
+  function renderGame(match, otherGroupLinks) {
     const active = String(match.id) === String(selectedMatchId);
     const won = match.result === "Victoire";
     const lost = match.result === "Défaite";
@@ -164,7 +128,6 @@ function ImportedGamesList({ groupArchives, onOpenGroup, filterScope, filtersByS
     const matchCategories = matchCategoryIds(match).map((id) => categories.find((category) => String(category.id) === id)?.name).filter(Boolean);
     const compositionId = `${titleId}-${match.id}-composition`;
     const groups = membershipByMatch.get(match.id) || [];
-    const otherGroups = groups.filter((group) => group !== frameGroup);
     const linkedOpponent = groups.map(({ archive }) => linkedGroupOpponent(archive)).find(Boolean) || linkedGroupOpponent(match);
     const name = matchDisplayName(match, t("Partie"));
     const opponent = groupArchives && linkedOpponent?.name;
@@ -184,13 +147,7 @@ function ImportedGamesList({ groupArchives, onOpenGroup, filterScope, filtersByS
         <span className="ig-date"><span className="ig-duration"><Clock3 aria-hidden="true" />{gameDuration(match)}</span><span className="ig-when">{date ? <><time dateTime={date.toISOString()}>{dateFormat.format(date)}</time><span>{timeFormat.format(date)}</span></> : <span>{t("Date inconnue")}</span>}</span></span>
         <span className="ig-open" aria-hidden="true">{active ? <Check /> : <ChevronRight />}</span>
       </button>
-      {otherGroups.length > 0 && <div className="ig-other-groups">
-        <span>{t(otherGroups.length === 1 ? "Autre groupe" : "Autres groupes")}</span>
-        {otherGroups.map(({ archive }) => <button type="button" key={archive.id} className="ig-group-link"
-          aria-label={t("Infos du groupe {0}", [archive.name])} data-group-id={archive.id}
-          data-history-group-id={archive.id} data-group-anchor={match.id}
-          onClick={(event) => onOpenGroup(archive.id, event.currentTarget)}>{archive.name}<ChevronRight size={14} aria-hidden="true" /></button>)}
-      </div>}
+      {otherGroupLinks}
     </li>;
   }
 
@@ -262,9 +219,7 @@ function ImportedGamesList({ groupArchives, onOpenGroup, filterScope, filtersByS
       {!historyComplete && historyError && <div className="ig-results-summary"><p role="alert">{t(historyError)}</p><Button type="button" variant="ghost" disabled={historyLoading} onClick={awaitingHistory ? loadHistory : loadMore}>{historyLoading ? t("Chargement…") : t("Réessayer")}</Button></div>}
 
       <div ref={resultsRef} className="ig-results" tabIndex={-1} aria-label={t("Liste des parties")} aria-busy={Boolean(awaitingHistory && historyLoading) || deferredQuery !== filters.query}>
-        {awaitingHistory ? <div className="ig-empty"><p>{t("Les résultats seront affichés une fois l’historique complet chargé.")}</p>{!historyLoading && !historyError && onLoadHistory && <Button type="button" variant="ghost" onClick={loadHistory}>{t("Charger l’historique complet")}</Button>}</div> : visibleMatches.length ? <ul className="ig-list">{groupVisibleGames(visibleMatches, membershipByMatch).map(({ group, matches: sectionMatches }) => group
-          ? <GroupFrame key={sectionMatches[0].id} group={group} matches={sectionMatches} renderGame={renderGame} onOpenGroup={onOpenGroup} />
-          : renderGame(sectionMatches[0]))}</ul> : !historyComplete ? <div className="ig-empty"><p>{loadedSummary}</p></div> : <div className="ig-empty">
+        {awaitingHistory ? <div className="ig-empty"><p>{t("Les résultats seront affichés une fois l’historique complet chargé.")}</p>{!historyLoading && !historyError && onLoadHistory && <Button type="button" variant="ghost" onClick={loadHistory}>{t("Charger l’historique complet")}</Button>}</div> : visibleMatches.length ? <GroupedGameList matches={visibleMatches} memberships={membershipByMatch} onOpenGroup={onOpenGroup} renderGame={renderGame} /> : !historyComplete ? <div className="ig-empty"><p>{loadedSummary}</p></div> : <div className="ig-empty">
           <Search aria-hidden="true" />
           <h4>{hasFilters ? t("Aucune partie ne correspond") : history ? t("Aucune partie importée") : t("Aucune partie dans cette sélection")}</h4>
           <p>{hasFilters ? t("Essaie moins de mots ou élargis tes filtres.") : emptyAction ? t("Importe une première partie pour retrouver ici son bilan.") : history ? t("Importe une première partie pour alimenter ton historique et tes statistiques.") : t("Choisis une autre catégorie pour retrouver tes parties.")}</p>

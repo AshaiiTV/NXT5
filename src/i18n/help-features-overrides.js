@@ -1,6 +1,6 @@
 // Guide and assistant content for opponent dossiers, draft imports and champion pick assistance.
 export const en = {
-  "Chaque partie compte une fois. Les champions joués proviennent des compositions complètes. Une draft compte pour les bans si ses cinq bans adverses sont renseignés ou passés. Les égalités sont triées par nom.": "Each game counts once. Played champions come from complete lineups. A draft counts toward bans when all five opposing bans were recorded or skipped. Ties are sorted by name.",
+  "Dans Drafts, choisis une rencontre pour revoir les picks et les bans sur le tableau de draft.": "In Drafts, choose a match to review its picks and bans on the draft board.",
   "Pools de champions de l’équipe": "Team champion pools",
   "Draft & Pool · Champions des joueurs": "Draft & Pool · Players’ champions",
   "Les champions déclarés par tous les joueurs de l’effectif, réunis dans une image.": "The declared champion pools of every player on the roster in a single image.",
@@ -9,11 +9,11 @@ export const en = {
   "Joueurs sans champion déclaré": "Players with no declared champions",
   "Choisir « Exporter tous les pools en PNG » pour télécharger les listes de toute l’équipe dans une image.": "Choose “Export all pools as PNG” to download every player’s list in a single image.",
   "Lire la fiche d’un adversaire": "Read an opponent profile",
-  "Choisis un adversaire pour voir votre bilan, la dernière partie et ses champions récurrents.": "Choose an opponent to see your record, the last game and their recurring champions.",
+  "Retrouve les bans, les rencontres et les joueurs de chaque équipe adverse.": "Find the bans, matches and players for each opposing team.",
   "Dans Parties > Équipes, recherche un adversaire par son nom et ouvre sa fiche. Le staff peut ajouter une équipe et des notes.": "In Matches > Teams, search for an opponent by name and open its profile. Staff can add a team and notes.",
-  "« À retenir » montre jusqu’à deux champions joués et deux bans observés au moins deux fois, ainsi que les notes du staff.": "Takeaways shows up to two champions played and two champions banned at least twice, along with staff notes.",
-  "Dans Parties, lis le résultat et la composition adverse de chaque rencontre. Ouvre « Champions joués » pour filtrer par champion.": "In Matches, each game shows the result and the opposing lineup. Open Played champions to filter by champion.",
-  "Dans Drafts, les portraits montrent les picks adverses. Choisis une draft pour la revoir, ou « Bans adverses » pour voir leur fréquence.": "In Drafts, portraits show the opponent’s picks. Choose a draft to replay it, or open Opponent bans to see how often each champion was banned.",
+  "Dans Bans, compare Leurs bans et Nos bans. Choisis un champion pour retrouver les parties où ce camp l’a banni.": "In Bans, compare Their bans and Our bans. Choose a champion to see the matches in which that side banned them.",
+  "Dans Parties, repère la date et le résultat. Ouvre une partie ou choisis Infos du groupe sur le cadre de la séance.": "In Matches, check the date and result. Open a match or choose Group info on the session frame.",
+  "Dans Joueurs, choisis un profil pour voir ses champions, ses postes et ses parties datées.": "In Players, choose a profile to see their champions, roles and match dates.",
   "Pour rattacher un résultat à la fiche, le staff choisit l’équipe adverse pendant l’import, dans la partie ou dans son groupe.": "To link a result to the profile, staff select the opponent during import, in the game or in its group.",
   "Associer les cinq joueurs alliés à cinq profils distincts ou créer les profils manquants depuis le fichier.": "Link the five allied players to five different profiles, or create any missing profiles from the file.",
   "Équipes adverses": "Opponent teams",
@@ -68,7 +68,7 @@ export const en = {
 };
 
 export const es = {
-  "Chaque partie compte une fois. Les champions joués proviennent des compositions complètes. Une draft compte pour les bans si ses cinq bans adverses sont renseignés ou passés. Les égalités sont triées par nom.": "Cada partida cuenta una vez. Los campeones jugados proceden de composiciones completas. Un draft cuenta para los bloqueos si los cinco bloqueos rivales están registrados u omitidos. Los empates se ordenan por nombre.",
+  "Dans Drafts, choisis une rencontre pour revoir les picks et les bans sur le tableau de draft.": "En Drafts, elige una partida para repasar las selecciones y los bloqueos en el tablero de draft.",
   "Pools de champions de l’équipe": "Repertorios de campeones del equipo",
   "Draft & Pool · Champions des joueurs": "Draft & Pool · Campeones de los jugadores",
   "Les champions déclarés par tous les joueurs de l’effectif, réunis dans une image.": "Los repertorios de campeones declarados por todos los jugadores de la plantilla en una sola imagen.",
@@ -77,11 +77,11 @@ export const es = {
   "Joueurs sans champion déclaré": "Jugadores sin campeones declarados",
   "Choisir « Exporter tous les pools en PNG » pour télécharger les listes de toute l’équipe dans une image.": "Selecciona «Exportar todos los repertorios en PNG» para descargar las listas de todo el equipo en una sola imagen.",
   "Lire la fiche d’un adversaire": "Consultar la ficha de un rival",
-  "Choisis un adversaire pour voir votre bilan, la dernière partie et ses champions récurrents.": "Elige un rival para ver vuestro balance, la última partida y sus campeones habituales.",
+  "Retrouve les bans, les rencontres et les joueurs de chaque équipe adverse.": "Consulta los bloqueos, las partidas y los jugadores de cada equipo rival.",
   "Dans Parties > Équipes, recherche un adversaire par son nom et ouvre sa fiche. Le staff peut ajouter une équipe et des notes.": "En Partidas > Equipos, busca a un rival por su nombre y abre su ficha. El cuerpo técnico puede añadir un equipo y notas.",
-  "« À retenir » montre jusqu’à deux champions joués et deux bans observés au moins deux fois, ainsi que les notes du staff.": "Claves muestra hasta dos campeones jugados y dos bloqueados al menos dos veces, junto con las notas del cuerpo técnico.",
-  "Dans Parties, lis le résultat et la composition adverse de chaque rencontre. Ouvre « Champions joués » pour filtrer par champion.": "En Partidas, cada encuentro muestra el resultado y la composición rival. Abre «Campeones jugados» para filtrar por campeón.",
-  "Dans Drafts, les portraits montrent les picks adverses. Choisis une draft pour la revoir, ou « Bans adverses » pour voir leur fréquence.": "En Drafts, los retratos muestran los picks del rival. Elige un draft para repasarlo o abre «Bloqueos rivales» para ver su frecuencia.",
+  "Dans Bans, compare Leurs bans et Nos bans. Choisis un champion pour retrouver les parties où ce camp l’a banni.": "En Bloqueos, compara Sus bloqueos y Nuestros bloqueos. Elige un campeón para ver las partidas en las que ese equipo lo bloqueó.",
+  "Dans Parties, repère la date et le résultat. Ouvre une partie ou choisis Infos du groupe sur le cadre de la séance.": "En Partidas, consulta la fecha y el resultado. Abre una partida o consulta la información del grupo en el marco de la sesión.",
+  "Dans Joueurs, choisis un profil pour voir ses champions, ses postes et ses parties datées.": "En Jugadores, elige un perfil para ver sus campeones, posiciones y fechas de partida.",
   "Pour rattacher un résultat à la fiche, le staff choisit l’équipe adverse pendant l’import, dans la partie ou dans son groupe.": "Para vincular un resultado a la ficha, el cuerpo técnico elige el equipo rival durante la importación, en la partida o en su grupo.",
   "Associer les cinq joueurs alliés à cinq profils distincts ou créer les profils manquants depuis le fichier.": "Vincula los cinco jugadores aliados a cinco perfiles distintos o crea los perfiles que falten a partir del archivo.",
   "Équipes adverses": "Equipos rivales",

@@ -2,7 +2,6 @@
   --frequency-accent: var(--nxt5-accent);
   min-width: 0;
 }
-.opponents-frequency[data-kind="bans"] { --frequency-accent: var(--nxt5-accent-2); }
 .opponents-frequency > h3 {
   display: flex;
   align-items: center;
@@ -13,67 +12,16 @@
 }
 .opponents-frequency > h3 > svg { flex: none; color: var(--frequency-accent); }
 .opponents-frequency > .opponents-help { margin: 5px 0 12px; font-size: 14px; }
-.opponents-frequency > .opponent-takeaway {
-  margin: 6px 0 12px;
-  color: var(--nxt5-text);
-  font-size: 15px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
 .opponents-frequency-empty { padding: 8px 0; color: var(--nxt5-text-secondary); font-size: 15px; }
-
-.opponents-frequency .opponent-featured-champions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.opponents-frequency .opponent-featured-champions > li,
 .opponents-frequency .opponent-other-champions > li { display: block; padding: 0; }
-.opponents-frequency .opponent-featured-champions > li { min-width: 0; border: 0; }
-.opponent-featured-champions > li > :is(button, div) {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  border: 1px solid var(--nxt5-border);
-  border-radius: 2px;
-  background: var(--nxt5-surface-soft);
-  color: var(--nxt5-text);
-  text-align: start;
-}
 .opponent-frequency-art { display: block; overflow: hidden; }
-.opponent-featured-champions .opponent-frequency-art {
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  max-height: 130px;
-  background: var(--nxt5-surface-raised);
-}
 .opponent-frequency-art img, .opponent-frequency-art > div {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.opponent-frequency-art .opponent-loading-portrait { object-position: center 24%; }
-.opponent-loading-portrait[data-champion="Braum"] { object-position: center 8%; }
-.opponent-loading-portrait[data-champion="Gnar"] { object-position: center 57%; }
 .opponent-frequency-art > div { display: grid; place-items: center; }
-.opponent-featured-champions .opponent-frequency-art > div {
-  background: var(--nxt5-surface-raised);
-  color: var(--frequency-accent);
-  font-size: clamp(20px, 3vw, 32px);
-}
-.opponent-featured-champions .opponent-frequency-info {
-  display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 1fr auto;
-  gap: 4px 8px;
-  flex: 1;
-  width: 100%;
-  padding: 8px 10px 10px;
-}
 .opponent-champion-name {
   min-width: 0;
   color: var(--nxt5-text);
@@ -82,9 +30,6 @@
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.opponent-featured-champions .opponent-champion-name { grid-area: 1 / 1 / 2 / -1; }
-.opponent-featured-champions button .opponent-champion-name { padding-inline-end: 18px; }
-.opponent-featured-champions .opponent-frequency-info > svg { grid-area: 1 / 2; }
 .opponents-frequency .opponent-frequency-info strong {
   color: var(--frequency-accent);
   font-size: 14px;
@@ -93,22 +38,7 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.opponent-featured-champions strong { grid-area: 2 / 2; }
-.opponent-featured-champions meter {
-  grid-area: 2 / 1;
-  display: block;
-  appearance: none;
-  width: 100%;
-  height: 4px;
-  border: 0;
-  border-radius: 0;
-  background: var(--nxt5-border);
-}
-.opponent-featured-champions meter::-webkit-meter-bar { border: 0; border-radius: 0; background: var(--nxt5-border); }
-.opponent-featured-champions meter::-webkit-meter-optimum-value { background: var(--frequency-accent); }
-.opponent-featured-champions meter::-moz-meter-bar { background: var(--frequency-accent); }
 .opponent-frequency-info > svg { flex: none; color: var(--frequency-accent); }
-.opponent-featured-champions button:is(:hover, :focus-visible) { border-color: var(--frequency-accent); background: var(--nxt5-surface-raised); }
 
 .opponent-other-champions li > :is(button, div) {
   display: flex;

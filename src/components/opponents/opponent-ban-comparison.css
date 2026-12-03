@@ -1,0 +1,44 @@
+.opponent-ban-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 32px;
+  container-type: inline-size;
+}
+.opponent-ban-comparison[hidden] { display: none; }
+.opponent-ban-camp { min-width: 0; --ban-accent: var(--nxt5-lavender, #c4b5fd); }
+.opponent-ban-camp[data-camp="ally"] { --ban-accent: var(--nxt5-accent); }
+.opponent-ban-camp h3, .opponent-ban-matches h3 {
+  margin: 0; font-size: 18px; line-height: 1.35; font-weight: 700; color: var(--nxt5-text);
+}
+.opponent-ban-camp h3 { border-bottom: 2px solid var(--ban-accent); padding-bottom: 8px; }
+.opponent-ban-coverage, .opponent-ban-empty { margin: 8px 0; font-size: 14px; color: var(--nxt5-text-secondary); }
+.opponent-ban-ranking, .opponent-ban-matches ul { list-style: none; padding: 0; margin: 0; }
+.opponent-ban-ranking button {
+  display: grid; width: 100%; align-items: center; gap: 8px;
+  min-height: 44px; padding: 7px 2px; border-bottom: 1px solid var(--nxt5-border);
+  color: var(--nxt5-text); text-align: start;
+}
+.opponent-ban-ranking button { grid-template-columns: 40px minmax(0,1fr) auto 14px; }
+.opponent-ban-ranking button:hover, .opponent-ban-matches a:hover { background: var(--nxt5-surface-soft); }
+.opponent-ban-portrait { width: 40px; height: 40px; border-radius: 6px; overflow: hidden; }
+.opponent-ban-ranking strong { font-size: 15px; line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; }
+.opponent-ban-open { color: var(--nxt5-text-secondary); }
+.opponent-ban-count { font-variant-numeric: tabular-nums; color: var(--ban-accent); font-size: 15px; font-weight: 650; }
+.opponent-ban-matches { container-type: inline-size; }
+.opponent-ban-matches h3 { margin: 12px 0; }
+.opponent-ban-matches .opponent-meeting-row { grid-template-columns: minmax(0,1fr) auto auto 16px; grid-template-areas: "name date result arrow"; }
+.opponent-ban-matches a strong { overflow-wrap: anywhere; }
+.opponent-ban-matches time { color: var(--nxt5-text-secondary); }
+@container (max-width: 620px) {
+  .opponent-ban-ranking button { grid-template-columns: 32px minmax(0,1fr) auto 14px; gap: 6px; }
+  .opponent-ban-portrait { height: 32px; width: 32px; }
+  .opponent-ban-camp .opponent-history-pagination { gap: 2px; flex-wrap: wrap; }
+  .opponent-ban-matches .opponent-meeting-row { grid-template-columns: minmax(0,1fr) auto 16px; grid-template-areas: "name result arrow" "date result arrow"; }
+}
+@container (max-width: 390px) {
+  .opponent-ban-ranking button { grid-template-columns: 28px minmax(0,1fr) 12px; gap: 0 6px; }
+  .opponent-ban-portrait { grid-row: span 2; width: 28px; height: 28px; }
+  .opponent-ban-open { grid-column: 3; grid-row: 1 / span 2; width: 12px; }
+  .opponent-ban-count { grid-column: 2; font-size: 14px; }
+}
+@media (max-width: 640px) { .opponent-ban-comparison { column-gap: 12px; } }

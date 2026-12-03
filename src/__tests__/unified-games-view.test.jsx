@@ -767,6 +767,27 @@ describe("unified Games workspace", () => {
     expect(button(renderer, "Retour au groupe")).toBeUndefined();
   });
 
+  it("returns from a mixed group to the opponent's dated games", async () => {
+    const path = "/games?view=teams&opponent=opif";
+    mockOpponents({ list: { opponents: [{ id: "opif", name: "OPIF" }], drafts: [], opponentGroups: [],
+      opponentMatches: [{ id: "one", opponentId: "opif", label: "Manche contre OPIF", date: "2026-09-08", result: "Victoire" }] } });
+    const renderer = await mount(path);
+    const gamesTab = () => buttons(renderer).find(node => node.props.id?.endsWith("-tab-games") && !node.props.id.startsWith("games-library"));
+    await act(async () => gamesTab().props.onClick());
+    const dossierRows = () => renderer.root.findAllByType("a").filter(node => visible(node) && node.props.className === "opponent-meeting-row");
+    expect(dossierRows().map(node => node.props.href)).toEqual(["/games?match=one"]);
+    const groupButton = () => buttons(renderer).find(node => node.props["data-history-group-id"] === "block");
+    await act(async () => groupButton().props.onClick({ currentTarget: { dataset: { groupAnchor: "one" } } }));
+    expect(Object.fromEntries(new URLSearchParams(window.location.search))).toEqual({ view: "groups", opponent: "opif", archive: "block" });
+    expect(rows(renderer)).toHaveLength(2);
+    await click(renderer, "Retour à la fiche adverse");
+    expect(gamesTab().props["aria-selected"]).toBe(true);
+    expect(dossierRows().map(node => node.props.href)).toEqual(["/games?match=one"]);
+    await act(async () => groupButton().props.onClick({ currentTarget: {} }));
+    await browserBack(path);
+    expect(gamesTab().props["aria-selected"]).toBe(true);
+  });
+
   it("preserves the page of matching groups when returning from a group", async () => {
     const props = settings();
     props.data.matchArchives = Array.from({ length: 8 }, (_, index) => ({
