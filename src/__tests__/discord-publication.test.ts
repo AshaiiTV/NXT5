@@ -11,7 +11,7 @@ describe('Compact Discord publication', () => {
       title: 'TEST · Équipe fictive vs Adversaires fictifs',
       description: 'Victoire · 19–13 kills · 28:30\nDÉMONSTRATION · aucune game réelle',
       fields: [], image: { url: 'attachment://nxt5-game.png' },
-      footer: { text: 'NXT5 · publication:123:1', icon_url: 'https://nxt5.example/assets/brand/prisme/cristal-icon-128.png' },
+      footer: { text: 'NXT5 · publication:123:1', icon_url: 'https://nxt5.example/assets/brand/prisme/lueur-douce-icon-128.png' },
     });
     expect(message.attachments[0].description).toContain('Or 64 k–61 k · Dragons 3–1 · Tours 8–3');
     expect(message.components[0].components[0]).toMatchObject({ label: 'Voir la game sur NXT5', url: 'https://nxt5.example/statistiques?team=demo-team&match=demo-game' });

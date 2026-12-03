@@ -1,46 +1,40 @@
-import { writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
-import { createCanvas, loadImage } from "@napi-rs/canvas";
+// Export a matched poster and silent web loop from the approved 4K Averse film.
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, rename, rm } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const assets = new URL("../../public/assets/brand/prisme/", import.meta.url);
-const docs = new URL("../../docs/assets/prisme-monolithe/", import.meta.url);
-const load = name => loadImage(fileURLToPath(new URL(name, assets)));
-const [horizon, sculpture] = await Promise.all([
-  load("monolithe-horizon-1664.webp"), load("monolithe-cristal-1920.webp"),
-]);
-const width = 1920, height = 1080;
-const scene = createCanvas(width, height);
-const ctx = scene.getContext("2d");
-ctx.imageSmoothingQuality = "high";
-ctx.drawImage(horizon, 0, 0, width, height);
+const source = process.argv[2];
+if (!source) throw new Error('Indiquer le chemin du film original Averse 4K.');
+const brand = fileURLToPath(new URL('../../public/assets/brand/prisme/', import.meta.url));
+const temporary = await mkdtemp(join(dirname(brand), '.averse-'));
+const outputs = [];
 
-// Align the projected foot to the horizon in the photograph.
-const markWidth = width * .91;
-const markHeight = markWidth * sculpture.height / sculpture.width;
-const left = (width - markWidth) * .62;
-const top = height * .721 - markHeight * .885;
-const sourceX = left + markWidth * .52, sourceY = top + markHeight * .58;
-function haze(rx, ry, core, falloff) {
-  ctx.save();
-  ctx.translate(sourceX, sourceY);
-  ctx.scale(rx, ry);
-  const light = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  light.addColorStop(0, core);
-  light.addColorStop(.47, falloff);
-  light.addColorStop(1, "rgba(173,146,244,0)");
-  ctx.fillStyle = light;
-  ctx.fillRect(-1, -1, 2, 2);
-  ctx.restore();
+function encode(name, args) {
+  execFileSync(process.env.FFMPEG || 'ffmpeg', [
+    '-nostdin', '-hide_banner', '-loglevel', 'error', '-i', resolve(source),
+    '-map', '0:v:0', '-an', ...args, join(temporary, name),
+  ], { stdio: 'inherit' });
+  outputs.push(name);
 }
-haze(markWidth * .28, markHeight * .56, "#ad92f43b", "#ad92f41c");
-haze(markWidth * .055, markHeight * .075, "#d8cdffac", "#b9a0f34b");
-haze(markWidth * .21, markHeight * .010, "#c4b5fd40", "#c4b5fd16");
-ctx.drawImage(sculpture, left, top, markWidth, markHeight);
-await writeFile(new URL("campagne-cristal.png", docs), await scene.encode("png"));
-for (const size of [768, 1600]) {
-  const image = createCanvas(size, Math.round(height * size / width));
-  const render = image.getContext("2d");
-  render.imageSmoothingQuality = "high";
-  render.drawImage(scene, 0, 0, image.width, image.height);
-  await writeFile(new URL(`monolithe-cristal-campagne-${size}.webp`, assets), await image.encode("webp", 88));
+
+try {
+  for (const [width, rate, buffer] of [[1280, '1600k', '2400k'], [768, '680k', '900k']]) {
+    encode(`lueur-douce-${width}.mp4`, [
+      '-vf', `scale=${width}:-2:flags=lanczos+accurate_rnd,setsar=1`,
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+      '-g', '90', '-keyint_min', '90', '-sc_threshold', '0', '-maxrate', rate, '-bufsize', buffer,
+      '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
+      '-fps_mode', 'passthrough', '-movflags', '+faststart',
+    ]);
+  }
+  for (const width of [1600, 768]) {
+    encode(`lueur-douce-${width}.webp`, [
+      '-vf', `scale=${width}:-2:flags=lanczos:in_color_matrix=bt709:out_color_matrix=bt601`,
+      '-frames:v', '1', '-c:v', 'libwebp', '-compression_level', '6', '-q:v', '84',
+    ]);
+  }
+  for (const name of outputs) await rename(join(temporary, name), join(brand, name));
+} finally {
+  await rm(temporary, { recursive: true, force: true });
 }

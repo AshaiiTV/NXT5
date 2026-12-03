@@ -6,7 +6,7 @@ Ce guide décrit la présentation publique et les contrôles de référencement 
 
 L’accueil garde son accroche et explique le rôle de NXT5 dans le travail d’une équipe. `/fonctionnalites` détaille l’analyse, les débriefs, la préparation des champions, le planning et le partage Discord. Ces descriptions correspondent aux capacités de cette version ; elles n’annoncent ni clients professionnels, ni bénéfices sportifs mesurés, ni offre commerciale activée.
 
-La [charte unique](charte-graphique.md) reste la référence. Ne pas en créer de copie. La carte de partage `public/og-nxt5.png` utilise le visuel de campagne Cristal sur l’horizon Monolithe. Son accroche en Chakra Petch italique occupe le ciel sombre au-dessus du logo. La même image de 1 200 × 630 px sert à Open Graph et aux cartes Twitter. Les favicons, icônes d’installation et le logo des données structurées viennent de `node tools/prisme/render-cristal-masters.mjs` puis `node tools/prisme/build-assets.mjs`. Pour régénérer la carte :
+La carte de partage reprend la photographie Monolithe « Lueur Douce ». Le titre occupe la réserve sombre et laisse visibles les lettres, le 5 et la ligne d’eau. Open Graph et les cartes Twitter utilisent le même visuel de 1 200 × 630 px. Les favicons, les icônes d’installation et le logo des données structurées sont issus des détourages du mot et du 5. Les sources et les commandes de fabrication figurent dans la [charte unique](charte-graphique.md) et le [guide de production](../tools/prisme/README.md). La commande suivante génère la carte.
 
 ```sh
 node tools/generate-social-card.mjs

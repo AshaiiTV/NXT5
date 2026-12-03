@@ -98,6 +98,7 @@
 
 .hm-journey { position: relative; height: 215svh; min-height: 1270px; }
 .hm-sticky {
+  --hm-scene-width: min(69vw, 1360px);
   position: sticky;
   top: 0;
   isolation: isolate;
@@ -110,84 +111,57 @@
   padding: var(--hm-header-scrolled-height) var(--hm-outer-gutter) 20px;
   background: var(--nxt5-bg);
 }
-.hm-atmosphere, .hm-horizon, .hm-clouds-front, .hm-ground-shade, .hm-cinematic-shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.hm-atmosphere {
-  /* The waterline is at 72% of the plate. Keep it at the foot of the
-     sculpture as the viewport changes shape. */
-  inset: auto calc(-1 * var(--hm-outer-gutter)) calc(10% - 15.75vw) auto;
-  width: 100vw;
-  aspect-ratio: 16 / 9;
-  background: url("/assets/brand/prisme/monolithe-horizon-1664.webp") center / cover no-repeat;
-  mask-image: linear-gradient(transparent, #000 17%, #000 82%, transparent);
-  transform-origin: 68% 72%;
-  will-change: transform;
-}
-.hm-horizon {
-  z-index: 1;
-  background: linear-gradient(90deg, #070a14eb 0%, #070a14cf 18%, #070a1466 38%, transparent 62%);
-}
-.hm-clouds-front {
-  z-index: 4;
-  background: url("/assets/home-motion/atmosphere.webp") center / cover no-repeat;
-  mask-image: linear-gradient(transparent 42%, #000 66%, transparent 86%);
-  opacity: .065;
-  will-change: transform, opacity;
-}
-.hm-ground-shade {
-  z-index: 5;
-  background: linear-gradient(to bottom, transparent 66%, #070a1460 83%, var(--nxt5-bg) 100%);
-}
-.hm-cinematic-shade {
-  z-index: 6;
-  background: linear-gradient(95deg, #070a14f2, #070a1496);
-  opacity: 0;
-}
-.hm-landscape, .hm-signature-stage {
-  position: relative;
-  grid-area: 1 / 2;
-  align-self: center;
-  width: 100%;
-  aspect-ratio: 8 / 3;
-  pointer-events: none;
-}
-.hm-landscape { z-index: 0; }
-.hm-landscape::before, .hm-landscape::after {
+.hm-sticky::before {
+  /* Extend the waterline into the copy area using the existing unlettered landscape. */
   content: "";
-  position: absolute;
+  position: relative;
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: center;
+  justify-self: start;
+  width: var(--hm-scene-width);
+  aspect-ratio: 16 / 9;
+  margin-left: calc(-1 * var(--hm-outer-gutter));
+  transform: translateY(3%);
+  background: url("/assets/brand/prisme/monolithe-horizon-1664.webp") center / 100% 100%;
+  opacity: .52;
+  mask-image:
+    linear-gradient(to right, #000 20%, #000c 38%, transparent 64%),
+    linear-gradient(to bottom, transparent, #000 35%, #000 79%, transparent 98%);
+  mask-composite: intersect;
   pointer-events: none;
-}
-.hm-landscape::before {
-  /* Scatter from the X/T opening into the photographed mist above it. */
-  z-index: 1;
-  inset: -45% 0 0;
-  background: conic-gradient(from -55deg at 52% 71%,
-    transparent 0deg, #a896ff15 17deg, transparent 25deg,
-    #b3a8ff1a 39deg, transparent 45deg, #baadff24 59deg,
-    transparent 66deg, #ad94ff16 80deg, transparent 100deg);
-  mask-image: radial-gradient(ellipse 27% 65% at 52% 71%, #000 7%, transparent 96%);
-}
-.hm-landscape::after {
-  z-index: 1;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 5% 7% at 52% 58%, #d8cdff99, #b9a0f349 43%, transparent),
-    radial-gradient(ellipse 23% 1.1% at 52% 58%, #c4b5fd47, transparent),
-    radial-gradient(ellipse 29% 50% at 52% 58%, #ad92f42f, transparent);
 }
 .hm-signature-stage {
-  z-index: 3;
-  transform-origin: 64% 68%;
-  will-change: transform, opacity;
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 2;
+  align-self: center;
+  justify-self: end;
+  width: var(--hm-scene-width);
+  margin-right: calc(-1 * var(--hm-outer-gutter));
+  aspect-ratio: 16 / 9;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(to right, transparent, #000 12%),
+    linear-gradient(to bottom, transparent, #000 19%, #000 82%, transparent);
+  mask-composite: intersect;
 }
-.hm-wordmark-scene {
+.hm-signature-stage picture, .hm-signature-stage img, .hm-signature-stage video {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  pointer-events: auto;
-  touch-action: pan-y pinch-zoom;
+  object-fit: contain;
+}
+.hm-signature-stage video { opacity: 0; }
+.hm-signature-stage video.is-playing { opacity: 1; }
+.hm-cinematic-shade {
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(95deg, #070a14f2, #070a1496);
+  opacity: 0;
 }
 .hm-intro {
   position: relative;
@@ -309,9 +283,6 @@
 .hm-reduced .hm-journey, .hm-short .hm-journey { height: auto; min-height: 0; }
 .hm-reduced .hm-sticky, .hm-short .hm-sticky { position: relative; }
 .hm-reduced .hm-manifesto, .hm-short .hm-manifesto { display: none; }
-.hm-reduced .hm-atmosphere, .hm-reduced .hm-signature-stage,
-.hm-reduced .hm-clouds-front { will-change: auto; }
-
 @media (min-width: 701px) and (max-width: 1050px) and (orientation: landscape) {
   .hm-sticky { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
   .hm-intro h1 { font-size: clamp(34px, 4.25vw, 44px); }
@@ -328,16 +299,20 @@
 }
 @media (max-width: 700px), (max-width: 1050px) and (orientation: portrait) {
   .hm-journey { height: 195svh; }
+  .hm-sticky::before { display: none; }
   .hm-sticky {
-    grid-template: minmax(0, .62fr) auto auto minmax(0, 1fr) auto / minmax(0,1fr);
+    grid-template: minmax(0, .50fr) auto auto minmax(0, 1fr) auto / minmax(0,1fr);
     gap: clamp(12px, 2svh, 20px);
     min-height: 590px;
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
-  .hm-landscape, .hm-signature-stage {
+  .hm-signature-stage {
     grid-area: 2 / 1;
     justify-self: center;
-    width: min(96vw, 840px);
+    width: 100vw;
+    max-width: 960px;
+    margin: 0;
+    mask-image: linear-gradient(to bottom, transparent, #000 19%, #000 82%, transparent);
   }
   .hm-intro { grid-area: 3 / 1; margin-top: clamp(18px, 3svh, 32px); }
   .hm-intro .hm-audience { margin-top: 10px; font-size: 14px; }
@@ -345,16 +320,6 @@
   .hm-intro-actions { margin-top: 20px; }
   .hm-primary { min-height: 48px; padding: 12px 18px; gap: 30px; font-size: 14px; }
   .hm-hero-controls { grid-area: 5 / 1; padding-top: 4px; }
-  .hm-horizon { background: linear-gradient(to bottom, #070a1433 4%, transparent 38%, #070a1444 55%, #070a14e8 76%, var(--nxt5-bg) 97%); }
-  .hm-atmosphere {
-    /* This plate is 768 × 880. Its waterline sits 28% above the
-       bottom, about 32vw, while the sculpture's foot is 10% above its box. */
-    inset: auto calc(50% - 50vw) calc(10% - 32vw) auto;
-    aspect-ratio: 768 / 880;
-    background-image: url("/assets/brand/prisme/monolithe-horizon-mobile.webp");
-    mask-image: linear-gradient(transparent, #000 15%, #000 78%, transparent);
-  }
-  .hm-ground-shade { background: linear-gradient(0deg, var(--nxt5-bg), transparent 45%); }
   .hm-manifesto { inset: 14% var(--hm-gutter); }
   .hm-manifesto > p { font-size: clamp(40px, 11vw, 72px); }
   .hm-manifesto-note { font-size: 14px; margin-top: 22px !important; }
@@ -378,14 +343,9 @@
   .hm-hero-controls { gap: 6px; }
 }
 @media (max-height: 600px) and (min-width: 600px) {
-  .hm-atmosphere {
-    aspect-ratio: 16 / 9;
-    inset: auto calc(-1 * var(--hm-outer-gutter)) calc(10% - 15.75vw) auto;
-    background-image: url("/assets/brand/prisme/monolithe-horizon-1664.webp");
-  }
-  .hm-horizon { background: linear-gradient(90deg, #070a14dd 0%, #070a1488 38%, transparent 70%); }
+  .hm-sticky::before { display: block; }
   .hm-sticky { min-height: 365px; grid-template: minmax(0,1fr) auto / minmax(0,.92fr) minmax(0,1.08fr); gap: 16px; padding-bottom: 6px; }
-  .hm-landscape, .hm-signature-stage { grid-area: 1 / 2; width: 100%; }
+  .hm-signature-stage { grid-area: 1 / 2; justify-self: end; width: 63vw; max-width: none; margin-right: calc(-1 * var(--hm-outer-gutter)); }
   .hm-intro { grid-area: 1 / 1; margin-top: 0; }
   .hm-intro .hm-audience { margin-top: 6px; font-size: 12px; }
   .hm-intro h1 { font-size: clamp(27px, 3.8vw, 40px); }

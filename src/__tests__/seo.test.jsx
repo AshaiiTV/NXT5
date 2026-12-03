@@ -68,18 +68,18 @@ describe("public SEO and real component rendering", () => {
     const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
     const icons = html.match(/<link\b[^>]*\brel="(?:shortcut icon|icon)"[^>]*>/g);
     expect(icons.map(tag => tag.match(/\bhref="([^"]+)"/)[1])).toEqual([
-      "/favicon.ico?v=cristal-2",
-      "/favicon-16x16.png?v=cristal-2",
-      "/favicon-32x32.png?v=cristal-2",
-      "/favicon.svg?v=cristal-2",
+      "/favicon.ico?v=lueur-douce-1",
+      "/favicon-16x16.png?v=lueur-douce-1",
+      "/favicon-32x32.png?v=lueur-douce-1",
+      "/favicon.svg?v=lueur-douce-1",
     ]);
     expect(icons.at(-1)).toContain('sizes="any"');
     expect(icons.at(-1)).toContain('type="image/svg+xml"');
   });
 
-  it("serves both historic brand favicon URLs from the root SVG", () => {
+  it("serves the brand favicon and its historic URLs from the root SVG", () => {
     const redirects = redirectRules(privatePaths, dynamicPaths, isAppPath).split("\n");
-    for (const filename of ["favicon.svg", "cristal-favicon.svg"]) {
+    for (const filename of ["favicon.svg", "cristal-favicon.svg", "lueur-douce-favicon.svg"]) {
       const path = `/assets/brand/prisme/${filename}`;
       expect(redirects).toContain(`${path} /favicon.svg 200`);
       expect(existsSync(new URL(`../../public${path}`, import.meta.url))).toBe(false);
@@ -91,7 +91,7 @@ describe("public SEO and real component rendering", () => {
     expect(manifest.description).toBe(PUBLIC_METADATA["/"].description);
     expect(manifest.lang).toBe("fr");
     for (const size of [192, 512]) {
-      const src = `/assets/brand/prisme/cristal-icon-${size}.png`;
+      const src = `/assets/brand/prisme/lueur-douce-icon-${size}.png`;
       expect(manifest.icons).toContainEqual({ src, sizes: `${size}x${size}`, type: "image/png" });
       const bytes = readFileSync(new URL(`../../public${src}`, import.meta.url));
       expect(bytes.readUInt32BE(16)).toBe(size);

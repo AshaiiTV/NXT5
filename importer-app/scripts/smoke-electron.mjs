@@ -249,7 +249,7 @@ async function runSmoke() {
     await test('boot and empty export screenshot', async () => {
       await expect(page.locator('#historyCount')).toHaveText('0');
       const brand = page.locator('#brandHome .brand-wordmark');
-      await expect(brand).toHaveAttribute('src', '../assets/prisme/nxt5-cristal-interface-640.png');
+      await expect(brand).toHaveAttribute('src', '../assets/prisme/nxt5-lueur-douce-interface-640.png');
       assert.deepEqual(await brand.evaluate(async img => {
         await img.decode();
         return [new URL(img.currentSrc).protocol, img.naturalWidth, img.naturalHeight];

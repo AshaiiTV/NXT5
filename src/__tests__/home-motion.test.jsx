@@ -47,16 +47,18 @@ function assertMoment(root, time, gold, caption) {
 }
 
 describe("published immersive home", () => {
-  it("renders the real homepage without browser APIs, with crawlable routes and a static glass fallback", () => {
+  it("renders the real homepage without browser APIs, with crawlable routes and the Lueur Douce photograph before animation", () => {
     for (const name of ["window", "document", "matchMedia", "MutationObserver", "IntersectionObserver", "ResizeObserver"])
       vi.stubGlobal(name, undefined);
 
     const html = renderToStaticMarkup(<HomeScreen />);
     expect(html.match(/<h1(?:\s|>)/g)).toHaveLength(1);
     expect(html).toContain("Comprends tes parties.");
-    expect(html).toContain("/assets/brand/prisme/monolithe-cristal-960.webp");
-    // The closing invitation still uses the standalone crystal.
-    expect(html).toContain("/assets/brand/prisme/cristal-cinq-729.webp");
+    expect(html).toContain("/assets/brand/prisme/lueur-douce-1600.webp");
+    expect(html).not.toContain(".mp4");
+    expect(html).not.toContain("/assets/brand/prisme/monolithe-cristal-960.webp");
+    // The closing invitation uses the isolated photographic 5.
+    expect(html).toContain("/assets/brand/prisme/lueur-douce-cinq-729.webp");
     expect(html).toContain("<canvas");
     expect(html).toContain("Réduire les animations");
     expect(html).toContain('aria-label="Moment de la partie"');

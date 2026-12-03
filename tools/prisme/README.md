@@ -1,25 +1,40 @@
-# Outils Prisme
+# Fabrication des ressources NXT5 · Lueur Douce
 
-La charte unique est liée dans [les instructions du dépôt](../../AGENTS.md). Le moteur Three.js de [la sculpture Cristal](../../src/pages/home/wordmark-scene.js) partage le tracé de la signature officielle entre la page d’accueil, le mot complet et le 5 isolé.
+La [charte graphique](../../docs/charte-graphique.md) décrit les usages du logo. Les couleurs, les biseaux et les reflets des signatures viennent de la photographie « Monolithe – Lueur Douce » du 25 novembre 2026. La pointe du 5 dans les signatures détourées provient du portrait de la même série. Le film « Averse » du 30 novembre fournit la scène de l’accueil.
 
-## Reconstruire les fichiers
+## Signatures et icônes
 
-Depuis la racine du dépôt avec ses dépendances installées, exécuter les commandes dans cet ordre.
+Les deux masters transparents sont suivis dans le dépôt.
 
-1. `npx playwright install chromium` installe le navigateur de fabrication associé à la version de Playwright du dépôt.
-2. `node tools/prisme/render-cristal-masters.mjs` lance un serveur Vite local et capture la première image du vrai moteur Three.js avec Chromium et SwiftShader. La signature et le 5 ont un fond transparent et le reflet dans l’eau est désactivé. Le PNG de la signature mesure 1 600 × 600. Le 5 compact s’inscrit dans 2 048 × 2 048. Les trois posters cadrés utilisent la fenêtre réelle de la scène, en 729 × 665, 1 458 × 1 330 et 2 187 × 1 995.
-3. `node tools/prisme/build-assets.mjs` produit les signatures WebP de 320 à 1 280 px, les SVG autonomes, les tracés monochromes pour la gravure, les icônes PWA et les ressources de l’Importer. Pour les onglets du navigateur, `browser-favicon.mjs` reprend le contour et le biseau officiels du 5 en vectoriel. Il génère le SVG, les PNG de 16 et 32 px et les six tailles du fichier ICO.
-4. `node tools/prisme/build-campaign.mjs` compose la campagne 16:9 avec le poster du hero et son horizon.
-5. `node tools/generate-social-card.mjs` reconstruit le partage Open Graph.
+- `public/assets/brand/prisme/nxt5-lueur-douce-source.png` contient le mot complet sur 1 600 × 600 pixels.
+- `public/assets/brand/prisme/lueur-douce-cinq-2048.png` contient le chiffre sur 2 048 × 2 048 pixels.
+- `tools/prisme/lueur-douce-mot.svg` contient la silhouette vectorielle et ses ouvertures.
 
-La signature d’interface garde l’alpha du rendu et renforce ses reflets existants sur quelques pixels pour les petites tailles. La version pour fond clair ajoute un filet nuit. Les icônes normales disposent d’une tuile arrondie. Sur la version maskable, tout le 5 s’inscrit dans le disque central de 80 % de la largeur. L’icône Apple possède un fond opaque pour le masque du système.
+Depuis la racine du dépôt, exécuter `node tools/prisme/build-assets.mjs` avec les dépendances du projet installées. La commande produit les signatures transparentes en WebP, les SVG autonomes et leurs variantes monochromes, les images fixes du 5 en 729:665, les icônes du site et les fichiers PNG, ICO et ICNS de l’Importer. La signature compacte renforce les reflets présents sur les arêtes. Le favicon et l’icône masquable utilisent le 5 détouré. La tuile masquable laisse la marge que les systèmes réservent à leur découpe.
 
-Les adresses de `/assets/` sont mises en cache un an. Pour remplacer un fichier existant lors d’une nouvelle édition, introduire un nouveau nom et inscrire la redirection de l’ancien dans `tools/seo-build.mjs`.
+Le fichier `decoupe-source.svg` contient les contours ajustables dans le repère de la photographie. Pour repartir des deux originaux, utiliser Pillow, NumPy et OpenCV avec la commande ci-dessous.
 
-## Contrôle visuel et géométrie
+```sh
+python3 tools/prisme/extraire-signature.py "/chemin/NXT5-Monolithe-Lueur-Douce-4K.png" "/chemin/NXT5-Monolithe-Lueur-Douce-Telephone.png" /tmp/nxt5-detourage
+cp /tmp/nxt5-detourage/lueur-douce-mot.png public/assets/brand/prisme/nxt5-lueur-douce-source.png
+cp /tmp/nxt5-detourage/lueur-douce-cinq.png public/assets/brand/prisme/lueur-douce-cinq-2048.png
+cp /tmp/nxt5-detourage/*.svg tools/prisme/
+node tools/prisme/build-assets.mjs
+```
 
-Avec Vite, `/tools/prisme/glass.html` affiche le 5 et `?variant=wordmark` la signature. Le paramètre `water` affiche le reflet. La page `/tools/prisme/qa.html` présente les composants sur des données fictives et `?loading` montre l’écran de chargement. Ces pages de contrôle restent hors du build de production.
+## Scène de l’accueil et partages
 
-`node tools/prisme/render-sample.mjs /chemin/specimen.png` rend les composants d’export PNG avec un jeu de données fictif.
+Les deux vidéos légères reprennent les 18 secondes du film en H.264, à 30 images par seconde, sans piste audio. Chaque image d’attente reprend la première image du film. Pour régénérer ces médias, fournir le fichier « Averse » 4K avec FFmpeg disponible, puis reconstruire la carte de partage.
 
-`soude-geometry.mjs` contient les tracés du gabarit officiel à 1 600 × 600. Le moteur les extrude et les SVG monochromes les emploient directement. Pour faire évoluer le dessin à la source, modifier `derive-soude-geometry.py` puis le relancer avec Python et Shapely.
+```sh
+node tools/prisme/build-campaign.mjs "/chemin/NXT5-Monolithe-Lueur-Douce-Averse-4K.mp4"
+node tools/generate-social-card.mjs
+```
+
+La variable `FFMPEG` permet de préciser le chemin de l’exécutable. L’adresse de chaque nouvelle édition sous `/assets/` doit être distincte, car ces fichiers sont mis en cache un an. Les adresses historiques sont maintenues dans `tools/seo-build.mjs`.
+
+## Vérifier sur le site
+
+L’accueil affiche la photo avant la lecture. Le portrait conserve le cadrage du film au-dessus du titre. Dans la navigation et le pied de page, vérifier le détourage au format réellement affiché. Sur les écrans de chargement et de connexion, vérifier le passage de l’image fixe au 5 animé et la réaction au pointeur. La variante fixe tient compte du mouvement réduit.
+
+Avec le serveur Vite, `/tools/prisme/qa.html?loading` affiche le chargement avec une progression de démonstration et `/tools/prisme/glass.html` permet d’inspecter le 5 seul. Ajouter `?variant=wordmark` pour examiner le mot complet. La commande `node tools/prisme/render-sample.mjs /chemin/specimen.png` génère un export avec des données fictives.

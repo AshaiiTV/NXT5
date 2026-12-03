@@ -23,7 +23,7 @@ describe('shared Resend request', () => {
     expect(options).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer test-provider-key', 'Content-Type': 'application/json' } });
     expect(options.signal).toBeInstanceOf(AbortSignal);
     const body = JSON.parse(String(options.body));
-    expect(body.html).toContain('src="https://nxt5.test/assets/brand/prisme/nxt5-cristal-interface-640.png" alt="NXT5"');
+    expect(body.html).toContain('src="https://nxt5.test/assets/brand/prisme/nxt5-lueur-douce-interface-640.png" alt="NXT5"');
     expect(Object.keys(body)).toEqual(['from', 'reply_to', 'to', 'subject', 'text', 'html']);
     expect(body).toMatchObject({ from: 'NXT5 <no-reply@example.test>', reply_to: 'contact@nxt5.org', to: 'player@example.test' });
   });
@@ -36,7 +36,7 @@ describe('shared Resend request', () => {
     expect(options).not.toHaveProperty('signal');
     expect(options.headers).toEqual({ Authorization: 'Bearer test-provider-key', 'Content-Type': 'application/json' });
     const body = JSON.parse(String(options.body));
-    expect(body.html).toContain('src="https://nxt5.test/assets/brand/prisme/nxt5-cristal-interface-640.png" alt="NXT5"');
+    expect(body.html).toContain('src="https://nxt5.test/assets/brand/prisme/nxt5-lueur-douce-interface-640.png" alt="NXT5"');
     expect(Object.keys(body)).toEqual(['from', 'reply_to', 'to', 'subject', 'text', 'html']);
     expect(body).toMatchObject({ from: 'NXT5 <no-reply@example.test>', reply_to: 'contact@nxt5.org', to: ['a@example.test'], subject: 'Review <prête>', text: 'Bonjour\nSuite' });
     expect(body.html).toContain('Review &lt;prête&gt;');

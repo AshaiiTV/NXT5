@@ -1,7 +1,5 @@
 import fs from 'node:fs/promises';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { writeBrowserFavicons } from './browser-favicon.mjs';
-import { SOUDE_CANVAS, SOUDE_CONTOUR, SOUDE_FIVE } from './soude-geometry.mjs';
 
 const publicDirectory = new URL('../../public/', import.meta.url);
 const brand = new URL('assets/brand/prisme/', publicDirectory);
@@ -66,11 +64,6 @@ function artworkSvg(bytes, width, height, options = {}) {
     ? '<defs><filter id="lisere" x="-3%" y="-5%" width="106%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="expanded"/><feFlood flood-color="#192037" result="colour"/><feComposite in="colour" in2="expanded" operator="in" result="outline"/><feMerge><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
     : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>NXT5</title>${keyline}<image width="${width}" height="${height}" xlink:href="${data}"${options.onLight ? ' filter="url(#lisere)"' : ''}/></svg>\n`;
-}
-
-function monoSvg(color) {
-  const { width, height } = SOUDE_CANVAS;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><title>NXT5</title><path d="${SOUDE_FIVE}" fill="${color}"/><path d="${SOUDE_CONTOUR}" fill="none" stroke="${color}" stroke-width="16" stroke-linejoin="miter"/></svg>\n`;
 }
 
 function artworkBounds(canvas) {
@@ -147,28 +140,40 @@ function macIcon(icons) {
   return Buffer.concat([header, ...chunks]);
 }
 
-const signature = await loadMaster('nxt5-cristal-source.png');
-const five = await loadMaster('cristal-cinq-2048.png');
-const fullPng = await fs.readFile(new URL('nxt5-cristal-source.png', brand));
-await writeBrand('nxt5-cristal.svg', artworkSvg(fullPng, signature.width, signature.height));
+const signature = await loadMaster('nxt5-lueur-douce-source.png');
+const five = await loadMaster('lueur-douce-cinq-2048.png');
+const fullPng = await fs.readFile(new URL('nxt5-lueur-douce-source.png', brand));
+await writeBrand('nxt5-lueur-douce.svg', artworkSvg(fullPng, signature.width, signature.height));
 for (const width of [320, 640, 1280]) {
   const canvas = resize(signature, width, width * 3 / 8);
-  await writeBrand(`nxt5-cristal-${width}.webp`, await canvas.encode('webp', 92));
+  await writeBrand(`nxt5-lueur-douce-${width}.webp`, await canvas.encode('webp', 92));
 }
 const compact = opticalRim(resize(signature, 640, 240), 5);
 const compactPng = await compact.encode('png');
-await writeBrand('nxt5-cristal-interface-640.png', compactPng);
-await fs.writeFile(new URL('prisme/nxt5-cristal-interface-640.png', importer), compactPng);
-await writeBrand('nxt5-cristal-interface.svg', artworkSvg(compactPng, 640, 240));
-await writeBrand('nxt5-cristal-clair.svg', artworkSvg(compactPng, 640, 240, { onLight: true }));
-await writeBrand('nxt5-cristal-mono-blanc.svg', monoSvg('#F4F6FF'));
-await writeBrand('nxt5-cristal-mono-nuit.svg', monoSvg('#111827'));
+await writeBrand('nxt5-lueur-douce-interface-640.png', compactPng);
+await fs.writeFile(new URL('prisme/nxt5-lueur-douce-interface-640.png', importer), compactPng);
+await writeBrand('nxt5-lueur-douce-interface.svg', artworkSvg(compactPng, 640, 240));
+await writeBrand('nxt5-lueur-douce-clair.svg', artworkSvg(compactPng, 640, 240, { onLight: true }));
+const silhouette = await fs.readFile(new URL('./lueur-douce-mot.svg', import.meta.url), 'utf8');
+for (const [name, color] of [['blanc', '#F4F6FF'], ['nuit', '#111827']]) {
+  await writeBrand(`nxt5-lueur-douce-mono-${name}.svg`, silhouette.replaceAll('currentColor', color));
+}
 for (const width of [320, 640]) {
   const canvas = width === 640 ? compact : resize(compact, width, width * 3 / 8);
-  await writeBrand(`nxt5-cristal-interface-${width}.webp`, await canvas.encode('webp', 94));
+  await writeBrand(`nxt5-lueur-douce-interface-${width}.webp`, await canvas.encode('webp', 94));
 }
 for (const size of [256, 512]) {
-  await writeBrand(`cristal-cinq-${size}.webp`, await resize(five, size, size).encode('webp', 94));
+  await writeBrand(`lueur-douce-cinq-${size}.webp`, await resize(five, size, size).encode('webp', 94));
+}
+
+// Match the square texture inside the 729:665 view used by the motion component.
+for (const scale of [1, 2, 3]) {
+  const width = 729 * scale, height = 665 * scale;
+  const poster = createCanvas(width, height);
+  const context = poster.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(five, (width - height) / 2, 0, height, height);
+  await writeBrand(`lueur-douce-cinq-${width}.webp`, await poster.encode('webp', 92));
 }
 
 const master = resize(five, 1024, 1024);
@@ -181,15 +186,19 @@ for (const size of [16, 32, 48, 64, 128, 180, 192, 256, 512, 1024]) {
   const artwork = size <= 16 ? tiny : size <= 64 ? small : master;
   const png = await tile(artwork, size <= 64 ? smallBounds : nativeBounds, size).encode('png');
   icons.set(size, png);
-  await writeBrand(`cristal-icon-${size}.png`, png);
+  await writeBrand(`lueur-douce-icon-${size}.png`, png);
 }
 const maskable = await tile(master, nativeBounds, 512, { maskable: true }).encode('png');
-await writeBrand('cristal-icon-maskable-512.png', maskable);
+await writeBrand('lueur-douce-icon-maskable-512.png', maskable);
 await fs.writeFile(new URL('android-chrome-maskable-512x512.png', publicDirectory), maskable);
-await writeBrowserFavicons(publicDirectory, windowsIcon);
 const ico = windowsIcon([16, 32, 48, 64, 128, 256].map(size => ({ size, png: icons.get(size) })));
+await fs.writeFile(new URL('favicon.svg', publicDirectory), artworkSvg(icons.get(128), 128, 128));
+for (const size of [16, 32]) {
+  await fs.writeFile(new URL(`favicon-${size}x${size}.png`, publicDirectory), icons.get(size));
+}
+await fs.writeFile(new URL('favicon.ico', publicDirectory), ico);
 await fs.writeFile(new URL('icon.ico', importer), ico);
 await fs.writeFile(new URL('icon.icns', importer), macIcon(icons));
-await fs.writeFile(new URL('prisme/cristal-icon-512.png', importer), icons.get(512));
+await fs.writeFile(new URL('prisme/lueur-douce-icon-512.png', importer), icons.get(512));
 await fs.writeFile(new URL('apple-touch-icon.png', publicDirectory), await tile(master, nativeBounds, 180, { opaque: true }).encode('png'));
 for (const size of [192, 512]) await fs.writeFile(new URL(`android-chrome-${size}x${size}.png`, publicDirectory), icons.get(size));
