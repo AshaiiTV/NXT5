@@ -52,6 +52,14 @@
 .nxt5-feature-section-body summary { display: list-item; min-height: 44px; padding-block: .5rem; color: var(--nxt5-accent); cursor: pointer; font-size: var(--nxt5-font-ui); }
 .nxt5-feature-section-body details p { margin-top: .75rem; }
 .nxt5-features-page :where(a, summary):focus-visible { outline: 2px solid var(--nxt5-accent); outline-offset: 4px; }
+.nxt5-demo-page { background: var(--nxt5-bg); }
+.nxt5-demo-intro > .nxt5-averse-scene {
+  --averse-shore: 73%;
+  --averse-shade: linear-gradient(90deg, #070d19dc, #070d19b3 43%, #070d1926 78%);
+  inset: -2rem calc(50% - 50vw) 0;
+  mask-image: linear-gradient(transparent, #000 17%, #000 85%, transparent);
+}
+.nxt5-demo-sculpture::before, .nxt5-demo-sculpture .nxt5-public-scene-plane, .nxt5-demo-sculpture .nxt5-public-scene-horizon { display: none; }
 .nxt5-demo-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: 3rem; max-width: none; padding-block: 2.5rem 4.5rem; }
 .nxt5-demo-intro h1 { max-width: 17ch; font-size: clamp(2.5rem, 4.7vw, 4.25rem); }
 .nxt5-public-scene.nxt5-demo-sculpture { max-width: 26rem; justify-self: end; }
@@ -81,5 +89,6 @@
   .nxt5-features-sections .nxt5-feature-section { gap: .75rem; padding: 2rem .25rem; }
   .nxt5-demo-intro { grid-template-columns: minmax(0, 1fr); gap: .5rem; padding-block: 1rem 2.5rem; }
   .nxt5-demo-intro h1 { max-width: 20ch; font-size: clamp(2.15rem, 8.5vw, 3.25rem); }
+  .nxt5-demo-intro > .nxt5-averse-scene { --averse-shore: 10rem; --averse-shade: linear-gradient(#070d191c, transparent 8rem, #070d19b5 15rem, #070d19d4); }
   .nxt5-public-scene.nxt5-demo-sculpture { grid-row: 1; justify-self: end; width: min(45%, 10rem); margin-block: -1rem 0; }
 }

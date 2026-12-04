@@ -85,7 +85,7 @@ describe("shared glass scene lifecycle", () => {
     await mount({ motionEnabled: mode !== "paused" });
     expect(createGlassScene).not.toHaveBeenCalled();
     expect(isReady()).toBe(false);
-    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/lueur-douce-cinq-729.webp");
+    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/lueur-douce-cinq-lisere-fin-729.webp");
   });
 
   it("draws the complete hero wordmark only after its first frame and restores its poster on failure", async () => {
@@ -265,7 +265,7 @@ describe("deferred three.js engine", () => {
     expect(engine.imports).toBe(0);
     expect(createGlassScene).not.toHaveBeenCalled();
     expect(isReady()).toBe(false);
-    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/lueur-douce-cinq-729.webp");
+    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/lueur-douce-cinq-lisere-fin-729.webp");
   });
 
   it("starts once the network stops being constrained", async () => {

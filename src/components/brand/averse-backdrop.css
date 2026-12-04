@@ -1,0 +1,56 @@
+/* The water is a crop of the campaign photograph. Keep its near and far shores horizontal. */
+.nxt5-averse-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #080e1b 0%, #0d1d32 39%, #1b3048 var(--averse-shore, 68%), #101b30 84%, #070a14 100%);
+}
+.nxt5-averse-scene::before {
+  content: "";
+  position: absolute;
+  top: var(--averse-shore, 68%);
+  left: var(--averse-water-x, 50%);
+  width: max(100%, 50rem);
+  aspect-ratio: 1664 / 225;
+  max-height: calc(100% - var(--averse-shore, 68%));
+  transform: translateX(calc(-1 * var(--averse-water-x, 50%)));
+  /* The bottom 225 rows contain only water; the perspective of the ripples stays intact. */
+  background: url("/assets/brand/prisme/monolithe-horizon-1664.webp") center bottom / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent, #000 7%, #000 34%, transparent 98%);
+  opacity: .92;
+}
+.nxt5-averse-rain {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--averse-shore, 68%) + 8%);
+  overflow: hidden;
+  mask-image: linear-gradient(165deg, #0006, #000 55%, #0007), linear-gradient(#000 80%, transparent);
+  mask-composite: intersect;
+}
+.nxt5-averse-rain::before {
+  --rain-step: clamp(15rem, 30vw, 27rem);
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--rain-step)) -35%;
+  background: url("../../pages/home/averse-rain.webp") 0 0 / var(--rain-step) var(--rain-step) repeat;
+  opacity: var(--averse-rain-strength, .55);
+  transform: skewX(-13deg);
+}
+.nxt5-averse-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--averse-shade, linear-gradient(90deg, #070d197a 0%, #070d1900 32%, #080d17aa 86%));
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.nxt5-low-gpu) .nxt5-averse-scene[data-flowing="true"] .nxt5-averse-rain::before {
+    animation: nxt5-averse-rainfall 1.4s linear infinite;
+  }
+}
+@keyframes nxt5-averse-rainfall {
+  from { transform: skewX(-13deg) translateY(0); }
+  to { transform: skewX(-13deg) translateY(var(--rain-step)); }
+}

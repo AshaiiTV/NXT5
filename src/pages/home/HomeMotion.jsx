@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { Nxt5Wordmark } from "../../components/brand/BrandAssets.jsx";
 import { Button } from "../../components/ui/Core.jsx";
+import AverseBackdrop from "../../components/brand/AverseBackdrop.jsx";
 import GlassScene from "../../components/brand/GlassScene.jsx";
 import ProductStory from "./ProductStory.jsx";
 import LueurDouceScene from "./LueurDouceScene.jsx";
@@ -309,6 +310,7 @@ export default function HomeMotion({ navigate }) {
       </main>
       <LegalLinks navigate={navigate} showDebriefGuide={false}>
         <section id="pied-de-page" className="ps-final" aria-labelledby="ps-final-title">
+          <AverseBackdrop motionEnabled={motionConfigured && !reduced} />
           <h2 id="ps-final-title">{t("Entrez à cinq.")} <br />{t("Avancez ensemble.")}</h2>
           <div className="hm-footer-actions">
             <PublicTextLink className="hm-primary" href="/creer-un-compte" navigate={navigate}>

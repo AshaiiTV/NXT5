@@ -1,5 +1,6 @@
 // Sign-in, registration, password recovery and 404 pages: rendered directly by
 // the router (no lazy boundary) because they answer private-route redirects.
+import AverseBackdrop from "../../components/brand/AverseBackdrop.jsx";
 import AuthGlassScene from "./AuthGlassScene.jsx";
 import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
@@ -233,7 +234,7 @@ export function AuthPage({ mode, onAuth, pushToast, navigate }) {
 
   return (
     <div className="nxt5-entry-page nxt5-auth-page nxt5-social-auth nxt5-auth-immersive">
-      <AmbientBackground />
+      <AverseBackdrop />
       <SiteHeader navigate={navigate} simple>
         <PublicTextLink href={isRegister ? `/connexion${querySuffix}` : `/creer-un-compte${querySuffix}`} navigate={navigate} className="nxt5-entry-header-link">
           {isRegister ? t("J’ai déjà un compte") : t("Créer un compte")}
@@ -241,7 +242,7 @@ export function AuthPage({ mode, onAuth, pushToast, navigate }) {
       </SiteHeader>
       <main className="nxt5-entry-main nxt5-auth-layout">
         <section className="nxt5-auth-story" aria-labelledby="auth-story-title">
-          <div className="nxt5-auth-art"><AuthGlassScene /><div className="nxt5-auth-horizon" aria-hidden="true" /></div>
+          <div className="nxt5-auth-art"><AuthGlassScene /></div>
           <div className="nxt5-auth-story-copy">
             <p className="nxt5-entry-eyebrow">{t("Ton espace équipe")}</p>
             <h2 id="auth-story-title">{t("Cinq rôles.")}<br /><span>{t("Une même direction.")}</span></h2>

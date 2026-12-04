@@ -54,11 +54,14 @@ export const RETIRED_BRAND_ASSETS = [
     brandAlias(`${prefix}-maskable-512.png`, "lueur-douce-icon-maskable-512.png"),
   ]),
   ...["favicon.svg", "cristal-favicon.svg", "lueur-douce-favicon.svg"].map(file => [`${BRAND}/${file}`, "/favicon.svg"]),
-  ...["nxt5-unified-5", "cristal-cinq"].flatMap(prefix => ["2048.png", "256.webp", "512.webp"]
-    .map(file => brandAlias(`${prefix}-${file}`, `lueur-douce-cinq-${file}`))),
+  ...["nxt5-unified-5", "cristal-cinq"].map(prefix =>
+    brandAlias(`${prefix}-2048.png`, "lueur-douce-cinq-2048.png")),
+  ...["nxt5-unified-5", "cristal-cinq", "lueur-douce-cinq"].flatMap(prefix =>
+    [256, 512].map(size => brandAlias(`${prefix}-${size}.webp`, `lueur-douce-cinq-lisere-fin-${size}.webp`))),
   ...[[729, ""], [1458, "@2x"], [2187, "@3x"]].flatMap(([size, suffix]) => [
-    brandAlias(`classic-poster${suffix}.webp`, `lueur-douce-cinq-${size}.webp`),
-    brandAlias(`cristal-cinq-${size}.webp`, `lueur-douce-cinq-${size}.webp`),
+    brandAlias(`classic-poster${suffix}.webp`, `lueur-douce-cinq-lisere-fin-${size}.webp`),
+    brandAlias(`cristal-cinq-${size}.webp`, `lueur-douce-cinq-lisere-fin-${size}.webp`),
+    brandAlias(`lueur-douce-cinq-${size}.webp`, `lueur-douce-cinq-lisere-fin-${size}.webp`),
   ]),
   ...["monolithe-signature-3d", "monolithe-cristal"].flatMap(prefix =>
     [[960, 640], [1920, 1280]].map(([former, current]) =>
@@ -66,7 +69,7 @@ export const RETIRED_BRAND_ASSETS = [
   ...["monolithe", "monolithe-cristal-campagne"].flatMap(prefix =>
     [768, 1600].map(width => brandAlias(`${prefix}-${width}.webp`, `lueur-douce-${width}.webp`))),
   ["/assets/brand/nxt5-icone-3d-512.png", `${BRAND}/lueur-douce-icon-512.png`],
-  ["/assets/brand/nxt5-icone-3d-256.webp", `${BRAND}/lueur-douce-cinq-256.webp`],
+  ["/assets/brand/nxt5-icone-3d-256.webp", `${BRAND}/lueur-douce-cinq-lisere-fin-256.webp`],
   ["/assets/brand/nxt5-logo-3d.png", `${BRAND}/nxt5-lueur-douce-source.png`],
   ...[320, 640].map(width => [`/assets/brand/nxt5-logo-3d-${width}.webp`, `${BRAND}/nxt5-lueur-douce-${width}.webp`]),
 ];

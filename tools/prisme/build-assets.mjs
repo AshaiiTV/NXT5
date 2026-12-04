@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { makeFineRimFive } from './five-fine-rim.mjs';
 
 const publicDirectory = new URL('../../public/', import.meta.url);
 const brand = new URL('assets/brand/prisme/', publicDirectory);
@@ -140,8 +141,25 @@ function macIcon(icons) {
   return Buffer.concat([header, ...chunks]);
 }
 
-const signature = await loadMaster('nxt5-lueur-douce-source.png');
 const five = await loadMaster('lueur-douce-cinq-2048.png');
+const fineRim = makeFineRimFive(five);
+for (const size of [256, 512]) {
+  await writeBrand(`lueur-douce-cinq-lisere-fin-${size}.webp`, await resize(fineRim, size, size).encode('webp', 94));
+}
+
+// Match the square texture inside the 729:665 view used by the motion component.
+for (const scale of [1, 2, 3]) {
+  const width = 729 * scale, height = 665 * scale;
+  const poster = createCanvas(width, height);
+  const context = poster.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(fineRim, (width - height) / 2, 0, height, height);
+  await writeBrand(`lueur-douce-cinq-lisere-fin-${width}.webp`, await poster.encode('webp', 92));
+}
+
+if (process.argv.includes('--five-only')) process.exit(0);
+
+const signature = await loadMaster('nxt5-lueur-douce-source.png');
 const fullPng = await fs.readFile(new URL('nxt5-lueur-douce-source.png', brand));
 await writeBrand('nxt5-lueur-douce.svg', artworkSvg(fullPng, signature.width, signature.height));
 for (const width of [320, 640, 1280]) {
@@ -162,20 +180,6 @@ for (const width of [320, 640]) {
   const canvas = width === 640 ? compact : resize(compact, width, width * 3 / 8);
   await writeBrand(`nxt5-lueur-douce-interface-${width}.webp`, await canvas.encode('webp', 94));
 }
-for (const size of [256, 512]) {
-  await writeBrand(`lueur-douce-cinq-${size}.webp`, await resize(five, size, size).encode('webp', 94));
-}
-
-// Match the square texture inside the 729:665 view used by the motion component.
-for (const scale of [1, 2, 3]) {
-  const width = 729 * scale, height = 665 * scale;
-  const poster = createCanvas(width, height);
-  const context = poster.getContext('2d');
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(five, (width - height) / 2, 0, height, height);
-  await writeBrand(`lueur-douce-cinq-${width}.webp`, await poster.encode('webp', 92));
-}
-
 const master = resize(five, 1024, 1024);
 const small = opticalRim(resize(five, 256, 256), 7);
 const tiny = opticalRim(resize(five, 256, 256), 12);

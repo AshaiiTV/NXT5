@@ -100,7 +100,7 @@ afterEach(() => { scenes.forEach((scene) => scene.dispose()); vi.unstubAllGlobal
 
 describe("physical glass renderer lifecycle", () => {
   it.each([
-    ["five", "lueur-douce-cinq-1458.webp", 729 / 665],
+    ["five", "lueur-douce-cinq-lisere-fin-1458.webp", 729 / 665],
     ["wordmark", "nxt5-lueur-douce-1280.webp", 1600 / 600],
   ])("uses the %s photograph with its original framing when the canvas takes over", async (variant, filename, aspect) => {
     const { createWordmarkScene } = await import("../pages/home/wordmark-scene.js");
@@ -126,7 +126,7 @@ describe("physical glass renderer lifecycle", () => {
     const renderer = gpu.renderers[0];
     expect(renderer.options).toMatchObject({ alpha: true, antialias: true, powerPreference: "low-power" });
     expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(3);
-    expect(gpu.image.url).toBe("/assets/brand/prisme/lueur-douce-cinq-1458.webp");
+    expect(gpu.image.url).toBe("/assets/brand/prisme/lueur-douce-cinq-lisere-fin-1458.webp");
     expect(frames.size).toBe(1);
     for (const time of [16, 32, 48]) { flushFrame(time); expect(onReady).not.toHaveBeenCalled(); expect(frames.size).toBe(1); }
     flushFrame(64); expect(onReady).toHaveBeenCalledOnce();

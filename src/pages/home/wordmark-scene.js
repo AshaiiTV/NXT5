@@ -198,7 +198,7 @@ export function createWordmarkScene({ canvas, photographUrl, signal, onReady, on
       schedule();
     };
     image.onerror = () => { if (!disposed) fail(new Error("Brand photograph unavailable")); };
-    image.src = photographUrl || ART + (five ? "lueur-douce-cinq-1458.webp" : "nxt5-lueur-douce-1280.webp");
+    image.src = photographUrl || ART + (five ? "lueur-douce-cinq-lisere-fin-1458.webp" : "nxt5-lueur-douce-1280.webp");
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
     document.addEventListener("visibilitychange", visibilityChange);

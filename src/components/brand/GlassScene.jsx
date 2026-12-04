@@ -5,8 +5,8 @@ import "./glass-scene.css";
 
 const FIVE = {
   load: () => import("../../pages/home/glass-scene.js").then(module => module.createGlassScene),
-  poster: "/assets/brand/prisme/lueur-douce-cinq-729.webp",
-  srcSet: "/assets/brand/prisme/lueur-douce-cinq-729.webp 729w, /assets/brand/prisme/lueur-douce-cinq-1458.webp 1458w, /assets/brand/prisme/lueur-douce-cinq-2187.webp 2187w",
+  poster: "/assets/brand/prisme/lueur-douce-cinq-lisere-fin-729.webp",
+  srcSet: "/assets/brand/prisme/lueur-douce-cinq-lisere-fin-729.webp 729w, /assets/brand/prisme/lueur-douce-cinq-lisere-fin-1458.webp 1458w, /assets/brand/prisme/lueur-douce-cinq-lisere-fin-2187.webp 2187w",
   sizes: "(max-width: 760px) 90vw, (max-width: 1600px) 50vw, 900px",
   width: 729,
   height: 665,
