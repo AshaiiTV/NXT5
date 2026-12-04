@@ -76,7 +76,11 @@ describe("published immersive home", () => {
     expect(root.findAllByType("img").some(({ props }) => props.src?.endsWith("/lueur-douce-768.webp"))).toBe(false);
     for (const [chapter, href] of [["analyse", "/demo/partie/DEMO_3"], ["draft", "/demo/draft"], ["planning", "/demo/planning"]]) {
       click(root.findByProps({ id: `ps-choice-${chapter}` }));
-      expect(root.findByProps({ id: "ps-chapter-panel" }).findByType("a").props.href).toBe(href);
+      const views = root.findByProps({ id: "ps-chapter-panel" }).findAllByProps({ className: "ps-chapter-view" });
+      expect(views).toHaveLength(3);
+      const visible = views.filter(view => !view.props.inert);
+      expect(visible).toHaveLength(1);
+      expect(visible[0].findByType("a").props.href).toBe(href);
     }
     expect(root.findAllByType("a").some(({ props }) => props.href === "/demo/joueurs")).toBe(true);
   });

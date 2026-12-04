@@ -91,12 +91,17 @@
 .ps-workspace-choices button:hover { color: var(--ps-cyan); }
 .ps-workspace-preview {
   grid-area: preview;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   border: 1px solid var(--nxt5-border);
   border-radius: var(--nxt5-radius-panel, 16px);
   padding: 0 clamp(20px, 2.35vw, 36px) clamp(20px, 2.35vw, 36px);
   background: var(--nxt5-surface);
 }
+/* All chapters size the same grid cell, including wrapped headings on small screens. */
+.ps-chapter-view { grid-area: 1 / 1; min-width: 0; align-self: start; }
+.ps-chapter-view[inert] { visibility: hidden; }
 .ps-preview-heading {
   display: flex;
   flex-wrap: wrap;

@@ -22,6 +22,7 @@ function StoryLink({ href, navigate, children, ...props }) {
   }
   return <a {...props} href={href} onClick={follow}>{children}</a>;
 }
+const DEMO_MATCH = DEMO_MATCHES[2];
 const CHAPTERS = [
   {
     id: "analyse",
@@ -29,6 +30,8 @@ const CHAPTERS = [
     hint: "Comprendre la partie",
     icon: BarChart3,
     link: "Ouvrir la partie",
+    href: demoPath("parties", DEMO_MATCH),
+    preview: <HomeMatchPreview match={DEMO_MATCH} />,
   },
   {
     id: "draft",
@@ -36,6 +39,8 @@ const CHAPTERS = [
     hint: "Comparer les compositions",
     icon: Swords,
     link: "Toutes les compositions",
+    href: demoPath("draft"),
+    preview: <DraftScene />,
   },
   {
     id: "planning",
@@ -43,13 +48,13 @@ const CHAPTERS = [
     hint: "Consulter les séances",
     icon: CalendarDays,
     link: "Planning complet",
+    href: demoPath("planning"),
+    preview: <PlanningScene />,
   },
 ];
-const DEMO_MATCH = DEMO_MATCHES[2];
 export default function ProductStory({ reduced = false, motionEnabled = true, navigate }) {
   useLanguage();
   const [selected, setSelected] = useState("analyse");
-  const active = CHAPTERS.find((chapter) => chapter.id === selected);
   return (
     <div className={`ps-story${reduced ? " ps-reduced" : ""}`}>
       <section
@@ -80,14 +85,17 @@ export default function ProductStory({ reduced = false, motionEnabled = true, na
           </div>
         </div>
         <div id="ps-chapter-panel" role="region" aria-labelledby={`ps-choice-${selected}`} className="ps-workspace-preview">
-          <div className="ps-preview-heading">
-            <p>{t("Équipe Horizon")} <span>{t("Données fictives")}</span></p>
-            <StoryLink href={selected === "analyse" ? demoPath("parties", DEMO_MATCH) : demoPath(selected)}
-              navigate={navigate} className="ps-text-link">
-              {t(active.link)} <ArrowUpRight size={16} aria-hidden="true" />
-            </StoryLink>
-          </div>
-          {selected === "analyse" ? <HomeMatchPreview match={DEMO_MATCH} /> : selected === "draft" ? <DraftScene /> : <PlanningScene />}
+          {CHAPTERS.map((chapter) => (
+            <div key={chapter.id} className="ps-chapter-view" inert={selected !== chapter.id}>
+              <div className="ps-preview-heading">
+                <p>{t("Équipe Horizon")} <span>{t("Données fictives")}</span></p>
+                <StoryLink href={chapter.href} navigate={navigate} className="ps-text-link">
+                  {t(chapter.link)} <ArrowUpRight size={16} aria-hidden="true" />
+                </StoryLink>
+              </div>
+              {chapter.preview}
+            </div>
+          ))}
         </div>
         <StoryLink href={demoPath("joueurs")} navigate={navigate} className="ps-text-link ps-players-link">
           {t("Voir les profils des joueurs")} <ArrowRight size={16} aria-hidden="true" />
