@@ -90,6 +90,7 @@
   align-items: center;
   min-height: 44px;
 }
+.hm-header:not(.show-wordmark) .hm-header-brand { visibility: hidden; }
 .hm-header-brand img { display: block; width: 96px; height: auto; }
 .hm-header nav { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 42px); }
 .hm-header nav > a { gap: 8px; color: var(--nxt5-text); font-size: 14px; font-weight: 500; }

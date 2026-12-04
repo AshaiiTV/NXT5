@@ -58,14 +58,17 @@ export default function HomeMotion({ navigate }) {
     const introActions = page.querySelector(".hm-intro-actions");
     const scrollCue = page.querySelector(".hm-scroll-cue");
     const hero = page.querySelector(".hm-journey");
+    const photograph = page.querySelector(".hm-signature-stage");
     const updateHeader = () => {
       const bounds = hero.getBoundingClientRect();
+      const pastPhotograph = photograph.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
       const visible =
         reduced || shortViewport
           ? bounds.bottom < window.innerHeight * 0.55
           : -bounds.top >
             Math.max(1, bounds.height - window.innerHeight) * 0.62;
       header.classList.toggle("is-scrolled", visible);
+      header.classList.toggle("show-wordmark", pastPhotograph);
     };
     window.addEventListener("scroll", updateHeader, { passive: true });
     window.addEventListener("resize", updateHeader);
@@ -87,7 +90,6 @@ export default function HomeMotion({ navigate }) {
         if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
         context = gsap.context(() => {
-          const photograph = page.querySelector(".hm-signature-stage");
           const driver = { value: 0 };
           const timeline = gsap.timeline({
             defaults: { ease: "none" },
@@ -262,7 +264,7 @@ export default function HomeMotion({ navigate }) {
       <a className="hm-skip" href="#outils" onClick={jumpToTools}>
         {t("Passer l’introduction")}
       </a>
-      <header className="hm-header">
+      <header className="hm-header" aria-label="NXT5">
         <a
           href="#accueil"
           className="hm-header-brand"
@@ -282,7 +284,7 @@ export default function HomeMotion({ navigate }) {
         </nav>
       </header>
       <main>
-        <section id="accueil" className="hm-journey" aria-labelledby="home-title">
+        <section id="accueil" className="hm-journey" aria-labelledby="home-title" tabIndex={-1}>
           <div className="hm-sticky">
             <div className="hm-waterline" aria-hidden="true" />
             <LueurDouceScene animate={motionConfigured && !reduced} />
