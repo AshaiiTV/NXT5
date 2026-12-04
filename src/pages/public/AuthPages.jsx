@@ -234,7 +234,7 @@ export function AuthPage({ mode, onAuth, pushToast, navigate }) {
 
   return (
     <div className="nxt5-entry-page nxt5-auth-page nxt5-social-auth nxt5-auth-immersive">
-      <AverseBackdrop />
+      <AverseBackdrop horizon={!isRegister} />
       <SiteHeader navigate={navigate} simple>
         <PublicTextLink href={isRegister ? `/connexion${querySuffix}` : `/creer-un-compte${querySuffix}`} navigate={navigate} className="nxt5-entry-header-link">
           {isRegister ? t("J’ai déjà un compte") : t("Créer un compte")}

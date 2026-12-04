@@ -46,7 +46,7 @@ export default function AppLoadingScreen({ phase = "app", progress = null }) {
 
   return (
     <div className="nxt5-sync-screen" data-phase={current.id}>
-      <AverseBackdrop />
+      <AverseBackdrop horizon />
       <div className="nxt5-sync-shell">
         <header className="nxt5-sync-header">
           <Nxt5Wordmark className="nxt5-sync-wordmark" sizes="132px" loading="eager" />

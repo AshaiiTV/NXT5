@@ -4,7 +4,7 @@ import { engineConstrained, subscribeEngineConstraints } from "./glass-engine-ga
 import "./averse-backdrop.css";
 
 /** The server paints the rain and photographed water before motion is enabled. */
-export default function AverseBackdrop({ motionEnabled = true }) {
+export default function AverseBackdrop({ horizon = false, motionEnabled = true }) {
   const ref = useRef(null);
   const [flowing, setFlowing] = useState(false);
 
@@ -31,7 +31,7 @@ export default function AverseBackdrop({ motionEnabled = true }) {
     };
   }, []);
 
-  return <div className="nxt5-averse-scene" ref={ref} data-flowing={motionEnabled && flowing} aria-hidden="true">
+  return <div className="nxt5-averse-scene" ref={ref} data-horizon={horizon || undefined} data-flowing={motionEnabled && flowing} aria-hidden="true">
     <div className="nxt5-averse-rain" />
   </div>;
 }

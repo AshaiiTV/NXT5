@@ -90,10 +90,12 @@ async function render(props, options) {
 }
 
 describe("adaptive team home", () => {
-  it("places the rain behind the team identity and the five", async () => {
+  it("places the photographic horizon behind the team identity and the five", async () => {
     const props = fixture();
     const { root } = await render(props);
-    const scene = root.findByType(AverseBackdrop).parent;
+    const backdrop = root.findByType(AverseBackdrop);
+    expect(backdrop.props.horizon).toBe(true);
+    const scene = backdrop.parent;
     expect(text(scene)).toContain(props.currentTeam.name);
     expect(scene.findByType(GlassScene).findByType("img").props.src).toContain("cinq-lisere-fin");
   });

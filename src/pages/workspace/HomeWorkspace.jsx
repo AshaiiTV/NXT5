@@ -183,7 +183,7 @@ export default function HomeWorkspace({ data = {}, currentTeam, currentMember, u
 
   return <div className="nxt5-home" data-home-state={focus.kind}>
     <div className="nxt5-home-hero">
-      <AverseBackdrop />
+      <AverseBackdrop horizon />
       <div className="nxt5-home-identity">
         <div className="nxt5-home-team-brand">
           <span className="nxt5-home-team-mark" aria-hidden="true"><TeamAvatar team={currentTeam} className="nxt5-home-team-image" /></span>

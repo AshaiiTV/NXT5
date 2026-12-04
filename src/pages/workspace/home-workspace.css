@@ -2,7 +2,13 @@
 .nxt5-home-countdown { font-variant-numeric: tabular-nums; }
 /* Team identity and next action share one scene; the sculpture has its own column. */
 .nxt5-home-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 38%); gap: 28px; align-items: center; min-height: 340px; margin-bottom: 28px; padding: 32px; border: 1px solid var(--nxt5-glass-border); border-radius: var(--nxt5-radius-panel); box-shadow: var(--nxt5-glass-shadow); background: var(--nxt5-bg); isolation: isolate; overflow: hidden; }
-.nxt5-home-hero > .nxt5-averse-scene { --averse-shore: 61%; --averse-water-x: 80%; --averse-shade: linear-gradient(90deg, #070d19e0 4%, #070d19bf 38%, #070d1929 77%, #070d1945); }
+.nxt5-home-hero > .nxt5-averse-scene {
+  /* The sculpture is vertically centred above its role icons. */
+  --averse-shore: calc(50% + 8cqi - 1.75rem);
+  --averse-photo-scale-x: 1;
+  --averse-rain-x: 78%;
+  --averse-shade: linear-gradient(90deg, #080e1aa6 4%, #080e1a80 43%, #080e1a08 74%, #080e1a24);
+}
 .nxt5-home-hero::after { content: ""; position: absolute; right: 0; bottom: 0; width: 70%; height: 1px; background: linear-gradient(90deg, transparent, #c4b5fd, #67e8f9); pointer-events: none; }
 .nxt5-home-identity { position: relative; z-index: 1; display: block; min-width: 0; }
 .nxt5-home-identity > .nxt5-page-header { --nxt5-header-art-space: 0px; --nxt5-header-mobile-art-space: 0px; flex: 1; min-width: 0; align-items: flex-start; gap: 20px; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -138,7 +144,7 @@
 }
 @container home-workspace (max-width: 580px) {
   .nxt5-home-hero { display: block; min-height: 0; padding: 24px 20px; }
-  .nxt5-home-hero > .nxt5-averse-scene { --averse-shore: 6.25rem; --averse-shade: linear-gradient(180deg, #070d1938, #070d1900 5rem, #070d1999 10rem, #070d19ed 18rem); }
+  .nxt5-home-hero > .nxt5-averse-scene { --averse-shore: 5.75rem; --averse-shade: linear-gradient(180deg, #070d1924, transparent 5.5rem, #070d1970 10rem, #070d19d9 17rem); }
   .nxt5-home-hero-art { position: absolute; width: 130px; height: 118px; right: 12px; top: 10px; display: block; }
   .nxt5-home-glass-scene { width: 130px; }
   .nxt5-home-hero-roles { display: none; }
