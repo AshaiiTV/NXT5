@@ -13,6 +13,19 @@ function deferred() {
 }
 
 describe("language preference", () => {
+  it.each([
+    [null, ["de", "es-MX", "en"], "es"],
+    ["en", ["fr-CA"], "en"],
+    ["invalid", ["de"], "fr"],
+  ])("resolves saved %s and browser preferences %j to %s", async (saved, languages, expected) => {
+    vi.resetModules();
+    const storage = { getItem: () => saved, setItem: vi.fn() };
+    vi.stubGlobal("window", { navigator: { languages }, localStorage: storage });
+    const locale = await import("../i18n/locale.js");
+    expect(await locale.restoreLanguage()).toBe(expected);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
   it("waits for explicit restoration after the French initial render and survives unavailable storage", async () => {
     vi.resetModules();
     const storage = { getItem: vi.fn(() => "es"), setItem: vi.fn() };

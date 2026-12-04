@@ -42,7 +42,6 @@ export function SiteHeader({ children, navigate, simple = false }) {
     <header className="nxt5-entry-header">
       <a href="/" onClick={goHome} aria-label={t("Accueil NXT5")} className="shrink-0 transition hover:opacity-90"><Nxt5Wordmark className="nxt5-entry-wordmark" sizes="(max-width: 767px) 120px, 136px" loading="eager" /></a>
       {children && <div className="nxt5-entry-header-actions">{children}</div>}
-      <LanguageSwitcher />
     </header>
   );
 }
@@ -106,6 +105,7 @@ export function LegalLinks({ navigate, showDebriefGuide = true }) {
               {SUPPORT_URL && <PublicTextLink href="/soutenir" navigate={navigate}>{t("Soutenir NXT5")}</PublicTextLink>}
             </nav>
           </details>
+          <LanguageSwitcher />
           <button type="button" onClick={openCookieSettings} aria-haspopup="dialog" className="nxt5-footer-cookies">{t("Gérer mes cookies")}</button>
           <p className="nxt5-footer-disclaimer">{t("NXT5 n’est pas affilié à Riot Games.")}</p>
         </div>

@@ -6,7 +6,7 @@ import * as locale from "../i18n/locale.js";
 import { getLanguage, LANGUAGE_STORAGE_KEY, setLanguage } from "../i18n/locale.js";
 import { useLanguage } from "../i18n/useLanguage.js";
 import { Topbar } from "../components/layout/AppChrome.jsx";
-import { SiteHeader } from "../pages/public/PublicChrome.jsx";
+import { LegalLinks, SiteHeader } from "../pages/public/PublicChrome.jsx";
 
 let renderer;
 afterEach(async () => {
@@ -96,13 +96,13 @@ describe("site language control", () => {
     expect(setItem).toHaveBeenLastCalledWith(LANGUAGE_STORAGE_KEY, "es");
   });
 
-  it("is present in the public header even without extra navigation", () => {
-    act(() => { renderer = TestRenderer.create(<SiteHeader />); });
+  it("is accessible from the public footer", () => {
+    act(() => { renderer = TestRenderer.create(<><SiteHeader /><LegalLinks /></>); });
     expect(renderer.root.findAllByType(LanguageSwitcher)).toHaveLength(1);
   });
 
-  it.each(["home", "admin", "access-requests", "account-subscriptions"])("is present in the %s workspace header", (active) => {
+  it.each(["home", "admin", "access-requests", "account-subscriptions"])("leaves the %s workspace header clear", (active) => {
     act(() => { renderer = TestRenderer.create(<Topbar active={active} teams={[]} setOpen={vi.fn()} />); });
-    expect(renderer.root.findAllByType(LanguageSwitcher)).toHaveLength(1);
+    expect(renderer.root.findAllByType(LanguageSwitcher)).toHaveLength(0);
   });
 });
