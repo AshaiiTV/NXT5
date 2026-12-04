@@ -134,6 +134,7 @@
   mask-composite: intersect;
 }
 .hm-signature-stage {
+  --hm-side-fade: 15%;
   position: relative;
   z-index: 1;
   grid-area: 1 / 2;
@@ -143,10 +144,46 @@
   margin-right: calc(-1 * var(--hm-outer-gutter));
   aspect-ratio: 16 / 9;
   pointer-events: none;
+}
+.hm-signature-media {
+  position: absolute;
+  inset: 0;
   mask-image:
-    linear-gradient(to right, transparent, #000 12%),
-    linear-gradient(to bottom, transparent, #000 19%, #000 82%, transparent);
+    linear-gradient(to right, transparent, #000 var(--hm-side-fade)),
+    linear-gradient(to bottom, transparent, #0003 6%, #000c 15%, #000 22%, #000 79%, #000e 84%, #0007 92%, #0001 98%, transparent);
   mask-composite: intersect;
+}
+.hm-ambient-rain {
+  /* Anchor the weather to the photographed shore, even as the film moves on scroll. */
+  position: absolute;
+  right: 0;
+  bottom: 24%;
+  width: 100vw;
+  height: max(100lvh, 100%);
+  overflow: hidden;
+  mask-image:
+    linear-gradient(to bottom, #000 calc(100% - 46px), transparent),
+    radial-gradient(ellipse at 78% 100%, #000 20%, #000b 55%, #0006 100%);
+  mask-composite: intersect;
+}
+.hm-ambient-rain::before, .hm-ambient-rain::after {
+  content: "";
+  position: absolute;
+  --hm-rain-tile: clamp(236px, 34vw, 490px);
+  inset: calc(-1 * var(--hm-rain-tile)) min(-24lvh, -12vw) 0;
+  background: url("./averse-rain.webp") repeat 0 0 / var(--hm-rain-tile) var(--hm-rain-tile);
+  opacity: .69;
+  animation: hm-rain-fall 1.04s linear infinite;
+}
+.hm-ambient-rain::after {
+  --hm-rain-tile: clamp(165px, 24vw, 338px);
+  background-position: 79px 43px;
+  opacity: .41;
+  animation-duration: 1.43s;
+}
+@keyframes hm-rain-fall {
+  from { transform: skewX(-14deg) translateY(0); }
+  to { transform: skewX(-14deg) translateY(var(--hm-rain-tile)); }
 }
 .hm-signature-stage picture, .hm-signature-stage img, .hm-signature-stage video {
   position: absolute;
@@ -310,12 +347,11 @@
     padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
   .hm-signature-stage {
+    --hm-side-fade: 0%;
     grid-area: 2 / 1;
     justify-self: center;
     width: 100vw;
-    max-width: 960px;
     margin: 0;
-    mask-image: linear-gradient(to bottom, transparent, #000 19%, #000 82%, transparent);
   }
   .hm-intro { grid-area: 3 / 1; margin-top: clamp(18px, 3svh, 32px); }
   .hm-intro .hm-audience { margin-top: 10px; font-size: 14px; }
@@ -348,7 +384,7 @@
 @media (max-height: 600px) and (min-width: 600px) {
   .hm-waterline { display: block; }
   .hm-sticky { min-height: 365px; grid-template: minmax(0,1fr) auto / minmax(0,.92fr) minmax(0,1.08fr); gap: 16px; padding-bottom: 6px; }
-  .hm-signature-stage { grid-area: 1 / 2; justify-self: end; width: 63vw; max-width: none; margin-right: calc(-1 * var(--hm-outer-gutter)); }
+  .hm-signature-stage { --hm-side-fade: 15%; grid-area: 1 / 2; justify-self: end; width: 63vw; margin-right: calc(-1 * var(--hm-outer-gutter)); }
   .hm-intro { grid-area: 1 / 1; margin-top: 0; }
   .hm-intro .hm-audience { margin-top: 6px; font-size: 12px; }
   .hm-intro h1 { font-size: clamp(27px, 3.8vw, 40px); }
