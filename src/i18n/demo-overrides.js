@@ -52,6 +52,7 @@ const copy = [
   ["Les interdictions ne figurent pas dans ces parties fictives. Dans ton espace, NXT5 Importer récupère choix et interdictions.", "Bans are not included in these fictional games. In your space, NXT5 Importer retrieves picks and bans.", "Las prohibiciones no figuran en estas partidas ficticias. En tu espacio, NXT5 Importer recupera selecciones y prohibiciones."],
   ["Planning de la semaine", "This week’s schedule", "Planificación de la semana"],
   ["Les actions choisies en débrief deviennent des séances, avec les disponibilités de chaque joueur.", "Actions chosen in the debrief become sessions, with each player’s availability.", "Las acciones elegidas en el debrief se convierten en sesiones, con la disponibilidad de cada jugador."],
+  ["Heure de Paris", "Paris time", "Hora de París"],
   ["Séances prévues", "Planned sessions", "Sesiones previstas"],
   ["Mardi", "Tuesday", "Martes"],
   ["Mercredi", "Wednesday", "Miércoles"],

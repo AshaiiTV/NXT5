@@ -100,13 +100,15 @@ describe("social sign-in loading", () => {
   });
 });
 
-describe("home detailed match summary", () => {
-  it("does not leave a heading inside the closed disclosure", async () => {
+describe("home match timeline", () => {
+  it("mounts the timeline control only while its disclosure is open", async () => {
     const renderer = await render(<ProductStory reduced />);
-    const details = renderer.root.findByProps({ className: "ps-match-detail" });
-    expect(details.findAll((node) => /^h[1-6]$/.test(node.type))).toHaveLength(0);
+    const details = renderer.root.findByProps({ className: "ps-report-timeline" });
+    const controls = () => details.findAllByProps({ "aria-label": "Moment de la partie" });
+    expect(controls()).toHaveLength(0);
     await act(async () => { details.props.onToggle({ currentTarget: { open: true } }); });
-    const heading = details.findByType("h3");
-    expect(content(heading).trim()).not.toBe("");
+    expect(controls()).toHaveLength(1);
+    await act(async () => { details.props.onToggle({ currentTarget: { open: false } }); });
+    expect(controls()).toHaveLength(0);
   });
 });

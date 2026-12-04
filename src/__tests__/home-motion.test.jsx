@@ -2,6 +2,8 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import TestRenderer, { act } from "react-test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import HomeMatchPreview from "../pages/home/HomeMatchPreview.jsx";
+import { DEMO_MATCHES } from "../pages/public/demo-data.js";
 import HomeMotion from "../pages/home/HomeMotion.jsx";
 import ProductStory from "../pages/home/ProductStory.jsx";
 import { HomeScreen } from "../pages/public/HomePage.jsx";
@@ -38,7 +40,7 @@ function click(node, overrides = {}) {
 }
 
 function assertMoment(root, time, gold, caption) {
-  const stats = root.findByProps({ id: "ps-selected-stats" });
+  const stats = root.findByProps({ id: "demo-selected-gold" });
   expect(normalizedContent(stats.findByType("strong"))).toBe(`${gold} or`);
   expect(content(stats.findByType("time"))).toBe(time);
   expect(content(stats)).toContain(caption);
@@ -61,7 +63,7 @@ describe("published immersive home", () => {
     expect(html).toContain("/assets/brand/prisme/lueur-douce-cinq-729.webp");
     expect(html).toContain("<canvas");
     expect(html).toContain("Réduire les animations");
-    expect(html).toContain('aria-label="Moment de la partie"');
+    expect(html).toContain('aria-label="Bilan de la partie"');
     for (const href of ["/connexion", "/creer-un-compte", "/demo", "/fonctionnalites", "/mentions-legales", "/confidentialite", "/contact"])
       expect(html).toContain(`href="${href}"`);
     expect(html).not.toMatch(/d[ée]brief/i);
@@ -69,92 +71,88 @@ describe("published immersive home", () => {
     expect(html).not.toContain('href="https://nxt5.org/');
   });
 
-  it("keeps gold, elapsed time and the final-result caption synchronized throughout the slider", () => {
+  it("goes straight from the hero to the corresponding public demo views", () => {
     const root = mount();
-    assertMoment(root, "21:00", "+1 300", "Écart avec l’adversaire à cet instant");
+    expect(root.findAllByType("img").some(({ props }) => props.src?.endsWith("/lueur-douce-768.webp"))).toBe(false);
+    for (const [chapter, href] of [["analyse", "/demo/partie/DEMO_3"], ["draft", "/demo/draft"], ["planning", "/demo/planning"]]) {
+      click(root.findByProps({ id: `ps-choice-${chapter}` }));
+      expect(root.findByProps({ id: "ps-chapter-panel" }).findByType("a").props.href).toBe(href);
+    }
+    expect(root.findAllByType("a").some(({ props }) => props.href === "/demo/joueurs")).toBe(true);
+  });
 
-    changeTime(root, 0);
-    assertMoment(root, "0:00", "0", "Écart avec l’adversaire à cet instant");
+  it("presents the two teams’ recorded totals without inferring opponent kills from ally deaths", () => {
+    const match = DEMO_MATCHES[2];
+    const participants = match.participants.map(row =>
+      row.team_key === "ENEMY" && row.role === "TOP" ? { ...row, kills: 9 } : row,
+    );
+    const root = mount(<HomeMatchPreview match={{ ...match, participants }} />);
+    const rows = root.findByType("tbody").findAllByType("tr");
+    expect(rows.map(row => row.findAllByType("td").map(normalizedContent))).toEqual([
+      ["21", "19"], ["64 000", "60 000"], ["160", "140"],
+    ]);
+    expect(content(root.findByType("thead"))).toContain("Côté bleuHorizonVictoire");
+    expect(content(root.findByType("thead"))).toContain("Côté rougeAurore");
+    const lineups = root.findAllByProps({ className: "ps-report-lineup" });
+    expect(lineups.map(group => group.findAllByType("img").map(img => img.props.alt))).toEqual([
+      ["TOP · Gnar", "JGL · Sejuani", "MID · Orianna", "ADC · Jinx", "SUP · Lulu"],
+      ["TOP · Renekton", "JGL · Viego", "MID · Ahri", "ADC · Ezreal", "SUP · Braum"],
+    ]);
+    expect(content(root.findByType("time"))).toBe("33:45");
+  });
+
+  it("explores the same gold timeline and objective ownership as the selected public demo match", () => {
+    const root = mount();
+    const timeline = root.findByProps({ className: "ps-report-timeline" });
+    act(() => timeline.props.onToggle({ currentTarget: { open: true } }));
+    assertMoment(root, "33:45", "+4 000", "Écart final avec l’adversaire");
     changeTime(root, 840);
     assertMoment(root, "14:00", "−400", "Écart avec l’adversaire à cet instant");
-    // 20:00 lies between the two chart samples at 19:30 and 21:00.
-    changeTime(root, 1200);
-    assertMoment(root, "20:00", "+900", "Écart avec l’adversaire à cet instant");
-    changeTime(root, 2025);
-    assertMoment(root, "33:45", "+4 000", "Écart final avec l’adversaire");
-  });
-
-  it("selects both objective timestamps and notes, then clears their selected state when the slider moves", () => {
-    const root = mount();
     const dragon = root.findByProps({ "aria-label": "Dragon à 20:00" });
-    const baron = root.findByProps({ "aria-label": "Baron Nashor à 28:30" });
-
     click(dragon);
-    assertMoment(root, "20:00", "+900", "Écart avec l’adversaire à cet instant");
+    assertMoment(root, "20:00", "+900", "Dragon pris par Horizon");
     expect(dragon.props["aria-pressed"]).toBe(true);
-    expect(baron.props["aria-pressed"]).toBe(false);
-    expect(content(root.findByProps({ id: "ps-moment-note" }))).toContain("Avions-nous préparé la vision avant le dragon ?");
-
-    click(baron);
-    assertMoment(root, "28:30", "+2 800", "Écart avec l’adversaire à cet instant");
+    changeTime(root, 0);
+    assertMoment(root, "0:00", "0", "Écart avec l’adversaire à cet instant");
     expect(dragon.props["aria-pressed"]).toBe(false);
-    expect(baron.props["aria-pressed"]).toBe(true);
-    expect(content(root.findByProps({ id: "ps-moment-note" }))).toContain("Étions-nous tous prêts à jouer le Nashor ?");
-    expect(root.findByProps({ "aria-label": "Moment de la partie" }).props["aria-valuetext"]).toContain("Baron Nashor");
-
-    changeTime(root, 1725);
-    expect(dragon.props["aria-pressed"]).toBe(false);
-    expect(baron.props["aria-pressed"]).toBe(false);
-    expect(content(root.findByProps({ id: "ps-moment-note" }))).not.toContain("Étions-nous tous prêts à jouer le Nashor ?");
-    expect(root.findByProps({ "aria-label": "Moment de la partie" }).props["aria-valuetext"]).not.toContain("Baron Nashor");
   });
 
-  it("uses the same selected time for milestone buttons, the range and the review note", () => {
-    const root = mount();
-    const moments = root.findByProps({ "aria-label": "Explorer les moments de la partie" }).findAllByType("button");
-    click(moments[0]);
-    assertMoment(root, "12:00", "+250", "Écart avec l’adversaire à cet instant");
-    expect(root.findByProps({ "aria-label": "Moment de la partie" }).props.value).toBe(720);
-    expect(moments.map(node => node.props["aria-pressed"])).toEqual([true, false, false]);
-    expect(content(root.findByProps({ id: "ps-moment-note" }))).toContain("Qui récupère la prochaine vague ?");
-    changeTime(root, 735);
-    expect(moments.map(node => node.props["aria-pressed"])).toEqual([false, false, false]);
-  });
-
-  it("updates the champion pool and staff intention for the selected draft role", () => {
+  it("compares the actual demo compositions, sides and results for the selected scrim", () => {
     const root = mount();
     click(root.findByProps({ id: "ps-choice-draft" }));
-    expect(root.findByProps({ id: "ps-chapter-panel" }).props["aria-labelledby"]).toBe("ps-choice-draft");
-    expect(content(root.findByProps({ id: "ps-pool" }))).toContain("Orianna");
-    const roles = root.findByProps({ "aria-label": "Choisir un rôle pour voir ses champions" }).findAllByType("button");
-    click(roles[4]);
-    expect(roles.map(node => node.props["aria-pressed"])).toEqual([false, false, false, false, true]);
-    expect(content(root.findByProps({ id: "ps-pool" }))).toContain("Pool SUP");
-    expect(content(root.findByProps({ id: "ps-pool" }))).toContain("Rakan");
-    expect(content(root.findByProps({ className: "ps-draft" }))).toContain("Braum protège le carry.");
-    expect(content(root.findByProps({ id: "ps-pool" }))).not.toContain("Orianna");
+    const preview = root.findByProps({ className: "ps-draft-preview" });
+    expect(content(preview)).toContain("Équipe Horizon côté bleu");
+    expect(content(preview.findByType("table"))).toContain("Sejuani");
+    act(() => preview.findByType("select").props.onChange({ target: { value: "demo-2" } }));
+    expect(content(preview)).toContain("Équipe Horizon côté rouge");
+    expect(content(preview.findByType("table"))).toContain("Lee Sin");
+    expect(content(preview.findByType("table"))).not.toContain("Sejuani");
+    act(() => preview.findByType("select").props.onChange({ target: { value: "demo-1" } }));
+    expect(content(preview)).toContain("Défaite");
   });
 
-  it("updates the schedule, session focus and agenda together", () => {
+  it("shows the five demo availabilities for the actual slot of the selected session", () => {
     const root = mount();
     click(root.findByProps({ id: "ps-choice-planning" }));
     const sessions = root.findByProps({ "aria-label": "Choisir une séance" }).findAllByType("button");
+    const availabilities = root.findByProps({ id: "ps-session-availability" });
+    expect(content(availabilities)).toContain("Mardi · 19:30");
+    expect(content(availabilities)).toContain("MIDÀ confirmer");
+    click(sessions[2]);
+    expect(sessions.map(node => node.props["aria-pressed"])).toEqual([false, false, true]);
+    expect(content(sessions[2])).toContain("Préparation de draft");
+    expect(content(availabilities)).toContain("Vendredi · 19:00");
+    expect(content(availabilities)).toContain("ADCAbsent");
+    expect(content(availabilities)).toContain("TOPÀ confirmer");
     click(sessions[1]);
-    expect(sessions.map(node => node.props["aria-pressed"])).toEqual([false, true, false]);
-    const session = content(root.findByProps({ id: "ps-session" }));
-    expect(session).toContain("20:30");
-    expect(session).toContain("21:15");
-    expect(session).toContain("Jeudi 15 octobre");
-    expect(session).toContain("Analyse du scrim 3");
-    expect(content(root.findByProps({ className: "ps-scrim-focus" }))).toContain("Reprendre une séquence du scrim");
-    expect(content(root.findByProps({ "aria-label": "Programme de la séance" }))).toContain("Retour des joueurs");
-    expect(content(root.findByProps({ "aria-label": "Programme de la séance" }))).not.toContain("Bloc de scrims");
+    expect(content(availabilities)).toContain("Mercredi · 20:00");
+    expect(availabilities.findAllByType("li").map(content).every(row => row.endsWith("Disponible"))).toBe(true);
   });
 
   it("uses application navigation for ordinary homepage links while preserving modified browser clicks", () => {
     const navigate = vi.fn();
     const root = mount(<HomeMotion navigate={navigate} />);
-    const links = root.findAllByType("a").filter(node => ["/connexion", "/creer-un-compte", "/demo"].includes(node.props.href));
+    const links = root.findAllByType("a").filter(node => ["/connexion", "/creer-un-compte", "/demo", "/demo/partie/DEMO_3"].includes(node.props.href));
     expect(links.length).toBeGreaterThanOrEqual(6);
     for (const link of links) {
       navigate.mockClear();

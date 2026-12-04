@@ -147,35 +147,6 @@ export default function HomeMotion({ navigate }) {
             0.62,
           );
           gsap.fromTo(
-            ".ps-chapter-panel",
-            { y: 38 },
-            {
-              y: 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".ps-chapter-panel",
-                start: "top 95%",
-                end: "top 40%",
-                scrub: 0.5,
-              },
-            },
-          );
-          gsap.fromTo(
-            ".ps-team-connections path",
-            { strokeDasharray: 1, strokeDashoffset: 1 },
-            {
-              strokeDashoffset: 0,
-              ease: "none",
-              stagger: 0.04,
-              scrollTrigger: {
-                trigger: ".ps-team-scene",
-                start: "top 90%",
-                end: "top 40%",
-                scrub: 0.5,
-              },
-            },
-          );
-          gsap.fromTo(
             ".ps-final-track",
             { xPercent: 12 },
             {
@@ -231,7 +202,7 @@ export default function HomeMotion({ navigate }) {
     const hero = page.querySelector(".hm-journey");
     const onIntro = hero.getBoundingClientRect().bottom > window.innerHeight * 0.55;
     const anchor = !onIntro && [
-      ...page.querySelectorAll(".ps-product, .ps-team, .ps-final, .nxt5-footer"),
+      ...page.querySelectorAll(".ps-product, .ps-final, .nxt5-footer"),
     ].find((element) => {
       const bounds = element.getBoundingClientRect();
       return bounds.bottom > 110 && bounds.top < window.innerHeight;
