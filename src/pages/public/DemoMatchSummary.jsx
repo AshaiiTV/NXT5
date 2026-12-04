@@ -15,7 +15,7 @@ import "./public-demo.css";
 const number = (value) => value === null ? "—" : value.toLocaleString(getLocale());
 
 // Fictional per-game curve with its Dragon and Baron Nashor markers.
-function DemoGoldTimeline({ match }) {
+export function DemoGoldTimeline({ match }) {
   useLanguage();
   const duration = match.duration_seconds;
   const [seconds, setSeconds] = useState(duration);

@@ -20,12 +20,13 @@ export function LueurDoucePoster({ sizes, priority = false }) {
   );
 }
 
-function AverseFilm() {
+export default function LueurDouceScene({ animate }) {
   const videoRef = useRef(null);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
+    if (!video) return;
     const compact = window.matchMedia("(max-width: 767px)");
     let inView = !window.IntersectionObserver;
     const update = () => {
@@ -57,25 +58,24 @@ function AverseFilm() {
       video.pause();
       video.removeAttribute("src");
       video.load();
+      setPlaying(false);
     };
-  }, []);
+  }, [animate]);
 
-  return (
-    <video
-      ref={videoRef}
-      className={playing ? "is-playing" : undefined}
-      muted loop playsInline disablePictureInPicture preload="none"
-      onPlaying={() => setPlaying(true)}
-      onError={() => setPlaying(false)}
-    />
-  );
-}
-
-export default function LueurDouceScene({ animate }) {
   return (
     <div className="hm-signature-stage" aria-hidden="true">
-      <LueurDoucePoster sizes="(max-width: 700px) 100vw, (max-width: 1050px) and (orientation: portrait) 100vw, min(69vw, 1360px)" priority />
-      {animate && <AverseFilm />}
+      {animate && playing && <div className="hm-ambient-rain" />}
+      <div className="hm-signature-media">
+        <LueurDoucePoster sizes="(max-width: 700px) 100vw, (max-width: 1050px) and (orientation: portrait) 100vw, min(69vw, 1360px)" priority />
+        {animate && <video
+          ref={videoRef}
+          className={playing ? "is-playing" : undefined}
+          muted loop playsInline disablePictureInPicture preload="none"
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onError={() => setPlaying(false)}
+        />}
+      </div>
     </div>
   );
 }

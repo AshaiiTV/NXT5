@@ -57,14 +57,17 @@ export default function HomeMotion({ navigate }) {
     const introActions = page.querySelector(".hm-intro-actions");
     const scrollCue = page.querySelector(".hm-scroll-cue");
     const hero = page.querySelector(".hm-journey");
+    const photograph = page.querySelector(".hm-signature-stage");
     const updateHeader = () => {
       const bounds = hero.getBoundingClientRect();
+      const pastPhotograph = photograph.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom;
       const visible =
         reduced || shortViewport
           ? bounds.bottom < window.innerHeight * 0.55
           : -bounds.top >
             Math.max(1, bounds.height - window.innerHeight) * 0.62;
       header.classList.toggle("is-scrolled", visible);
+      header.classList.toggle("show-wordmark", pastPhotograph);
     };
     window.addEventListener("scroll", updateHeader, { passive: true });
     window.addEventListener("resize", updateHeader);
@@ -86,7 +89,6 @@ export default function HomeMotion({ navigate }) {
         if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
         context = gsap.context(() => {
-          const photograph = page.querySelector(".hm-signature-stage");
           const driver = { value: 0 };
           const timeline = gsap.timeline({
             defaults: { ease: "none" },
@@ -94,7 +96,7 @@ export default function HomeMotion({ navigate }) {
               trigger: hero,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.7,
+              scrub: 0.32,
               invalidateOnRefresh: true,
             },
           });
@@ -104,7 +106,7 @@ export default function HomeMotion({ navigate }) {
               value: 1,
               duration: 1,
               onUpdate: () => {
-                const fading = driver.value > 0.10;
+                const fading = driver.value > 0.22;
                 if (
                   fading &&
                   !introActions.inert &&
@@ -121,60 +123,28 @@ export default function HomeMotion({ navigate }) {
             },
             0,
           );
-          // Keep the photograph and its waterline aligned as the nearer text passes them.
+          // The shore and the sculpture form one visual plane throughout the handoff.
+          const landscape = [photograph, page.querySelector(".hm-waterline")];
           timeline.to(
-            [photograph, page.querySelector(".hm-waterline")],
-            { y: () => -Math.min(48, photograph.offsetHeight * 0.09), duration: 0.60, ease: "power1.out" },
+            landscape,
+            { y: () => -Math.min(48, photograph.offsetHeight * 0.09), duration: 0.78, ease: "power1.out" },
             0,
           );
-          timeline.to(".hm-intro", { yPercent: -42, duration: 0.36, ease: "power1.out" }, 0);
-          timeline.to(photograph, { opacity: 0.22, duration: 0.52 }, 0.19);
-          timeline.to(".hm-intro, .hm-scroll-cue", { opacity: 0, duration: 0.22 }, 0.10);
+          timeline.to(".hm-intro", { yPercent: -36, duration: 0.36, ease: "power1.out" }, 0);
+          timeline.to(".hm-intro, .hm-scroll-cue", { opacity: 0, duration: 0.18 }, 0.14);
+          timeline.to(landscape, { opacity: 0.66, duration: 0.48, ease: "sine.inOut" }, 0.18);
+          timeline.to(".hm-cinematic-shade", { opacity: 0.64, duration: 0.44, ease: "sine.inOut" }, 0.23);
           timeline.fromTo(
             ".hm-manifesto-line",
-            { yPercent: 108, opacity: 0 },
-            { yPercent: 0, opacity: 1, stagger: 0.075, duration: 0.24 },
-            0.34,
+            { yPercent: 100, opacity: 0 },
+            { yPercent: 0, opacity: 1, stagger: 0.085, duration: 0.26, ease: "power2.out" },
+            0.30,
           );
           timeline.fromTo(
             ".hm-manifesto-note",
             { y: 12, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.18 },
-            0.65,
-          );
-          timeline.to(
-            ".hm-cinematic-shade",
-            { opacity: 0.88, duration: 0.4 },
-            0.3,
-          );
-          gsap.fromTo(
-            ".ps-chapter-panel",
-            { y: 38 },
-            {
-              y: 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".ps-chapter-panel",
-                start: "top 95%",
-                end: "top 40%",
-                scrub: 0.5,
-              },
-            },
-          );
-          gsap.fromTo(
-            ".ps-team-connections path",
-            { strokeDasharray: 1, strokeDashoffset: 1 },
-            {
-              strokeDashoffset: 0,
-              ease: "none",
-              stagger: 0.04,
-              scrollTrigger: {
-                trigger: ".ps-team-scene",
-                start: "top 90%",
-                end: "top 40%",
-                scrub: 0.5,
-              },
-            },
+            { y: 0, opacity: 1, duration: 0.18, ease: "power1.out" },
+            0.62,
           );
           gsap.fromTo(
             ".ps-final-track",
@@ -232,7 +202,7 @@ export default function HomeMotion({ navigate }) {
     const hero = page.querySelector(".hm-journey");
     const onIntro = hero.getBoundingClientRect().bottom > window.innerHeight * 0.55;
     const anchor = !onIntro && [
-      ...page.querySelectorAll(".ps-product, .ps-team, .ps-final, .nxt5-footer"),
+      ...page.querySelectorAll(".ps-product, .ps-final, .nxt5-footer"),
     ].find((element) => {
       const bounds = element.getBoundingClientRect();
       return bounds.bottom > 110 && bounds.top < window.innerHeight;
@@ -261,7 +231,7 @@ export default function HomeMotion({ navigate }) {
       <a className="hm-skip" href="#outils" onClick={jumpToTools}>
         {t("Passer l’introduction")}
       </a>
-      <header className="hm-header">
+      <header className="hm-header" aria-label="NXT5">
         <a
           href="#accueil"
           className="hm-header-brand"
@@ -281,7 +251,7 @@ export default function HomeMotion({ navigate }) {
         </nav>
       </header>
       <main>
-        <section id="accueil" className="hm-journey" aria-labelledby="home-title">
+        <section id="accueil" className="hm-journey" aria-labelledby="home-title" tabIndex={-1}>
           <div className="hm-sticky">
             <div className="hm-waterline" aria-hidden="true" />
             <LueurDouceScene animate={motionConfigured && !reduced} />
@@ -290,8 +260,7 @@ export default function HomeMotion({ navigate }) {
               <div>
                 <h1 id="home-title">
                   {t("Comprends tes parties.")}
-                  <br />
-                  {t("Prépare la suite.")}
+                  {" "}<strong className="hm-title-action">{t("Prépare la suite.")}</strong>
                 </h1>
                 <p className="hm-audience">{t("Pour les équipes League of Legends.")}</p>
               </div>

@@ -43,7 +43,7 @@ export function DemoRoleDuels({ match }) {
       <table className="demo-table demo-duel-table">
         <thead><tr><th scope="col">{t("Poste")}</th><th scope="col">{t("Équipe Horizon")}</th><th scope="col">{t("Adversaire")}</th></tr></thead>
         <tbody>{roleDuels(match).map(({ role, ally, enemy }) => <tr key={role}>
-          <th scope="row"><span className="demo-role"><RoleIcon role={role} className="h-6 w-6" />{role}</span></th>
+          <th scope="row"><span className="demo-role"><span aria-hidden="true"><RoleIcon role={role} className="h-6 w-6" /></span>{role}</span></th>
           <td><span className="demo-duel-cell"><strong>{championName(ally.champion)}</strong><span>{kda(ally)}</span></span></td>
           <td><span className="demo-duel-cell"><strong>{championName(enemy.champion)}</strong><span>{kda(enemy)}</span></span></td>
         </tr>)}</tbody>
@@ -136,7 +136,7 @@ export function DemoDraft({ onOpenMatch }) {
   </div>;
 }
 
-const AVAILABILITY = { yes: ["Disponible", "green"], maybe: ["À confirmer", "yellow"], no: ["Absent", "red"] };
+export const DEMO_AVAILABILITY_STATES = { yes: ["Disponible", "green"], maybe: ["À confirmer", "yellow"], no: ["Absent", "red"] };
 
 export function DemoPlanning({ onOpenMatch }) {
   useLanguage();
@@ -144,6 +144,7 @@ export function DemoPlanning({ onOpenMatch }) {
     <ViewIntro title="Planning de la semaine" text="Les actions choisies en débrief deviennent des séances, avec les disponibilités de chaque joueur." />
     <Surface className="demo-panel">
       <h3>{t("Séances prévues")}</h3>
+      <p className="demo-data-note">{t("Heure de Paris")}</p>
       <ol className="demo-history demo-events">{DEMO_PLANNING.events.map((event) => {
         const source = DEMO_MATCHES.find((match) => match.game_id === event.source);
         return <li key={event.id}>
@@ -159,7 +160,7 @@ export function DemoPlanning({ onOpenMatch }) {
         <span className="demo-role"><RoleIcon role={role} className="h-6 w-6" /><strong>{`Horizon ${role}`}</strong></span>
         <span className="demo-availability-slots">{DEMO_PLANNING.availability[role].map((state, index) => {
           const [day, time] = DEMO_PLANNING.slots[index].split(" ");
-          return <Badge key={index} tone={AVAILABILITY[state][1]}>{t(day)} {time} · {t(AVAILABILITY[state][0])}</Badge>;
+          return <Badge key={index} tone={DEMO_AVAILABILITY_STATES[state][1]}>{t(day)} {time} · {t(DEMO_AVAILABILITY_STATES[state][0])}</Badge>;
         })}</span>
       </li>)}</ul>
       <p className="demo-data-note">{t("Semaine fictive. Dans ton espace, chaque joueur indique ses disponibilités et le staff place les séances.")}</p>

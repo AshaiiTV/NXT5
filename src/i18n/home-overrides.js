@@ -1,5 +1,12 @@
 // Reviewed copy for the public NXT5 homepage and its fictional interactive scenes.
 export const en = {
+  "L’espace équipe": "Team workspace",
+  "Voir les profils des joueurs": "View player profiles",
+  "Comparer les compositions": "Compare team compositions",
+  "Consulter les séances": "View training sessions",
+  "Toutes les compositions": "All team compositions",
+  "Planning complet": "Full schedule",
+  "Données fictives": "Demo data",
   "Tes dernières notes": "Your latest notes",
   "Pour {0}": "For {0}",
   "Dernier groupe : {0}": "Latest group: {0}",
@@ -134,6 +141,13 @@ export const en = {
 };
 
 export const es = {
+  "L’espace équipe": "El espacio del equipo",
+  "Voir les profils des joueurs": "Ver los perfiles de los jugadores",
+  "Comparer les compositions": "Comparar composiciones",
+  "Consulter les séances": "Consultar las sesiones",
+  "Toutes les compositions": "Todas las composiciones",
+  "Planning complet": "Calendario completo",
+  "Données fictives": "Datos ficticios",
   "Tes dernières notes": "Tus últimas notas",
   "Pour {0}": "Para {0}",
   "Dernier groupe : {0}": "Último grupo: {0}",

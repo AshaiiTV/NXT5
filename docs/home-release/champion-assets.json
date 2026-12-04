@@ -5,7 +5,7 @@
   "sourceVersion": "16.16.1",
   "versionReason": "First existing DDRAGON_FALLBACK_VERSIONS entry in shared/riot-assets.js.",
   "conversion": "@napi-rs/canvas 1.0.9; preserve aspect ratio; WebP",
-  "totalBytes": 142678,
+  "totalBytes": 150380,
   "assets": [
     {
       "champion": "Gnar",
@@ -201,6 +201,32 @@
       "bytes": 4336,
       "quality": 88,
       "sha256": "925f8547ca04898870c4cca1683260b6c3ef9e0ccbf86892de994eb9fa98716d"
+    },
+    {
+      "champion": "Renekton",
+      "kind": "icon",
+      "path": "public/assets/home-motion/champions/Renekton-icon.webp",
+      "source": "https://ddragon.leagueoflegends.com/cdn/16.16.1/img/champion/Renekton.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "width": 96,
+      "height": 96,
+      "bytes": 3938,
+      "quality": 88,
+      "sha256": "a7683dce69d20fd6650593f7c322d71e4d2bfb3837dafd735d39415794074788"
+    },
+    {
+      "champion": "Viego",
+      "kind": "icon",
+      "path": "public/assets/home-motion/champions/Viego-icon.webp",
+      "source": "https://ddragon.leagueoflegends.com/cdn/16.16.1/img/champion/Viego.png",
+      "sourceWidth": 128,
+      "sourceHeight": 128,
+      "width": 96,
+      "height": 96,
+      "bytes": 3764,
+      "quality": 88,
+      "sha256": "e5812e4fa3218619f695b6fdf48ce9579713bf69f2ebc0e02b83292e2d703191"
     }
   ],
   "fixture": {
