@@ -1,5 +1,9 @@
 // Compact scouting controls and observed results in opponent dossiers.
 export const en = {
+  "Leurs champions": "Their champions",
+  "Nos champions": "Our champions",
+  "{0} · Voir la partie avec ce champion": "{0} · View the game with this champion",
+  "{0} · Voir les {1} parties avec ce champion": "{0} · View the {1} games with this champion",
   "Leurs bans": "Their bans",
   "1 relevé partiel": "1 partial record",
   "{0} relevés partiels": "{0} partial records",
@@ -79,6 +83,10 @@ export const en = {
 };
 
 export const es = {
+  "Leurs champions": "Sus campeones",
+  "Nos champions": "Nuestros campeones",
+  "{0} · Voir la partie avec ce champion": "{0} · Ver la partida con este campeón",
+  "{0} · Voir les {1} parties avec ce champion": "{0} · Ver las {1} partidas con este campeón",
   "Leurs bans": "Sus bloqueos",
   "1 relevé partiel": "1 registro parcial",
   "{0} relevés partiels": "{0} registros parciales",

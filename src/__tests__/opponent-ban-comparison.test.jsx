@@ -1,7 +1,7 @@
 import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
 import { afterEach, expect, it, vi } from "vitest";
-import { OpponentBanComparison } from "../components/opponents/OpponentBanComparison.jsx";
+import { OpponentChampionComparison } from "../components/opponents/OpponentChampionComparison.jsx";
 import { buildOpponentObservations } from "../utils/opponent-observations.js";
 
 vi.mock("../pages/workspace/workspace-shared.jsx", () => ({
@@ -19,7 +19,7 @@ it("shows actual champions from one game and opens only the dated matches where 
   const model = buildOpponentObservations("op", [
     game("later", 23, ["Ashe"], ["Ahri"], "imported"), game("earlier", 14, ["Ahri"], ["Ashe"], "played"),
   ]);
-  await act(async () => { renderer = TestRenderer.create(<OpponentBanComparison model={model} teamId="our-team" />); });
+  await act(async () => { renderer = TestRenderer.create(<OpponentChampionComparison kind="bans" model={model} teamId="our-team" />); });
   const enemy = renderer.root.findByProps({ "data-camp": "enemy" });
   const button = enemy.findByProps({ "aria-label": "Ahri · Voir la partie avec ce ban" });
   await act(async () => button.props.onClick({ currentTarget: null }));
@@ -38,7 +38,7 @@ it("keeps both rankings alongside the selected matches on a wide screen and rest
   const champions = ["Ahri", "Ashe", "Braum", "Ezreal", "Jax", "Zed"];
   const model = buildOpponentObservations("op", champions.map((champion, index) =>
     game("m" + index, 11 + index, ["Jinx"], [champion], "played")));
-  const render = wide => <OpponentBanComparison model={model} wide={wide} pageSize={wide ? 15 : 5} />;
+  const render = wide => <OpponentChampionComparison kind="bans" model={model} wide={wide} pageSize={wide ? 15 : 5} />;
   await act(async () => { renderer = TestRenderer.create(render(true)); });
   const enemy = renderer.root.findByProps({ "data-camp": "enemy" });
   const zed = () => enemy.findByProps({ "aria-label": "Zed · Voir la partie avec ce ban" });

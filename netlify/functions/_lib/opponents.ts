@@ -217,10 +217,14 @@ export async function listOpponents(teamId: string) {
     sql`select m.id, m.opponent_id, m.game_id, m.opponent, m.result, m.created_at,
         m.side, m.raw #> '{info,teams}' as ban_teams,
         left(m.raw->>'nxt5Label', 200) as label, nxt5_match_started_at(m.raw) as played_at,
-        (select jsonb_agg(jsonb_build_object('champion', p.champion, 'role', p.role,
+        lineups.enemy_participants, lineups.ally_champions
+      from matches m cross join lateral (
+        select jsonb_agg(jsonb_build_object('champion', p.champion, 'role', p.role,
             'name', p.summoner_name, 'riotId', p.riot_id, 'puuid', p.raw->>'puuid') order by p.role, p.id)
-          from match_participants p where p.match_id = m.id and p.team_key = 'ENEMY') as enemy_participants
-      from matches m where m.team_id = ${teamId} and m.opponent_id is not null
+            filter (where p.team_key = 'ENEMY') as enemy_participants,
+          jsonb_agg(p.champion order by p.role, p.id) filter (where p.team_key = 'ALLY') as ally_champions
+        from match_participants p where p.match_id = m.id
+      ) lineups where m.team_id = ${teamId} and m.opponent_id is not null
       order by m.created_at desc, m.id desc limit ${OPPONENT_LIMITS.opponentMatches + 1}`,
     sql`select id, name, opponent_id, match_ids, updated_at from match_archives
       where team_id = ${teamId} and opponent_id is not null
@@ -241,6 +245,11 @@ function gameChampion(value: unknown) {
   return /^(none|null|unknown|undefined|0)$/i.test(champion) ? '' : champion;
 }
 
+function playedLineup(values: unknown[]) {
+  const picks = [...new Set(values.map(gameChampion).filter(Boolean))];
+  return { picks, complete: values.length === 5 && new Set(picks.map(champion => champion.toLowerCase())).size === 5 };
+}
+
 function playerName(value: unknown) {
   const name = typeof value === 'string' ? value.trim() : '';
   return name.length <= 32 && !/^(unknown|inconnu|joueur (inconnu|supprimé)|deleted player|null|undefined)$/i.test(name)
@@ -259,11 +268,13 @@ function opponentMatchView(row, teamId: string) {
     const playerKey = puuid ? crypto.createHmac('sha256', secret()).update(JSON.stringify(['opponent-player', teamId, row.opponent_id, puuid])).digest('base64url') : '';
     return [{ name, riotId, playerKey, role: canonicalRole(player.role), champion: gameChampion(player.champion) }];
   });
-  const enemyPicks = [...new Set(participants.map(player => gameChampion(player.champion)).filter(Boolean))];
+  const enemy = playedLineup(participants.map(player => player.champion));
+  const ally = playedLineup(row.ally_champions || []);
   return { id: row.id, opponentId: row.opponent_id, gameId: row.game_id, recordedBans: recordedMatchBans(row.ban_teams, row.side),
     label: row.label?.trim() || row.opponent?.trim() || row.game_id,
     date: new Date(row.played_at ?? row.created_at).toISOString(), dateSource: row.played_at ? 'played' : 'imported',
-    result: row.result, enemyPlayers, enemyPicks, enemyPicksComplete: participants.length === 5 && enemyPicks.length === 5 };
+    result: row.result, enemyPlayers, enemyPicks: enemy.picks, enemyPicksComplete: enemy.complete,
+    allyPicks: ally.picks, allyPicksComplete: ally.complete };
 }
 
 export async function getMatchDraft(teamId: string, matchId: string) {

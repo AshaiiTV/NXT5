@@ -224,7 +224,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
     title: 'Préparer les équipes adversaires',
     path: '/games?view=teams',
     actionLabel: 'Ouvrir les équipes adversaires',
-    summary: 'Dans Parties → Équipes, choisis un adversaire pour comparer ses bans aux nôtres et retrouver les rencontres datées, les profils des joueurs et les drafts liées.',
+    summary: 'Dans Parties → Équipes, choisis un adversaire pour comparer les champions joués et les bans des deux camps et retrouver les rencontres datées, les profils des joueurs et les drafts liées.',
     keywords: ['équipe adverse', 'équipes adversaires', 'fiche adversaire', 'fiches adversaires', 'dossier adversaire', 'rattacher une partie', 'associer un adversaire', 'enregistrer l’adversaire', 'équipe adverse du groupe', 'lien du groupe', 'sans drafter', 'scouting'],
     steps: [
       'Sélectionne ton équipe, puis ouvre Parties → Équipes. Le staff peut ajouter une fiche avec un nom et des notes facultatives.',
@@ -247,7 +247,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Que comptent les fréquences d’une fiche adversaire ?',
         triggers: ['fréquences d’une fiche adversaire', 'champions observés', 'bans des drafts liées', 'viennent les champions d’une fiche adverse'],
-        answer: 'Chaque partie rattachée compte une fois. Les champions joués viennent des participants. Dans Drafts, « Picks non confirmés » indique les picks issus du tableau lorsque la composition jouée est incomplète. Leurs bans et Nos bans comptent les bans identifiés, y compris dans les relevés partiels. Pour chaque camp et chaque partie, la fiche retient la source la plus complète entre le fichier de partie et la draft liée.'
+        answer: 'Chaque partie rattachée compte une fois. Dans Champions, Leurs champions et Nos champions viennent des participants des parties. Dans Drafts, « Picks non confirmés » indique les picks issus du tableau lorsque la composition jouée est incomplète. Leurs bans et Nos bans comptent les bans identifiés, y compris dans les relevés partiels. Pour chaque camp et chaque partie, la fiche retient la source la plus complète entre le fichier de partie et la draft liée.'
       },
       {
         question: 'Comment associer une équipe adverse à un groupe ?',
@@ -262,7 +262,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment parcourir le dossier d’une équipe adverse ?',
         triggers: ['parcourir le dossier', 'onglets fiche adverse', 'résultats contre un adversaire', 'drafts du dossier'],
-        answer: 'Leurs bans et Nos bans montrent les champions bannis par chaque camp. Choisis un champion pour voir les parties correspondantes. Dans Parties, retrouve les rencontres datées, leurs résultats et les cadres de séance. Dans Joueurs, ouvre un profil pour lire ses champions, ses postes et ses parties. Dans Drafts, ouvre la rencontre pour revoir sa draft.'
+        answer: 'Leurs bans et Nos bans montrent les champions bannis par chaque camp. Choisis un champion pour voir les parties correspondantes. Dans Parties, retrouve les rencontres datées, leurs résultats et les cadres de séance. Dans Champions, compare Leurs champions et Nos champions. Choisis un champion pour voir les parties où ce camp l’a joué. Dans Joueurs, ouvre un profil pour lire ses champions, ses postes et ses parties. Dans Drafts, ouvre la rencontre pour revoir sa draft.'
       }
     ]
   },

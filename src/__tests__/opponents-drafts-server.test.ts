@@ -357,7 +357,7 @@ describe('independent opponent affiliation of played matches', () => {
     expect(await get()).toBeUndefined();
   });
 
-  it('lists the canonical known enemy champions of associated matches with explicit completeness and no draft fallback', async () => {
+  it('lists the canonical champions of each camp with independent completeness and no draft fallback', async () => {
     const opponent = await create();
     await call('set-match-opponent', { matchId, opponentId: opponent.id });
     await call('set-match-opponent', { matchId: otherMatchId, opponentId: opponent.id });
@@ -370,13 +370,21 @@ describe('independent opponent affiliation of played matches', () => {
     let listed = (await (await call('list')).json()).opponentMatches;
     expect(listed).toHaveLength(2);
     expect(listed.find(row => row.id === matchId)).toMatchObject({ opponentId: opponent.id, gameId: 'first-match', label: 'Scrim A',
-      date: '2023-11-14T22:13:20.000Z', dateSource: 'played', result: 'Victoire', enemyPicks: ['Kaisa', 'MonkeyKing'], enemyPicksComplete: false });
-    expect(listed.find(row => row.id === otherMatchId)).toMatchObject({ dateSource: 'imported', enemyPicks: [], enemyPicksComplete: false });
+      date: '2023-11-14T22:13:20.000Z', dateSource: 'played', result: 'Victoire', enemyPicks: ['Kaisa', 'MonkeyKing'], enemyPicksComplete: false,
+      allyPicks: ['Ahri'], allyPicksComplete: false });
+    expect(listed.find(row => row.id === otherMatchId)).toMatchObject({ dateSource: 'imported', enemyPicks: [], enemyPicksComplete: false,
+      allyPicks: [], allyPicksComplete: false });
     await db.query("update match_participants set champion=case role when 'MID' then 'Ahri' when 'JUNGLE' then 'Lee Sin' when 'SUPPORT' then 'Braum' else champion end where match_id=$1 and team_key='ENEMY'", [matchId]);
     listed = (await (await call('list')).json()).opponentMatches;
-    expect(listed.find(row => row.id === matchId)).toMatchObject({ enemyPicksComplete: true });
+    expect(listed.find(row => row.id === matchId)).toMatchObject({ enemyPicksComplete: true, allyPicksComplete: false });
     await db.query("update match_participants set champion='MonkeyKing' where match_id=$1 and team_key='ENEMY' and role='SUPPORT'", [matchId]);
-    expect((await (await call('list')).json()).opponentMatches.find(row => row.id === matchId).enemyPicksComplete).toBe(false);
+    for (const [champion, role] of [['Gnar', 'TOP'], ['Xin Zhao', 'JUNGLE'], ['Jinx', 'ADC'], ['Nami', 'SUPPORT']]) {
+      await db.query("insert into match_participants(match_id,team_key,champion,role) values($1,'ALLY',$2,$3)", [matchId, champion, role]);
+    }
+    const getMatch = async () => (await (await call('list')).json()).opponentMatches.find(row => row.id === matchId);
+    expect(await getMatch()).toMatchObject({ enemyPicksComplete: false, allyPicksComplete: true, allyPicks: ['Jinx', 'XinZhao', 'Ahri', 'Nami', 'Gnar'] });
+    await db.query("update match_participants set champion='ahri' where match_id=$1 and team_key='ALLY' and role='SUPPORT'", [matchId]);
+    expect((await getMatch()).allyPicksComplete).toBe(false);
   });
 
   it('only projects named enemy participants of linked team games and scopes private identity keys to the dossier', async () => {

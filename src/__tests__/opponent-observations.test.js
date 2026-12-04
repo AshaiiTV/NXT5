@@ -94,6 +94,43 @@ describe('opponent game observations', () => {
   });
 });
 
+describe('played champions by camp', () => {
+  const allies = ['Wukong', 'Gwen', 'Ahri', 'Ashe', 'Rell'];
+  const allyPicks = ['MonkeyKing', ...allies.slice(1)];
+
+  it('recovers each complete camp from duplicated imports and uses its own game count', () => {
+    const first = { ...game, enemyPicks: ['Jinx'], enemyPicksComplete: false, allyPicks: allies, allyPicksComplete: true };
+    const duplicate = { ...game, id: 'm1-copy' };
+    const second = { ...game, id: 'm2', gameId: 'second', enemyPicks: ['Ashe', ...picks.slice(1)] };
+    for (const rows of [[first, duplicate, second], [duplicate, first, second]]) {
+      const record = model(rows);
+      expect(record.total).toBe(2);
+      expect(record.observations.find(match => match.gameId === game.gameId).playedPicksByCamp).toEqual({ ally: allyPicks, enemy: picks });
+      expect(record.observations.find(match => match.id === 'm2').playedPicksByCamp.ally).toEqual([]);
+      const { enemy, ally } = record.playedPicksByCamp;
+      expect(enemy.coverage).toBe(2);
+      expect(enemy.entries).toContainEqual({ champion: 'Jinx', count: 2, total: 2 });
+      expect(enemy.entries).toContainEqual({ champion: 'Ashe', count: 1, total: 2 });
+      expect(ally.coverage).toBe(1);
+      expect(ally.entries.map(entry => entry.champion)).toEqual([...allyPicks].sort());
+      expect(ally.entries.every(entry => entry.count === 1 && entry.total === 1)).toBe(true);
+    }
+  });
+
+  it('excludes partial, duplicate and unconfirmed lineups without borrowing any draft picks', () => {
+    const first = { ...game, enemyPicksComplete: false, allyPicks: allies, allyPicksComplete: false };
+    const second = { ...game, id: 'm2', gameId: 'second', allyPicks: ['Wukong', 'MonkeyKing', ...allies.slice(2)], allyPicksComplete: true };
+    const third = { ...game, id: 'm3', gameId: 'third', enemyPicks: [], allyPicks: allies.slice(1), allyPicksComplete: true };
+    const foreign = { ...first, opponentId: 'another', gameId: 'foreign', allyPicksComplete: true };
+    const completeDraft = { ...draft, snapshot: { ...draft.snapshot, bluePicks: allyPicks } };
+    const record = model([first, second, third, foreign], [completeDraft]);
+    expect(record.observations.find(match => match.id === first.id)).toMatchObject({ pickSource: 'draft', playedPicksByCamp: { enemy: [], ally: [] } });
+    expect(record.playedPicksByCamp.ally).toEqual({ entries: [], coverage: 0 });
+    expect(record.playedPicksByCamp.enemy.coverage).toBe(1);
+    expect(record.playedPicksByCamp.enemy.entries.every(entry => picks.includes(entry.champion))).toBe(true);
+  });
+});
+
 
 describe('bans by team in an opponent dossier', () => {
   it('includes observed champions even in partial records, keeping complete, skipped and missing camps distinct', () => {
