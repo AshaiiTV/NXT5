@@ -60,6 +60,7 @@ describe("sign-in atmosphere", () => {
     apiFetch.mockResolvedValue({ providers: [] });
     const { root } = await render(<AuthPage mode="login" />);
     const rain = root.findByType(AverseBackdrop);
+    expect(rain.props.horizon).toBe(true);
     expect(rain.findByProps({ "aria-hidden": "true" }).props["data-flowing"]).toBe(false);
     expect(rain.parent.findByType("form")).toBeDefined();
     expect(rain.parent.findByType(AuthGlassScene).findByType("img").props.src).toContain("cinq-lisere-fin");

@@ -227,7 +227,7 @@ describe("physical glass renderer lifecycle", () => {
     expect(frames.size).toBe(1);
   });
 
-  it("recalculates framing and native density through consecutive viewport changes", async () => {
+  it("recalculates framing and samples narrow bevels above native density on small 1× canvases", async () => {
     await start(); warmup();
     const renderer = gpu.renderers[0]; const distance = renderer.camera.position.z;
     size = { width: 300, height: 600 }; windowTarget.devicePixelRatio = 2; resizes[0].update(); flushFrame(80);
@@ -238,6 +238,10 @@ describe("physical glass renderer lifecycle", () => {
     expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(3);
     size = { width: 300, height: 600 }; resizes[0].update(); flushFrame(112);
     expect(renderer.camera.top - renderer.camera.bottom).toBe(narrowHeight); expect(renderer.camera.position.z).toBe(distance);
+    windowTarget.devicePixelRatio = 1; resizes[0].update();
+    expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(1.5);
+    size = { width: 1400, height: 900 }; resizes[0].update();
+    expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(1);
     expect(frames.size).toBe(1);
   });
 

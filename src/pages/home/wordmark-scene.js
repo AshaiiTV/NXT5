@@ -168,7 +168,11 @@ export function createWordmarkScene({ canvas, photographUrl, signal, onReady, on
     camera.top = viewWidth / aspect / 2;
     camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(glassPixelRatio({ width, height, devicePixelRatio: window.devicePixelRatio, maxDimension,
+    // Sample subpixel highlights on the small five even on a 1× display.
+    // Limit the extra work to a megapixel; larger views keep native density.
+    const bevelDensity = five ? Math.min(1.5, Math.sqrt(1_000_000 / (width * height))) : 0;
+    const density = Math.max(window.devicePixelRatio || 1, bevelDensity);
+    renderer.setPixelRatio(glassPixelRatio({ width, height, devicePixelRatio: density, maxDimension,
       maxPixels: Math.min(maxPixels, 32000000) }));
     renderer.setSize(width, height, false);
     schedule();

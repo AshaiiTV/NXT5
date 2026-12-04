@@ -75,6 +75,7 @@ export async function verifySeoArtifacts(outputDir, { config, publicPaths, priva
     if (workspace) {
       const rain = html.match(/<div\b[^>]*\bclass="nxt5-averse-scene"[^>]*>/)?.[0] || "";
       assert.ok(rain.includes('aria-hidden="true"') && rain.includes('data-flowing="false"'), `${file}: decorative rain is present and still before JavaScript`);
+      assert.ok(rain.includes('data-horizon="true"'), `${file}: the photographic horizon is present on first paint`);
       assert.ok(html.includes('role="progressbar"'), `${file}: initial loading progress`);
       assert.ok(html.includes('nxt5-lueur-douce-interface-320.webp') && html.includes('lueur-douce-cinq-lisere-fin-729.webp'), `${file}: initial photographic wordmark and five`);
       assert.ok(html.includes('role="status"') && html.includes('Ouverture de NXT5'), `${file}: initial loading status`);
