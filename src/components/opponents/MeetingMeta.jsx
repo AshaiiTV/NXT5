@@ -12,11 +12,12 @@ export function ReferenceDate({ value, source, withTime = false }) {
 }
 export function ResultBadge({ match }) {
   const result = matchResult(match);
-  return <span className="opponent-result" data-result={result === 1 ? "win" : result === 0 ? "loss" : "unknown"}>{t(result === 1 ? "Victoire" : result === 0 ? "Défaite" : "Résultat inconnu")}</span>;
+  if (result === null) return <span data-result="unknown">—</span>;
+  return <span className="opponent-result" data-result={result === 1 ? "win" : "loss"}>{t(result === 1 ? "Victoire" : "Défaite")}</span>;
 }
 
 export function ResultSelect({ value, onChange }) {
   return <SelectInput label={t("Résultat de notre équipe")} value={value} onChange={onChange}>
-    <option value="all">{t("Nos résultats")}</option><option value="1">{t("Nos victoires")}</option><option value="0">{t("Nos défaites")}</option><option value="null">{t("Résultats inconnus")}</option>
+    <option value="all">{t("Nos résultats")}</option><option value="1">{t("Nos victoires")}</option><option value="0">{t("Nos défaites")}</option>
   </SelectInput>;
 }

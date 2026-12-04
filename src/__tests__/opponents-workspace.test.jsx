@@ -584,7 +584,7 @@ describe("opponent game dossiers", () => {
     expect(actions("preview")).toHaveLength(0); expect(actions("save-draft")).toHaveLength(0);
   });
 
-  it("separates unknown results from losses in the record and game filters", async () => {
+  it("keeps games without a score in the unfiltered history and labels only known results", async () => {
     mockApi({ list: { ...list, opponentMatches: [played,
       { ...played, id: "lost", gameId: "EUW1_43", label: "Partie perdue", result: "Défaite" },
       { ...played, id: "unknown", gameId: "EUW1_44", label: "Partie sans résultat", result: null },
@@ -592,7 +592,7 @@ describe("opponent game dossiers", () => {
     await mount(); await click("OPIF");
     const record = metric("Notre bilan");
     expect(record.findByType("dd").findAllByType("span").map(text)).toEqual(["1 victoire", "1 défaite"]);
-    expect(text(record)).toContain("1 résultat inconnu");
+    expect(text(record)).not.toMatch(/résultats? inconnus?/i);
     const bar = record.findByType("svg");
     expect(bar.props.viewBox).toBe("0 0 3 8");
     expect(bar.findAllByType("rect").map(({ props }) => [props.x ?? 0, props.width])).toEqual([[0, 1], [1, 1], [2, 1]]);
@@ -600,17 +600,19 @@ describe("opponent game dossiers", () => {
     change("Résultat de notre équipe", "0");
     expect(renderedText()).toContain("Partie perdue"); expect(renderedText()).not.toContain("Partie sans résultat");
     expect(renderedText()).not.toContain("Scrim OPIF");
-    change("Résultat de notre équipe", "null");
-    expect(renderedText()).toContain("Partie sans résultat"); expect(renderedText()).not.toContain("Partie perdue");
-    expect(renderer.root.findAllByProps({ "data-result": "loss" })).toHaveLength(0);
-    expect(text(renderer.root.findByProps({ "data-result": "unknown" }))).toBe("Résultat inconnu");
+    expect(renderer.root.findAllByProps({ "data-result": "unknown" })).toHaveLength(0);
+    change("Résultat de notre équipe", "all");
+    expect(renderedText()).toContain("Partie sans résultat"); expect(renderedText()).toContain("Partie perdue");
+    expect(renderedText()).not.toMatch(/résultats? inconnus?/i);
+    expect(renderer.root.findAllByProps({ value: "null" })).toHaveLength(0);
+    expect(text(renderer.root.findByProps({ "data-result": "unknown" }))).toBe("—");
   });
 
   it("leaves the record unavailable when every game result is unknown", async () => {
     mockApi({ list: { ...list, opponentMatches: [{ ...played, result: "" }] } }); await mount(); await click("OPIF");
     const record = metric("Notre bilan");
     expect(record.findByType("dd").children).toContain("—");
-    expect(text(record)).toContain("1 résultat inconnu");
+    expect(text(record)).not.toMatch(/résultats? inconnus?/i);
     expect(record.findAllByType("rect").map(({ props }) => props.width)).toEqual([0, 0, 1]);
     expect(renderer.root.findAllByProps({ "data-result": "win" })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ "data-result": "loss" })).toHaveLength(0);

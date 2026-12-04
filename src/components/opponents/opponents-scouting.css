@@ -37,7 +37,6 @@
 .opponent-record-wins { fill: var(--nxt5-success); }
 .opponent-record-losses { fill: var(--nxt5-danger); }
 .opponent-record-unknown { fill: var(--nxt5-muted); }
-.opponent-record small { color: var(--nxt5-muted); font-size: 14px; font-weight: 400; }
 .opponent-wins { color: var(--nxt5-success); }
 .opponent-losses { color: var(--nxt5-danger); }
 

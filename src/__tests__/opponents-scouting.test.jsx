@@ -98,6 +98,7 @@ describe("opponent scouting shortcuts", () => {
       await selectTab("Parties");
       expect(matchIds()).toHaveLength(15);
       expect(campSection("Leurs champions")).toBeUndefined();
+      expect(button("Résultats inconnus")).toBeUndefined();
       await click("Victoires");
       expect(matchIds()).toHaveLength(12);
       width = 740;

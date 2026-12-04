@@ -96,7 +96,7 @@ function HistoryLineup({ champions, label, id }) {
   </span>;
 }
 
-const resultFilters = [["all", "Tous"], ["1", "Victoires"], ["0", "Défaites"], ["null", "Résultats inconnus"]];
+const resultFilters = [["all", "Tous"], ["1", "Victoires"], ["0", "Défaites"]];
 
 function MatchHistory({ opponentName, observations, memberships, onOpenGroup, championFilter, onClearChampion, headingRef, wide, pageSize }) {
   const listId = useId();
@@ -278,7 +278,6 @@ function OpponentRecord({ results }) {
         <span className="opponent-wins">{t(results.wins > 1 ? "{0} victoires" : "{0} victoire", [results.wins])}</span>
         <span className="opponent-losses">{t(results.losses > 1 ? "{0} défaites" : "{0} défaite", [results.losses])}</span>
       </> : "—"}
-      {results.unknown > 0 && <small>{t(results.unknown === 1 ? "1 résultat inconnu" : "{0} résultats inconnus", [results.unknown])}</small>}
       <svg className="opponent-record-bar" aria-hidden="true" focusable="false" viewBox={`0 0 ${results.games} 8`} preserveAspectRatio="none">
         <rect className="opponent-record-wins" width={results.wins} height="8" />
         <rect className="opponent-record-losses" x={results.wins} width={results.losses} height="8" />
