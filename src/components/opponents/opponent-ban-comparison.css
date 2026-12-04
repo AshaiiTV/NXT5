@@ -66,3 +66,20 @@
   box-shadow: inset 3px 0 var(--ban-accent);
   padding-inline-start: 8px;
 }
+
+.opponent-ranking-order { margin-bottom: 12px; grid-column: 1 / -1; }
+.opponent-ban-reading[data-split][data-kind="played"] { row-gap: 0; }
+.opponent-ban-comparison[data-grouped] { row-gap: 0; }
+.opponent-ban-comparison[data-grouped] > .opponent-ban-camp {
+  display: grid;
+  grid-row: span var(--opponent-position-rows);
+  grid-template-rows: subgrid;
+  align-items: start;
+}
+.opponent-champion-position { min-width: 0; padding-block: 12px 4px; }
+.opponent-champion-position h4 {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 4px;
+  color: var(--nxt5-text-secondary); font-size: 14px; font-weight: 700;
+}
+.opponent-champion-position h4 > span { display: inline-flex; flex: none; }
+.opponent-position-empty { color: var(--nxt5-muted); }

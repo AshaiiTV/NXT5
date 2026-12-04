@@ -1,5 +1,8 @@
 // Compact scouting controls and observed results in opponent dossiers.
 export const en = {
+  "Par poste": "By position",
+  "Par fréquence": "By frequency",
+  "Poste non renseigné": "Unspecified position",
   "Leurs champions": "Their champions",
   "Nos champions": "Our champions",
   "{0} · Voir la partie avec ce champion": "{0} · View the game with this champion",
@@ -83,6 +86,9 @@ export const en = {
 };
 
 export const es = {
+  "Par poste": "Por posición",
+  "Par fréquence": "Por frecuencia",
+  "Poste non renseigné": "Posición sin registrar",
   "Leurs champions": "Sus campeones",
   "Nos champions": "Nuestros campeones",
   "{0} · Voir la partie avec ce champion": "{0} · Ver la partida con este campeón",

@@ -1,5 +1,8 @@
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronRight, X } from "lucide-react";
+import { ROLES } from "../../../shared/roles.js";
+import { RoleIcon } from "../brand/BrandAssets.jsx";
+import { roleLabel } from "../../pages/workspace/shell-shared.jsx";
 import { t } from "../../i18n/translate.js";
 import { useLanguage } from "../../i18n/useLanguage.js";
 import { ChampionPortrait, championDisplayName } from "../../pages/workspace/workspace-shared.jsx";
@@ -21,25 +24,23 @@ const comparisonText = {
   },
 };
 
-function CampRanking({ camp, labels, entries, documented, partial, emptyMessage, total, pageSize, activeChampion, onChoose }) {
-  const titleId = useId();
+const laneOrder = [...ROLES, "unknown"];
+const positionName = role => role === "unknown" ? t("Poste non renseigné") : t(roleLabel(role));
+
+function RankingList({ camp, role, labels, entries, pageSize, choice, onChoose, describedBy }) {
   const [rankingIndex, setRankingIndex] = useState(0);
   const pageCount = Math.max(1, Math.ceil(entries.length / pageSize));
   const page = Math.min(Math.floor(rankingIndex / pageSize) + 1, pageCount);
   const start = (page - 1) * pageSize;
-  return <section className="opponent-ban-camp" data-camp={camp} aria-labelledby={titleId}>
-    <h3 id={titleId}>{t(labels[camp])}</h3>
-    {documented > 0 && <p className="opponent-ban-coverage">
-      {t(total === 1 ? "{0}/1 partie documentée" : "{0}/{1} parties documentées", [documented, total])}
-      {partial > 0 && <span> · {t(partial === 1 ? "1 relevé partiel" : "{0} relevés partiels", [partial])}</span>}
-    </p>}
-    {entries.length ? <ol className="opponent-ban-ranking" start={start + 1}>
+  return <>
+    <ol className="opponent-ban-ranking" start={start + 1}>
       {entries.slice(start, start + pageSize).map(({ champion, count }, index) => {
         const name = championDisplayName(champion);
-        return <li key={champion}><button type="button" aria-describedby={titleId} aria-current={champion === activeChampion ? "true" : undefined}
+        const active = choice?.camp === camp && choice.champion === champion && choice.role === role;
+        return <li key={champion}><button type="button" aria-describedby={describedBy} aria-current={active ? "true" : undefined}
           onClick={(event) => {
             setRankingIndex(start + index);
-            onChoose(camp, champion, event.currentTarget);
+            onChoose({ camp, champion, role }, event.currentTarget);
           }}
           aria-label={t(count === 1 ? labels.oneMatch : labels.manyMatches, [name, count])}>
           <span className="opponent-ban-portrait" aria-hidden="true"><ChampionPortrait champion={champion} /></span>
@@ -47,8 +48,32 @@ function CampRanking({ camp, labels, entries, documented, partial, emptyMessage,
           <ChevronRight className="opponent-ban-open" size={14} aria-hidden="true" />
         </button></li>;
       })}
-    </ol> : <p className="opponent-ban-empty">{t(emptyMessage)}</p>}
+    </ol>
     <HistoryPagination page={page} pageCount={pageCount} onPageChange={next => setRankingIndex((next - 1) * pageSize)} />
+  </>;
+}
+
+function CampRanking({ camp, labels, summary, roles, documented, emptyMessage, total, pageSize, choice, onChoose }) {
+  const titleId = useId();
+  const { entries, partial } = summary;
+  const listProps = { camp, labels, pageSize, choice, onChoose };
+  return <section className="opponent-ban-camp" data-camp={camp} aria-labelledby={titleId}>
+    <div>
+      <h3 id={titleId}>{t(labels[camp])}</h3>
+      {documented > 0 && <p className="opponent-ban-coverage">
+        {t(total === 1 ? "{0}/1 partie documentée" : "{0}/{1} parties documentées", [documented, total])}
+        {partial > 0 && <span> · {t(partial === 1 ? "1 relevé partiel" : "{0} relevés partiels", [partial])}</span>}
+      </p>}
+      {!entries.length && <p className="opponent-ban-empty">{t(emptyMessage)}</p>}
+    </div>
+    {roles ? roles.map(role => {
+      const group = summary.byRole[role];
+      const roleId = `${titleId}-${role}`;
+      return <section key={role} className="opponent-champion-position" data-role={role} aria-labelledby={roleId}>
+        <h4 id={roleId}>{role !== "unknown" && <span aria-hidden="true"><RoleIcon role={role} lightweight className="h-4 w-4" /></span>}{positionName(role)}</h4>
+        {group.length ? <RankingList {...listProps} role={role} entries={group} describedBy={`${titleId} ${roleId}`} /> : <span className="opponent-position-empty">—</span>}
+      </section>;
+    }) : entries.length > 0 && <RankingList {...listProps} entries={entries} describedBy={titleId} />}
   </section>;
 }
 
@@ -62,7 +87,7 @@ function ChampionMatches({ labels, choice, matches, filterResults, wide, pageSiz
   return <section className="opponent-ban-matches">
     {!wide && <Button type="button" icon={ArrowLeft} variant="ghost" onClick={onBack}>{t(labels.back)}</Button>}
     <div className="flex items-center justify-between gap-3">
-      <h3 ref={headingRef} tabIndex={-1}>{t(labels[choice.camp])} · {championDisplayName(choice.champion)}</h3>
+      <h3 ref={headingRef} tabIndex={-1}>{t(labels[choice.camp])} · {championDisplayName(choice.champion)}{choice.role && ` · ${positionName(choice.role)}`}</h3>
       {wide && <button type="button" className="ig-icon-button" aria-label={t("Fermer")} title={t("Fermer")} onClick={onBack}>
         <X size={16} aria-hidden="true" />
       </button>}
@@ -86,6 +111,10 @@ export function OpponentChampionComparison({ kind, model, teamId, memberships, o
   useLanguage();
   const labels = comparisonText[kind];
   const [choice, setChoice] = useState(null);
+  const [order, setOrder] = useState("role");
+  const played = kind === "played";
+  const roles = played ? laneOrder.filter(role => model.playedPicksByCamp.enemy.byRole[role].length || model.playedPicksByCamp.ally.byRole[role].length) : [];
+  const groupedRoles = played && order === "role" ? roles : null;
   const headerRef = useRef(null);
   const returnTarget = useRef(null);
   const comparisonRef = useRef(null);
@@ -96,28 +125,37 @@ export function OpponentChampionComparison({ kind, model, teamId, memberships, o
     target?.scrollIntoView?.({ block: "nearest" });
     if (!choice) returnTarget.current = null;
   }, [choice]);
-  function choose(camp, champion, button) {
+  function choose(selection, button) {
     returnTarget.current = button;
-    setChoice({ camp, champion });
+    setChoice(selection);
   }
   const matches = choice && model.observations.filter(match => {
-    const champions = kind === "played" ? match.playedPicksByCamp[choice.camp] : match.banRecords[choice.camp]?.selected;
+    if (choice.role) return match.playedRolesByCamp[choice.camp][choice.champion] === choice.role;
+    const champions = played ? match.playedPicksByCamp[choice.camp] : match.banRecords[choice.camp]?.selected;
     return champions?.includes(choice.champion);
   });
   return <div className="opponent-ban-reading" data-kind={kind} data-wide={wide || undefined} data-split={wide && choice ? true : undefined}>
-    <div ref={comparisonRef} tabIndex={-1} className="opponent-ban-comparison" hidden={Boolean(choice) && !wide}>
+    {roles.some(role => role !== "unknown") && (wide || !choice) && <div className="opponent-result-filters opponent-ranking-order" role="group" aria-label={t("Trier les champions")}>
+      {[["role", "Par poste"], ["frequency", "Par fréquence"]].map(([value, label]) =>
+        <button key={value} type="button" aria-pressed={order === value} onClick={() => {
+          if (order === value) return;
+          returnTarget.current = null;
+          setChoice(null);
+          setOrder(value);
+        }}>{t(label)}</button>)}
+    </div>}
+    <div data-grouped={groupedRoles?.length ? true : undefined} style={groupedRoles?.length ? { "--opponent-position-rows": groupedRoles.length + 1 } : undefined} ref={comparisonRef} tabIndex={-1} className="opponent-ban-comparison" hidden={Boolean(choice) && !wide}>
       {["enemy", "ally"].map(camp => {
-        const played = kind === "played";
         const summary = played ? model.playedPicksByCamp[camp] : model.banComparison[camp];
         const documented = played ? summary.coverage : summary.complete + summary.partial;
         const emptyMessage = played ? "Aucune composition confirmée."
           : !documented ? "Bans non renseignés." : summary.partial ? "Aucun champion banni identifié." : "Aucun ban utilisé.";
-        return <CampRanking key={camp} camp={camp} labels={labels} entries={summary.entries}
-          documented={documented} partial={summary.partial} emptyMessage={emptyMessage} total={model.total}
-          pageSize={pageSize} activeChampion={choice?.camp === camp ? choice.champion : undefined} onChoose={choose} />;
+        return <CampRanking key={camp} camp={camp} labels={labels} summary={summary} roles={groupedRoles}
+          documented={documented} emptyMessage={emptyMessage} total={model.total}
+          pageSize={pageSize} choice={choice} onChoose={choose} />;
       })}
     </div>
-    {choice && <ChampionMatches labels={labels} filterResults={kind === "played"} key={choice.camp + choice.champion} choice={choice} wide={wide} pageSize={pageSize} teamId={teamId} memberships={memberships} onOpenGroup={onOpenGroup} headingRef={headerRef} onBack={() => setChoice(null)}
+    {choice && <ChampionMatches labels={labels} filterResults={played} key={[choice.camp, choice.champion, choice.role].join("-")} choice={choice} wide={wide} pageSize={pageSize} teamId={teamId} memberships={memberships} onOpenGroup={onOpenGroup} headingRef={headerRef} onBack={() => setChoice(null)}
       matches={matches} />}
   </div>;
 }

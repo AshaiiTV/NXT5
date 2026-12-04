@@ -117,6 +117,36 @@ describe('played champions by camp', () => {
     }
   });
 
+  it('ranks each role in its own camp, retaining flex champions and missing roles', () => {
+    const first = { ...game, allyPicks: allies, allyPicksComplete: true,
+      playedRolesByCamp: { enemy: { Jinx: 'BOTTOM', Orianna: 'MIDDLE', Gnar: 'TOP' }, ally: { Wukong: 'jungle' } } };
+    const second = { ...game, id: 'm2', gameId: 'two', enemyPlayers: [{ champion: 'Jinx', role: 'MID' }] };
+    const third = { ...game, id: 'm3', gameId: 'three', playedRolesByCamp: { enemy: { Jinx: 'ADC', Viego: 'JGL' } } };
+    const record = model([first, second, third]);
+    const enemy = record.playedPicksByCamp.enemy.byRole;
+    expect(Object.keys(enemy)).toEqual(['TOP', 'JGL', 'MID', 'ADC', 'SUP', 'unknown']);
+    expect(enemy.ADC).toEqual([{ champion: 'Jinx', count: 2, total: 3 }]);
+    expect(enemy.MID).toEqual([{ champion: 'Jinx', count: 1, total: 3 }, { champion: 'Orianna', count: 1, total: 3 }]);
+    expect(enemy.unknown[0]).toEqual({ champion: 'Nami', count: 3, total: 3 });
+    expect(record.playedPicksByCamp.ally.byRole.JGL).toEqual([{ champion: 'MonkeyKing', count: 1, total: 1 }]);
+    expect(record.observations.find(match => match.id === 'm2').playedRolesByCamp).toEqual({
+      enemy: { Gnar: 'unknown', Viego: 'unknown', Orianna: 'unknown', Jinx: 'MID', Nami: 'unknown' }, ally: {},
+    });
+  });
+
+  it('recovers roles on duplicate imports once and leaves contradictory positions unassigned', () => {
+    const first = { ...game, playedRolesByCamp: { enemy: { Jinx: 'BOT', Viego: 'SUB' } } };
+    const second = { ...game, id: 'copy', playedRolesByCamp: { enemy: { jinx: 'SUP', Viego: 'JUNGLE' } } };
+    const otherLineup = { ...game, id: 'different', enemyPicks: ['Ahri', ...picks.slice(1)], playedRolesByCamp: { enemy: { Nami: 'ADC' } } };
+    const partial = { ...game, id: 'partial', enemyPicksComplete: false, playedRolesByCamp: { enemy: { Nami: 'SUP' } } };
+    for (const rows of [[first, second, partial, otherLineup], [second, first, partial, otherLineup]]) {
+      const record = model(rows);
+      expect(record.observations).toHaveLength(1);
+      expect(record.observations[0].playedRolesByCamp.enemy).toMatchObject({ Jinx: 'unknown', Viego: 'JGL', Nami: 'unknown' });
+      expect(record.playedPicksByCamp.enemy.byRole.JGL).toEqual([{ champion: 'Viego', count: 1, total: 1 }]);
+    }
+  });
+
   it('excludes partial, duplicate and unconfirmed lineups without borrowing any draft picks', () => {
     const first = { ...game, enemyPicksComplete: false, allyPicks: allies, allyPicksComplete: false };
     const second = { ...game, id: 'm2', gameId: 'second', allyPicks: ['Wukong', 'MonkeyKing', ...allies.slice(2)], allyPicksComplete: true };
@@ -125,7 +155,7 @@ describe('played champions by camp', () => {
     const completeDraft = { ...draft, snapshot: { ...draft.snapshot, bluePicks: allyPicks } };
     const record = model([first, second, third, foreign], [completeDraft]);
     expect(record.observations.find(match => match.id === first.id)).toMatchObject({ pickSource: 'draft', playedPicksByCamp: { enemy: [], ally: [] } });
-    expect(record.playedPicksByCamp.ally).toEqual({ entries: [], coverage: 0 });
+    expect(record.playedPicksByCamp.ally).toEqual({ entries: [], coverage: 0, byRole: { TOP: [], JGL: [], MID: [], ADC: [], SUP: [], unknown: [] } });
     expect(record.playedPicksByCamp.enemy.coverage).toBe(1);
     expect(record.playedPicksByCamp.enemy.entries.every(entry => picks.includes(entry.champion))).toBe(true);
   });

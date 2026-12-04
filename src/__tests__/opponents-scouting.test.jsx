@@ -239,6 +239,38 @@ describe("opponent scouting shortcuts", () => {
     expect(matchIds()).toEqual(["unknown-allies", "our-jinx", "enemy-jinx"]);
   });
 
+  it("separates a flex champion by played position and can show its overall frequency", async () => {
+    const enemy = { Gnar: "TOP", Viego: "JGL", Orianna: "MID", Jinx: "ADC", Nami: "SUP" };
+    const matches = [
+      game("top-one", "aegis", "2026-10-01", { playedRolesByCamp: { enemy } }),
+      game("top-two", "aegis", "2026-10-02", { playedRolesByCamp: { enemy } }),
+      game("mid", "aegis", "2026-10-03", { playedRolesByCamp: { enemy: { ...enemy, Gnar: "MID", Orianna: "TOP" } } }),
+      game("allies", "aegis", "2026-10-04", { enemyPicks: otherPicks, allyPicks: picks, allyPicksComplete: true,
+        playedRolesByCamp: { ally: enemy } }),
+    ];
+    await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" });
+    await selectTab("Champions");
+    expect(button("Par poste").props["aria-pressed"]).toBe(true);
+    const opponents = campSection("Leurs champions");
+    expect(opponents.findAllByType("h4").map(content)).toEqual(["Top", "Jungle", "Mid", "ADC", "Support", "Poste non renseigné"]);
+    const top = opponents.findByProps({ "data-role": "TOP" });
+    expect(top.findAllByType("strong").map(content)).toEqual(["Gnar", "Orianna"]);
+    const mid = opponents.findByProps({ "data-role": "MID" });
+    await act(async () => mid.findAllByType("button").find(b => b.props["aria-label"].startsWith("Gnar ·")).props.onClick({ currentTarget: null }));
+    expect(matchIds()).toEqual(["mid"]);
+    expect(renderer.root.findAllByType("h3").some(h => content(h) === "Leurs champions · Gnar · Mid")).toBe(true);
+    await click("Retour aux champions");
+    await click("Par fréquence");
+    expect(button("Par fréquence").props["aria-pressed"]).toBe(true);
+    expect(campSection("Leurs champions").findAllByType("h4")).toHaveLength(0);
+    await selectPlayed("Leurs champions", "Gnar", 3);
+    expect(matchIds()).toEqual(["mid", "top-two", "top-one"]);
+    await click("Retour aux champions");
+    await click("Par poste");
+    await selectPlayed("Nos champions", "Gnar");
+    expect(matchIds()).toEqual(["allies"]);
+  });
+
   it("lists repeated and one-off played champions with their correct denominator", async () => {
     const partialRepeat = ["Ornn", "Viego", "Ahri", "Jinx", "Nami"];
     await mount(collection({ opponentMatches: [
@@ -371,7 +403,7 @@ describe("opponent scouting shortcuts", () => {
     await selectPlayed("Leurs champions", "Jinx", 16);
     change("Résultat de notre équipe", "1");
     const detail = renderer.root.findAllByType("section").find(node => node.findAllByType("h3").some(
-      heading => content(heading) === "Leurs champions · Jinx") && node.findAllByType("a").length);
+      heading => content(heading) === "Leurs champions · Jinx · Poste non renseigné") && node.findAllByType("a").length);
     const nextPage = () => detail.findAllByType("button").find(node => node.props["aria-label"] === "Page suivante");
     const wins = matchIds();
     expect(wins).toHaveLength(5);

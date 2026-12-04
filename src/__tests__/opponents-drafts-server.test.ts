@@ -371,19 +371,26 @@ describe('independent opponent affiliation of played matches', () => {
     expect(listed).toHaveLength(2);
     expect(listed.find(row => row.id === matchId)).toMatchObject({ opponentId: opponent.id, gameId: 'first-match', label: 'Scrim A',
       date: '2023-11-14T22:13:20.000Z', dateSource: 'played', result: 'Victoire', enemyPicks: ['Kaisa', 'MonkeyKing'], enemyPicksComplete: false,
-      allyPicks: ['Ahri'], allyPicksComplete: false });
+      allyPicks: ['Ahri'], allyPicksComplete: false, playedRolesByCamp: { enemy: {}, ally: {} } });
     expect(listed.find(row => row.id === otherMatchId)).toMatchObject({ dateSource: 'imported', enemyPicks: [], enemyPicksComplete: false,
       allyPicks: [], allyPicksComplete: false });
     await db.query("update match_participants set champion=case role when 'MID' then 'Ahri' when 'JUNGLE' then 'Lee Sin' when 'SUPPORT' then 'Braum' else champion end where match_id=$1 and team_key='ENEMY'", [matchId]);
     listed = (await (await call('list')).json()).opponentMatches;
-    expect(listed.find(row => row.id === matchId)).toMatchObject({ enemyPicksComplete: true, allyPicksComplete: false });
+    expect(listed.find(row => row.id === matchId)).toMatchObject({ enemyPicksComplete: true, allyPicksComplete: false, enemyPlayers: [],
+      playedRolesByCamp: { enemy: { Kaisa: 'ADC', MonkeyKing: 'TOP', Ahri: 'MID', LeeSin: 'JGL', Braum: 'SUP' }, ally: {} } });
     await db.query("update match_participants set champion='MonkeyKing' where match_id=$1 and team_key='ENEMY' and role='SUPPORT'", [matchId]);
     for (const [champion, role] of [['Gnar', 'TOP'], ['Xin Zhao', 'JUNGLE'], ['Jinx', 'ADC'], ['Nami', 'SUPPORT']]) {
       await db.query("insert into match_participants(match_id,team_key,champion,role) values($1,'ALLY',$2,$3)", [matchId, champion, role]);
     }
     const getMatch = async () => (await (await call('list')).json()).opponentMatches.find(row => row.id === matchId);
     expect(await getMatch()).toMatchObject({ enemyPicksComplete: false, allyPicksComplete: true, allyPicks: ['Jinx', 'XinZhao', 'Ahri', 'Nami', 'Gnar'] });
-    await db.query("update match_participants set champion='ahri' where match_id=$1 and team_key='ALLY' and role='SUPPORT'", [matchId]);
+    await db.query(`update match_participants set role=null, raw='{"participant":{"individualPosition":"UTILITY"}}' where match_id=$1 and champion='Nami'`, [matchId]);
+    await db.query(`update match_participants set role=null, raw='{"lane":"BOTTOM"}' where match_id=$1 and champion='Gnar'`, [matchId]);
+    expect((await getMatch()).playedRolesByCamp).toEqual({ enemy: {}, ally: { Gnar: 'unknown', XinZhao: 'JGL', Jinx: 'ADC', Nami: 'SUP', Ahri: 'MID' } });
+    await db.query(`update match_participants set role=null, raw='{"participant":{"timeline":{"lane":"BOTTOM","role":"DUO_SUPPORT"}}}' where match_id=$1 and champion='Nami'`, [matchId]);
+    await db.query(`update match_participants set role=null, raw='{"role":"DUO_CARRY","lane":"BOT"}' where match_id=$1 and champion='Jinx'`, [matchId]);
+    expect((await getMatch()).playedRolesByCamp.ally).toMatchObject({ Gnar: 'unknown', Nami: 'SUP', Jinx: 'ADC' });
+    await db.query("update match_participants set champion='ahri' where match_id=$1 and team_key='ALLY' and champion='Nami'", [matchId]);
     expect((await getMatch()).allyPicksComplete).toBe(false);
   });
 
