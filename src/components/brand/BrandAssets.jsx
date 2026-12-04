@@ -1,4 +1,4 @@
-import { BRAND_WORDMARK_PNG } from "../../../shared/brand-assets.js";
+import { BRAND_FIVE_WEBP, BRAND_WORDMARK_PNG } from "../../../shared/brand-assets.js";
 import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
 import React, { useEffect, useState } from "react";
@@ -20,9 +20,7 @@ export function ResponsiveImage({ src, sources = [], alt, className = "", fetchP
 
 const LOGO = { src: "/assets/brand/prisme/nxt5-lueur-douce-source.png", srcSet: "/assets/brand/prisme/nxt5-lueur-douce-640.webp 640w, /assets/brand/prisme/nxt5-lueur-douce-320.webp 320w", width: "1600", height: "600" };
 const COMPACT_LOGO = { src: BRAND_WORDMARK_PNG, srcSet: "/assets/brand/prisme/nxt5-lueur-douce-interface-320.webp 320w, /assets/brand/prisme/nxt5-lueur-douce-interface-640.webp 640w" };
-// The symbol is displayed between 32 and 112 CSS px: let the browser pick the
-// smallest existing PNG export instead of always downloading the 512 px one.
-const ICON = { src: "/assets/brand/prisme/lueur-douce-icon-512.png", srcSet: "/assets/brand/prisme/lueur-douce-icon-64.png 64w, /assets/brand/prisme/lueur-douce-icon-128.png 128w, /assets/brand/prisme/lueur-douce-icon-256.png 256w, /assets/brand/prisme/lueur-douce-icon-512.png 512w", width: "512", height: "512" };
+const FIVE = { src: BRAND_FIVE_WEBP, srcSet: `${BRAND_FIVE_WEBP} 256w, /assets/brand/prisme/lueur-douce-cinq-lisere-fin-512.webp 512w`, width: "256", height: "256" };
 
 export function BrandLogo({ compact = false, className = "" }) {
   useLanguage();
@@ -67,7 +65,7 @@ export function MonolithePicture({ sizes, loading = "lazy", className }) {
 
 export function BrandIcon({ className = "h-12 w-12", loading = "lazy", alt = "NXT5", sizes = "56px" }) {
   useLanguage();
-  return <ResponsiveImage src={ICON.src} srcSet={ICON.srcSet} sizes={sizes} alt={alt} width={ICON.width} height={ICON.height} loading={loading} decoding="async" className={cx("object-contain", className)} />;
+  return <ResponsiveImage src={FIVE.src} srcSet={FIVE.srcSet} sizes={sizes} alt={alt} width={FIVE.width} height={FIVE.height} loading={loading} decoding="async" className={cx("object-contain", className)} />;
 }
 
 export function TeamAvatar({ team, className = "h-12 w-12", sizes }) {

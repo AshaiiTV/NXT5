@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_DATA } from "../app/constants.jsx";
 import { BeginnerCompass } from "../components/layout/AppChrome.jsx";
 import { getOnboardingSteps } from "../utils/onboarding.js";
+import AverseBackdrop from "../components/brand/AverseBackdrop.jsx";
+import GlassScene from "../components/brand/GlassScene.jsx";
 import HomeWorkspace from "../pages/workspace/HomeWorkspace.jsx";
 
 const NOW = new Date("2026-10-07T12:00:00Z");
@@ -88,6 +90,14 @@ async function render(props, options) {
 }
 
 describe("adaptive team home", () => {
+  it("places the rain behind the team identity and the five", async () => {
+    const props = fixture();
+    const { root } = await render(props);
+    const scene = root.findByType(AverseBackdrop).parent;
+    expect(text(scene)).toContain(props.currentTeam.name);
+    expect(scene.findByType(GlassScene).findByType("img").props.src).toContain("cinq-lisere-fin");
+  });
+
   it.each(["totals", "pagination"])("uses the server's historical total from %s when only the latest page is loaded", async (source) => {
     const props = fixture({ matches: [match()] });
     props.data.historyComplete = false;

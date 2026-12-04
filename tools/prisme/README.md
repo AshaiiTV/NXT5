@@ -12,6 +12,8 @@ Les deux masters transparents sont suivis dans le dépôt.
 
 Depuis la racine du dépôt, exécuter `node tools/prisme/build-assets.mjs` avec les dépendances du projet installées. La commande produit les signatures transparentes en WebP, les SVG autonomes et leurs variantes monochromes, les images fixes du 5 en 729:665, les icônes du site et les fichiers PNG, ICO et ICNS de l’Importer. La signature compacte renforce les reflets présents sur les arêtes. Le favicon et l’icône masquable utilisent le 5 détouré. La tuile masquable laisse la marge que les systèmes réservent à leur découpe.
 
+Pour reconstruire uniquement le 5 isolé à liseré fin, lancer `node tools/prisme/build-assets.mjs --five-only`. Cette commande écrit les deux WebP carrés (256 et 512 px) et les trois affiches du site (729, 1 458 et 2 187 px) sous le préfixe `lueur-douce-cinq-lisere-fin-`. Les affiches gardent le même cadre que la texture Three.js.
+
 Le fichier `decoupe-source.svg` contient les contours ajustables dans le repère de la photographie. Pour repartir des deux originaux, utiliser Pillow, NumPy et OpenCV avec la commande ci-dessous.
 
 ```sh

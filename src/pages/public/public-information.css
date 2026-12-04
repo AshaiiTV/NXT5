@@ -83,7 +83,7 @@
 }
 .nxt5-footer-cookies { padding: 0; border: 0; background: none; text-align: start; cursor: pointer; }
 .nxt5-back-to-top { font-size: var(--nxt5-font-small); font-weight: 600; }
-.nxt5-footer :is(a, summary, button):hover, .nxt5-back-to-top:hover {
+.nxt5-footer :where(.nxt5-footer-main, .nxt5-footer-bottom) :is(a, summary, button):hover, .nxt5-back-to-top:hover {
   color: var(--nxt5-accent);
   text-decoration: underline;
   text-underline-offset: 4px;

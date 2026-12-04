@@ -6,6 +6,7 @@ import { ArrowRight, CalendarDays, FileText, Swords, Target, Upload, Users } fro
 import { BeginnerCompass } from "../../components/layout/AppChrome.jsx";
 import { Badge, Button, PageHeader } from "../../components/ui/Core.jsx";
 import { RoleIcon, TeamAvatar } from "../../components/brand/BrandAssets.jsx";
+import AverseBackdrop from "../../components/brand/AverseBackdrop.jsx";
 import GlassScene from "../../components/brand/GlassScene.jsx";
 import SessionCountdown from "../../components/home/SessionCountdown.jsx";
 import { ROLES } from "../../../shared/roles.js";
@@ -182,6 +183,7 @@ export default function HomeWorkspace({ data = {}, currentTeam, currentMember, u
 
   return <div className="nxt5-home" data-home-state={focus.kind}>
     <div className="nxt5-home-hero">
+      <AverseBackdrop />
       <div className="nxt5-home-identity">
         <div className="nxt5-home-team-brand">
           <span className="nxt5-home-team-mark" aria-hidden="true"><TeamAvatar team={currentTeam} className="nxt5-home-team-image" /></span>
@@ -199,7 +201,6 @@ export default function HomeWorkspace({ data = {}, currentTeam, currentMember, u
         </section>}
       </div>
       <div className="nxt5-home-hero-art" aria-hidden="true">
-        <span className="nxt5-home-hero-orbit" />
         <GlassScene className="nxt5-home-glass-scene" />
         <div className="nxt5-home-hero-roles">{ROLES.map(role => <span key={role}><RoleIcon role={role} className="nxt5-home-hero-role-icon" /><span>{role}</span></span>)}</div>
       </div>

@@ -87,6 +87,11 @@ describe("SEO checks against generated HTML artifacts", () => {
     await expect(verify()).rejects.toThrow(message);
   });
 
+  it("rejects a private shell that waits for JavaScript to show its rain", async () => {
+    await mutate(WORKSPACE_SHELL, html => html.replace('class="nxt5-averse-scene"', 'class="missing"'));
+    await expect(verify()).rejects.toThrow("decorative rain is present and still before JavaScript");
+  });
+
   it("rejects a blank workspace or a workspace screen served to signed-out public visitors", async () => {
     await mutate(WORKSPACE_SHELL, html => html.replace('data-phase="app"', 'data-phase="missing"'));
     await expect(verify()).rejects.toThrow("workspace opening screen");

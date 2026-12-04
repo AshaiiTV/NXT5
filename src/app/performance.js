@@ -1,6 +1,6 @@
 export const PERFORMANCE_MODE_STORAGE_KEY = "nxt5-performance-mode";
 
-function storedPerformanceMode() {
+export function storedPerformanceMode() {
   try {
     const value = window.localStorage?.getItem(PERFORMANCE_MODE_STORAGE_KEY);
     return value === "low" || value === "full" ? value : "";

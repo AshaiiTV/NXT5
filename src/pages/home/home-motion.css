@@ -52,22 +52,113 @@
 .hm-skip:focus {
   transform: none;
 }
+/* One shoreline runs from the invitation into the footer navigation. */
 .hm-page > .nxt5-footer {
   --footer-gutter: var(--hm-gutter);
-  --footer-measure: calc(1720px - 2 * var(--footer-gutter));
+  --footer-measure: calc(1520px - 2 * var(--footer-gutter));
 }
-.hm-page > .nxt5-footer::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: auto 0 0;
-  height: 4rem;
-  background: url("/assets/brand/prisme/monolithe-eau.webp") center 18% / cover no-repeat;
-  opacity: .32;
-  mask-image: linear-gradient(transparent, #000 55%, transparent);
-  pointer-events: none;
+.hm-page > .nxt5-footer::before { content: none; }
+.hm-page .nxt5-footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 12rem) auto auto;
+  align-items: start;
+  gap: 0 clamp(1rem, 2.3vw, 2.5rem);
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
-.hm-page .nxt5-footer-inner { padding-bottom: max(4.5rem, env(safe-area-inset-bottom)); }
+.ps-final {
+  --shore-extension: 5rem;
+  --invitation-padding: clamp(2.75rem, 5.7vw, 6rem);
+  --figure-inset: clamp(1.8rem, 4.6vw, 4.35rem);
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template: "title five" auto "actions five" auto / minmax(0, 1.25fr) minmax(0, 1fr);
+  column-gap: 5%;
+  row-gap: clamp(1.25rem, 2.2vw, 2rem);
+  align-content: center;
+  padding-block: var(--invitation-padding);
+  scroll-margin-top: var(--hm-header-scrolled-height);
+}
+.ps-final > .nxt5-averse-scene {
+  inset: 0 calc(50% - 50vw) calc(-1 * var(--shore-extension));
+  --averse-shore: calc(100% - var(--shore-extension) - var(--invitation-padding) - var(--figure-inset));
+  --averse-shade: linear-gradient(90deg, #070a14ce, #070a1470 44%, transparent 78%);
+  mask-image: linear-gradient(transparent, #000 22%, #000 65%, transparent);
+}
+.ps-final h2 {
+  grid-area: title;
+  align-self: end;
+  font-size: clamp(2.5rem, 4.8vw, 4.75rem);
+  line-height: 1.03;
+  font-weight: 600;
+  letter-spacing: -.055em;
+}
+.hm-footer-actions {
+  grid-area: actions;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: .25rem clamp(1rem, 2.5vw, 2.5rem);
+  flex-wrap: wrap;
+}
+.hm-footer-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  color: var(--nxt5-text-secondary);
+  font-size: var(--nxt5-font-ui);
+}
+.hm-footer-demo svg, .hm-footer-demo:hover { color: var(--nxt5-accent); }
+.hm-footer-signature {
+  grid-area: five;
+  align-self: end;
+  justify-self: center;
+  width: clamp(11rem, 23vw, 21rem);
+  max-width: 100%;
+  aspect-ratio: 729 / 665;
+}
+.hm-footer-signature > .nxt5-glass-scene { height: 100%; }
+.hm-page .nxt5-footer-main {
+  grid-column: 1;
+  align-self: start;
+  padding: 0;
+}
+.hm-page .nxt5-footer-information { gap: 0 clamp(1rem, 2.3vw, 2.5rem); }
+.hm-page .nxt5-footer-information a { font-size: var(--nxt5-font-ui); }
+.hm-page .nxt5-footer-bottom { display: contents; }
+.hm-page .nxt5-footer-disclaimer { grid-column: 1 / -1; min-height: 0; padding-top: .75rem; }
+@media (max-width: 1120px) {
+  .hm-page .nxt5-footer-inner { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .hm-page .nxt5-footer-main { grid-column: 1 / -1; }
+  .hm-page .nxt5-footer-information { gap: 0 2rem; }
+}
+@media (max-width: 680px) {
+  .ps-final {
+    --shore-extension: 3.5rem;
+    --invitation-padding: 2rem;
+    --figure-inset: clamp(.9rem, 4.8vw, 1.75rem);
+    grid-template: "title title" auto "actions five" auto / minmax(0, 1fr) minmax(5rem, 29%);
+    gap: .875rem .5rem;
+    padding-top: 2.5rem;
+  }
+  .ps-final h2 { font-size: clamp(1.9rem, 8vw, 3rem); }
+  .hm-footer-actions { flex-direction: column; align-items: flex-start; }
+  .hm-footer-actions .hm-primary { padding-inline: clamp(.75rem, 4vw, 1.125rem); gap: clamp(.7rem, 3vw, 1.25rem); }
+  .hm-footer-demo { font-size: .875rem; }
+  .hm-footer-signature { justify-self: end; width: 100%; }
+  .hm-page .nxt5-footer-inner { display: block; }
+  .hm-page .nxt5-footer-information { width: 100%; gap: 0 1rem; }
+  .hm-page .nxt5-footer-main { padding-block: .375rem; }
+  .hm-page .nxt5-footer-bottom {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: .25rem 1rem;
+    padding-top: .375rem;
+  }
+  .hm-page .nxt5-footer-directory { grid-column: 1 / -1; }
+  .hm-page .nxt5-footer-disclaimer { padding-top: .375rem; }
+}
 
 .hm-header {
   position: fixed;

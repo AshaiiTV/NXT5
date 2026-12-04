@@ -100,7 +100,7 @@ afterEach(() => { scenes.forEach((scene) => scene.dispose()); vi.unstubAllGlobal
 
 describe("physical glass renderer lifecycle", () => {
   it.each([
-    ["five", "lueur-douce-cinq-1458.webp", 729 / 665],
+    ["five", "lueur-douce-cinq-lisere-fin-1458.webp", 729 / 665],
     ["wordmark", "nxt5-lueur-douce-1280.webp", 1600 / 600],
   ])("uses the %s photograph with its original framing when the canvas takes over", async (variant, filename, aspect) => {
     const { createWordmarkScene } = await import("../pages/home/wordmark-scene.js");
@@ -112,13 +112,21 @@ describe("physical glass renderer lifecycle", () => {
     const renderer = gpu.renderers[0];
     const meshes = [];
     renderer.scene.traverse(object => { if (object.isMesh) meshes.push(object); });
-    expect(meshes).toHaveLength(1);
-    const { material, geometry } = meshes[0];
+    expect(meshes).toHaveLength(variant === "five" ? 2 : 1);
+    const { material, geometry } = meshes.find(mesh => mesh.material.uniforms.photograph);
     expect(material.uniforms.photograph.value.image.url).toBe("/assets/brand/prisme/" + filename);
     expect(material.uniforms.photograph.value.colorSpace).toBe("srgb");
     expect(material.transparent).toBe(true);
     expect(geometry.parameters.width / geometry.parameters.height).toBeCloseTo(aspect);
     expect(renderer.history[0]).toEqual({ rotation: [0, 0, 0], position: [0, 0, 0] });
+    if (variant === "five") {
+      const wall = meshes.find(mesh => mesh.geometry !== geometry).geometry;
+      wall.computeBoundingBox();
+      expect(wall.boundingBox.max.z).toBe(0);
+      expect(wall.boundingBox.min.z).toBeLessThan(-.4);
+      const width = wall.boundingBox.max.x - wall.boundingBox.min.x;
+      expect(width / geometry.parameters.height).toBeCloseTo(.75 * 1846 / 2048, 3);
+    }
   });
 
   it("warms up before showing the canvas, then animates the physical pose with a single active RAF", async () => {
@@ -126,7 +134,7 @@ describe("physical glass renderer lifecycle", () => {
     const renderer = gpu.renderers[0];
     expect(renderer.options).toMatchObject({ alpha: true, antialias: true, powerPreference: "low-power" });
     expect(renderer.setPixelRatio).toHaveBeenLastCalledWith(3);
-    expect(gpu.image.url).toBe("/assets/brand/prisme/lueur-douce-cinq-1458.webp");
+    expect(gpu.image.url).toBe("/assets/brand/prisme/lueur-douce-cinq-lisere-fin-1458.webp");
     expect(frames.size).toBe(1);
     for (const time of [16, 32, 48]) { flushFrame(time); expect(onReady).not.toHaveBeenCalled(); expect(frames.size).toBe(1); }
     flushFrame(64); expect(onReady).toHaveBeenCalledOnce();
@@ -183,11 +191,28 @@ describe("physical glass renderer lifecycle", () => {
     expect(renderer.history.at(-1).position[2]).toBeCloseTo(0);
   });
 
+  it("turns the crystal by 35 and 18 degrees with damping and returns to its idle range", async () => {
+    const scene = await start(); warmup();
+    const renderer = gpu.renderers[0];
+    scene.setTilt(4, -3);
+    flushFrame(80);
+    expect(renderer.history.at(-1).rotation[1]).toBeGreaterThan(0);
+    expect(renderer.history.at(-1).rotation[1]).toBeLessThan(.15);
+    for (let time = 96; time < 1088; time += 16) flushFrame(time);
+    const [pitch, yaw] = renderer.history.at(-1).rotation;
+    expect(Math.abs(pitch + Math.PI / 10)).toBeLessThan(.015);
+    expect(Math.abs(yaw - 35 * Math.PI / 180)).toBeLessThan(.022);
+    scene.setTilt(0, 0);
+    for (let time = 1088; time < 2200; time += 16) flushFrame(time);
+    expect(Math.abs(renderer.history.at(-1).rotation[1])).toBeLessThan(.022);
+  });
+
   it("renders the canonical resting pose once when reduced motion becomes active, then sleeps", async () => {
-    const scene = await start(); warmup(); scene.setPointer(1, 1); flushFrame(80);
+    const scene = await start(); warmup(); scene.setPointer(1, 1); scene.setTilt(-1, 1); flushFrame(80);
     reduced.matches = true; reduced.dispatch("change");
     expect(frames.size).toBe(1); flushFrame(96);
     expect(gpu.renderers[0].history.at(-1)).toEqual({ rotation: [0, 0, 0], position: [0, 0, 0] });
+    scene.setTilt(1, 1);
     expect(frames.size).toBe(0);
     reduced.matches = false; reduced.dispatch("change"); expect(frames.size).toBe(1);
   });

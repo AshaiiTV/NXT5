@@ -1,9 +1,11 @@
 import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import { Nxt5Wordmark } from "../../components/brand/BrandAssets.jsx";
 import { Button } from "../../components/ui/Core.jsx";
+import AverseBackdrop from "../../components/brand/AverseBackdrop.jsx";
+import GlassScene from "../../components/brand/GlassScene.jsx";
 import ProductStory from "./ProductStory.jsx";
 import LueurDouceScene from "./LueurDouceScene.jsx";
 import { engineConstrained, subscribeEngineConstraints } from "../../components/brand/glass-engine-gate.js";
@@ -146,20 +148,6 @@ export default function HomeMotion({ navigate }) {
             { y: 0, opacity: 1, duration: 0.18, ease: "power1.out" },
             0.62,
           );
-          gsap.fromTo(
-            ".ps-final-track",
-            { xPercent: 12 },
-            {
-              xPercent: 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".ps-final",
-                start: "top bottom",
-                end: "top 45%",
-                scrub: 0.7,
-              },
-            },
-          );
         }, page);
         layoutObserver = new ResizeObserver(() => {
           cancelAnimationFrame(refreshFrame);
@@ -202,7 +190,7 @@ export default function HomeMotion({ navigate }) {
     const hero = page.querySelector(".hm-journey");
     const onIntro = hero.getBoundingClientRect().bottom > window.innerHeight * 0.55;
     const anchor = !onIntro && [
-      ...page.querySelectorAll(".ps-product, .ps-final, .nxt5-footer"),
+      ...page.querySelectorAll(".ps-product, .nxt5-footer"),
     ].find((element) => {
       const bounds = element.getBoundingClientRect();
       return bounds.bottom > 110 && bounds.top < window.innerHeight;
@@ -318,9 +306,25 @@ export default function HomeMotion({ navigate }) {
           </div>
         </section>
 
-        <ProductStory reduced={reduced || shortViewport} motionEnabled={!reduced} navigate={navigate} />
+        <ProductStory reduced={reduced || shortViewport} navigate={navigate} />
       </main>
-      <LegalLinks navigate={navigate} showDebriefGuide={false} />
+      <LegalLinks navigate={navigate} showDebriefGuide={false}>
+        <section id="pied-de-page" className="ps-final" aria-labelledby="ps-final-title">
+          <AverseBackdrop motionEnabled={motionConfigured && !reduced} />
+          <h2 id="ps-final-title">{t("Entrez à cinq.")} <br />{t("Avancez ensemble.")}</h2>
+          <div className="hm-footer-actions">
+            <PublicTextLink className="hm-primary" href="/creer-un-compte" navigate={navigate}>
+              {t("Créer mon espace")} <ArrowUpRight aria-hidden="true" size={19} />
+            </PublicTextLink>
+            <PublicTextLink className="hm-footer-demo" href="/demo" navigate={navigate}>
+              {t("Commencer par la démo")} <ArrowRight aria-hidden="true" size={17} />
+            </PublicTextLink>
+          </div>
+          <a href="#accueil" className="hm-footer-signature" aria-label={t("NXT5 — retour à l’accueil")}>
+            <GlassScene motionEnabled={!reduced} />
+          </a>
+        </section>
+      </LegalLinks>
     </div>
   );
 }

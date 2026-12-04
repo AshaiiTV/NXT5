@@ -10,7 +10,7 @@ vi.mock("../pages/home/glass-scene.js", () => {
   engine.imports += 1;
   return { createGlassScene: engine.createGlassScene };
 });
-let renderer, reduced, lowGpu, savedMode, preferences, intersections;
+let renderer, reduced, lowGpu, savedMode, preferences, intersections, grips, posters, footer;
 
 function eventTarget() {
   const listeners = new Map();
@@ -25,10 +25,33 @@ function eventTarget() {
       callbacks?.delete(callback);
       if (!callbacks?.size) listeners.delete(type);
     }),
-    dispatch(type, event = {}) { listeners.get(type)?.forEach(callback => callback(event)); },
+    dispatch(type, event = {}) { listeners.get(type)?.forEach(callback => callback({ type, ...event })); },
   };
 }
-const controller = () => ({ dispose: vi.fn(), setPointer: vi.fn(), setActive: vi.fn() });
+const controller = () => ({ dispose: vi.fn(), setPointer: vi.fn(), setTilt: vi.fn(), setActive: vi.fn() });
+function createNodeMock({ type, props }) {
+  const node = eventTarget();
+  if (props.className === "nxt5-glass-grip") {
+    let captured = null;
+    Object.assign(node, {
+      closest: () => footer,
+      getBoundingClientRect: () => ({ width: 160, height: 120 }),
+      setPointerCapture: id => { captured = id; },
+      hasPointerCapture: id => captured === id,
+      releasePointerCapture: () => { captured = null; },
+      setAttribute: vi.fn(), removeAttribute: vi.fn(),
+    });
+    grips.push(node);
+  }
+  if (type === "img") {
+    node.style = { removeProperty(name) { delete this[name]; } };
+    posters.push(node);
+  }
+  return node;
+}
+function pointer(type, x, y, extras = {}) {
+  grips[0].dispatch(type, { button: 0, isPrimary: true, pointerId: 1, pointerType: "mouse", clientX: x, clientY: y, ...extras });
+}
 function deferred() {
   let resolve;
   const promise = new Promise(done => { resolve = done; });
@@ -40,6 +63,9 @@ beforeEach(() => {
   savedMode = "full";
   preferences = [];
   intersections = [];
+  grips = [];
+  posters = [];
+  footer = null;
   vi.stubGlobal("window", { ...eventTarget(), innerWidth: 1200, innerHeight: 800,
     matchMedia: () => reduced, localStorage: { getItem: () => savedMode },
     requestIdleCallback: callback => { callback(); return 1; }, cancelIdleCallback: vi.fn() });
@@ -69,7 +95,7 @@ const settle = async () => { await act(async () => { await vi.dynamicImportSettl
 async function mount(props = {}, { visible = true, count = 1, Scene = GlassScene } = {}) {
   await act(async () => {
     renderer = TestRenderer.create(<>{Array.from({ length: count }, (_, i) => <Scene key={i} {...props} />)}</>, {
-      createNodeMock: eventTarget,
+      createNodeMock,
     });
   });
   act(() => intersections.forEach(observer => observer.update(visible)));
@@ -85,7 +111,7 @@ describe("shared glass scene lifecycle", () => {
     await mount({ motionEnabled: mode !== "paused" });
     expect(createGlassScene).not.toHaveBeenCalled();
     expect(isReady()).toBe(false);
-    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/lueur-douce-cinq-729.webp");
+    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/lueur-douce-cinq-lisere-fin-729.webp");
   });
 
   it("draws the complete hero wordmark only after its first frame and restores its poster on failure", async () => {
@@ -100,6 +126,86 @@ describe("shared glass scene lifecycle", () => {
     expect(isReady()).toBe(true);
     act(onError);
     expect(isReady()).toBe(false);
+  });
+
+  it("carries an anchored drag from the poster to the renderer, and releases on lost focus", async () => {
+    const pending = deferred(), scene = controller();
+    createGlassScene.mockReturnValueOnce(pending.promise);
+    await mount();
+    pointer("pointerdown", 108, 110);
+    pointer("pointermove", 148, 95);
+    expect(posters[0].style.transform).toContain("rotateX(4.5deg) rotateY(17.5deg)");
+    await act(async () => pending.resolve(scene));
+    expect(scene.setTilt).toHaveBeenLastCalledWith(0.5, -0.25);
+    pointer("pointermove", 400, 400);
+    expect(scene.setTilt).toHaveBeenLastCalledWith(1, 1);
+    window.dispatch("blur");
+    expect(scene.setTilt).toHaveBeenLastCalledWith(0, 0);
+    expect(posters[0].style.transform).toBeUndefined();
+    expect(grips[0].hasPointerCapture(1)).toBe(false);
+  });
+
+  it("keeps touch drags horizontal, yields to vertical swipes and pinch, and honours live preferences", async () => {
+    const scene = controller();
+    createGlassScene.mockResolvedValueOnce(scene);
+    await mount();
+    const touch = { pointerType: "touch" };
+    pointer("pointerdown", 50, 50, touch);
+    pointer("pointermove", 52, 69, touch);
+    pointer("pointermove", 110, 82, touch);
+    expect(scene.setTilt).not.toHaveBeenCalled();
+    pointer("pointerdown", 50, 50, touch);
+    pointer("pointermove", 110, 65, touch);
+    expect(scene.setTilt).toHaveBeenLastCalledWith(0.75, 0);
+    pointer("pointerdown", 90, 80, { ...touch, isPrimary: false, pointerId: 2 });
+    expect(scene.setTilt).toHaveBeenLastCalledWith(0, 0);
+    pointer("pointerdown", 50, 50, touch);
+    pointer("pointermove", 90, 61, touch);
+    pointer("pointercancel", 90, 61, touch);
+    expect(scene.setTilt).toHaveBeenLastCalledWith(0, 0);
+    pointer("pointerdown", 50, 50, touch);
+    pointer("pointermove", 90, 61, touch);
+    act(() => { reduced.matches = true; reduced.dispatch("change"); });
+    expect(scene.setTilt).toHaveBeenLastCalledWith(0, 0);
+    expect(grips[0].hidden).toBe(true);
+    expect(posters[0].style.transform).toBeUndefined();
+  });
+
+  it("retains direct poster manipulation after WebGL fails and yields to data saving", async () => {
+    const connection = { ...eventTarget(), saveData: false };
+    vi.stubGlobal("navigator", { connection });
+    createGlassScene.mockRejectedValueOnce(new Error("no WebGL"));
+    await mount();
+    pointer("pointerdown", 24, 60);
+    pointer("pointermove", 64, 72);
+    expect(posters[0].style.transform).toContain("rotateY(17.5deg)");
+    act(() => { connection.saveData = true; connection.dispatch("change"); });
+    expect(grips[0].hidden).toBe(true);
+    expect(posters[0].style.transform).toBeUndefined();
+  });
+
+  it("preserves a normal click on the footer link and suppresses navigation after a completed drag", async () => {
+    footer = eventTarget();
+    await mount();
+    const preventDefault = vi.fn(), stopPropagation = vi.fn();
+    const fireClick = detail => footer.dispatch("click", { detail, preventDefault, stopPropagation });
+    pointer("pointerdown", 45, 56);
+    pointer("pointermove", 47, 58);
+    pointer("pointerup", 47, 58);
+    fireClick(1);
+    expect(preventDefault).not.toHaveBeenCalled();
+    pointer("pointerdown", 45, 56);
+    pointer("pointermove", 100, 56);
+    pointer("pointerup", 100, 56);
+    pointer("lostpointercapture", 100, 56);
+    fireClick(0); // Keyboard activation remains available.
+    expect(preventDefault).not.toHaveBeenCalled();
+    fireClick(1);
+    expect(preventDefault).toHaveBeenCalledOnce();
+    expect(stopPropagation).toHaveBeenCalledOnce();
+    footer.dispatch("pointerdown");
+    fireClick(1);
+    expect(preventDefault).toHaveBeenCalledOnce();
   });
 
   it("uses the same engine on mobile, with a static fallback until its first frame", async () => {
@@ -265,7 +371,7 @@ describe("deferred three.js engine", () => {
     expect(engine.imports).toBe(0);
     expect(createGlassScene).not.toHaveBeenCalled();
     expect(isReady()).toBe(false);
-    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/lueur-douce-cinq-729.webp");
+    expect(renderer.root.findByType("img").props.src).toBe("/assets/brand/prisme/lueur-douce-cinq-lisere-fin-729.webp");
   });
 
   it("starts once the network stops being constrained", async () => {
@@ -339,7 +445,7 @@ describe("deferred three.js engine", () => {
 
   it("gives the hero poster a high fetch priority and leaves other posters as they were", async () => {
     await act(async () => {
-      renderer = TestRenderer.create(<><FreshScene variant="wordmark" priority /><FreshScene /></>, { createNodeMock: eventTarget });
+      renderer = TestRenderer.create(<><FreshScene variant="wordmark" priority /><FreshScene /></>, { createNodeMock });
     });
     const [hero, other] = renderer.root.findAllByType("img");
     expect(hero.props).toMatchObject({ fetchPriority: "high", loading: "eager", decoding: "async", width: 960, height: 360 });

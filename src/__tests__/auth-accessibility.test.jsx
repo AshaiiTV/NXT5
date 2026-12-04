@@ -5,6 +5,8 @@ import { apiFetch } from "../api/client.js";
 import { readRememberPreference } from "../app/helpers.js";
 import { SocialLogin } from "../components/account/SocialAccounts.jsx";
 import { PremiumToggle } from "../components/ui/Core.jsx";
+import AverseBackdrop from "../components/brand/AverseBackdrop.jsx";
+import AuthGlassScene from "../pages/public/AuthGlassScene.jsx";
 import ProductStory from "../pages/home/ProductStory.jsx";
 import { AuthPage } from "../pages/public/AuthPages.jsx";
 import { getMetadata } from "../seo/metadata.js";
@@ -50,6 +52,17 @@ describe("PremiumToggle accessible name", () => {
     const [first, second] = renderer.root.findAllByProps({ role: "switch" });
     expect(first.props["aria-labelledby"]).not.toBe(second.props["aria-labelledby"]);
     expect(first.props["aria-describedby"]).toBeUndefined();
+  });
+});
+
+describe("sign-in atmosphere", () => {
+  it("keeps the rain decorative and groups it with the sign-in form and five", async () => {
+    apiFetch.mockResolvedValue({ providers: [] });
+    const { root } = await render(<AuthPage mode="login" />);
+    const rain = root.findByType(AverseBackdrop);
+    expect(rain.findByProps({ "aria-hidden": "true" }).props["data-flowing"]).toBe(false);
+    expect(rain.parent.findByType("form")).toBeDefined();
+    expect(rain.parent.findByType(AuthGlassScene).findByType("img").props.src).toContain("cinq-lisere-fin");
   });
 });
 

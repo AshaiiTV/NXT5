@@ -4,6 +4,7 @@ import TestRenderer, { act } from "react-test-renderer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import HomeMatchPreview from "../pages/home/HomeMatchPreview.jsx";
 import { DEMO_MATCHES } from "../pages/public/demo-data.js";
+import AverseBackdrop from "../components/brand/AverseBackdrop.jsx";
 import HomeMotion from "../pages/home/HomeMotion.jsx";
 import ProductStory from "../pages/home/ProductStory.jsx";
 import { HomeScreen } from "../pages/public/HomePage.jsx";
@@ -60,7 +61,7 @@ describe("published immersive home", () => {
     expect(html).not.toContain(".mp4");
     expect(html).not.toContain("/assets/brand/prisme/monolithe-cristal-960.webp");
     // The closing invitation uses the isolated photographic 5.
-    expect(html).toContain("/assets/brand/prisme/lueur-douce-cinq-729.webp");
+    expect(html).toContain("/assets/brand/prisme/lueur-douce-cinq-lisere-fin-729.webp");
     expect(html).toContain("<canvas");
     expect(html).toContain("Réduire les animations");
     expect(html).toContain('aria-label="Bilan de la partie"');
@@ -69,6 +70,26 @@ describe("published immersive home", () => {
     expect(html).not.toMatch(/d[ée]brief/i);
     expect(html).not.toContain("Maquette d’accueil");
     expect(html).not.toContain('href="https://nxt5.org/');
+  });
+
+  it("groups the closing invitation, navigation and preferences in one page footer", () => {
+    const root = mount(<HomeScreen />);
+    const footer = root.findByType("footer");
+    expect(root.findByType("main").findAllByType("footer")).toHaveLength(0);
+    expect(footer.findByType(AverseBackdrop).props.motionEnabled).toBe(false);
+    expect(content(footer.findByType("h2"))).toContain("Entrez à cinq.");
+    const actions = footer.findAllByType("a").map(link => [normalizedContent(link), link.props.href]);
+    expect(actions).toEqual(expect.arrayContaining([
+      ["Créer mon espace", "/creer-un-compte"],
+      ["Commencer par la démo", "/demo"],
+      ["Cadre légal", "/mentions-legales"],
+      ["Données & cookies", "/confidentialite"],
+      ["Réseaux & contact", "/reseaux"],
+    ]));
+    expect(content(footer.findByType("summary"))).toContain("Découvrir NXT5");
+    expect(footer.findByType("select").props["aria-label"]).toBe("Langue du site");
+    expect(content(footer.findByProps({ "aria-haspopup": "dialog" }))).toBe("Gérer mes cookies");
+    expect(content(footer)).toContain("NXT5 n’est pas affilié à Riot Games.");
   });
 
   it("goes straight from the hero to the corresponding public demo views", () => {

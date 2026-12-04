@@ -73,7 +73,10 @@ export async function verifySeoArtifacts(outputDir, { config, publicPaths, priva
     const workspace = file === WORKSPACE_SHELL;
     assert.equal(html.includes('class="nxt5-sync-screen" data-phase="app"'), workspace, `${file}: workspace opening screen`);
     if (workspace) {
-      assert.ok(html.includes('nxt5-lueur-douce-interface-320.webp') && html.includes('lueur-douce-cinq-729.webp'), `${file}: initial photographic wordmark and five`);
+      const rain = html.match(/<div\b[^>]*\bclass="nxt5-averse-scene"[^>]*>/)?.[0] || "";
+      assert.ok(rain.includes('aria-hidden="true"') && rain.includes('data-flowing="false"'), `${file}: decorative rain is present and still before JavaScript`);
+      assert.ok(html.includes('role="progressbar"'), `${file}: initial loading progress`);
+      assert.ok(html.includes('nxt5-lueur-douce-interface-320.webp') && html.includes('lueur-douce-cinq-lisere-fin-729.webp'), `${file}: initial photographic wordmark and five`);
       assert.ok(html.includes('role="status"') && html.includes('Ouverture de NXT5'), `${file}: initial loading status`);
       assert.ok(!/\sstyle=/.test(html), `${file}: opening screen complies with style-src-attr 'none'`);
       assert.ok(!html.includes('data-prerendered='), `${file}: mount the private router on the real URL`);

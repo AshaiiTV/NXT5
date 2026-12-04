@@ -3,6 +3,7 @@ import { t } from "../../i18n/translate.js";
 import React from "react";
 import { Check } from "lucide-react";
 import { Nxt5Wordmark, RoleIcon } from "../brand/BrandAssets.jsx";
+import AverseBackdrop from "../brand/AverseBackdrop.jsx";
 import GlassScene from "../brand/GlassScene.jsx";
 import "./AppLoadingScreen.css";
 
@@ -17,14 +18,6 @@ const PHASES = [
 function GlassStage() {
   return (
     <div className="nxt5-sync-art" aria-hidden="true">
-      <div className="nxt5-sync-art-aura" />
-      <div className="nxt5-sync-stage">
-        <div className="nxt5-sync-stage-halo" />
-        <div className="nxt5-sync-caustic is-cyan" />
-        <div className="nxt5-sync-caustic is-violet" />
-        <div className="nxt5-sync-stage-reflection" />
-      </div>
-      <div className="nxt5-sync-refraction"><span /><span /></div>
       <div className="nxt5-sync-core">
         <GlassScene className="nxt5-sync-glass-scene" priority />
       </div>
@@ -53,11 +46,7 @@ export default function AppLoadingScreen({ phase = "app", progress = null }) {
 
   return (
     <div className="nxt5-sync-screen" data-phase={current.id}>
-      <div className="nxt5-sync-ambient" aria-hidden="true">
-        <div className="nxt5-sync-atmosphere" />
-        <div className="nxt5-sync-light" />
-        <div className="nxt5-sync-horizon" />
-      </div>
+      <AverseBackdrop />
       <div className="nxt5-sync-shell">
         <header className="nxt5-sync-header">
           <Nxt5Wordmark className="nxt5-sync-wordmark" sizes="132px" loading="eager" />

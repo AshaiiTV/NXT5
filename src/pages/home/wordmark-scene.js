@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { getGlassPose, GLASS_QUALITY, GLASS_VIEW, glassDamping, glassPixelRatio } from "../../components/brand/glass-motion.js";
+import { createCrystalSides } from "./five-crystal-sides.js";
 
 const rest = getGlassPose({ reduced: true });
 const ART = "/assets/brand/prisme/";
@@ -14,7 +15,15 @@ const vertexShader = `
     vec4 sampleColor = texture2D(photograph, uv);
     float light = dot(sampleColor.rgb, vec3(.2126, .7152, .0722));
     vec3 point = position;
+    #ifdef FINE_RIM_FIVE
+    // Anchor the mesh edge at z=0 where the top of the side wall meets it.
+    vec2 cell = vec2(1. / 80., 1. / 48.);
+    float interior = texture2D(photograph, uv + cell).a * texture2D(photograph, uv - cell).a
+      * texture2D(photograph, uv + vec2(cell.x, -cell.y)).a * texture2D(photograph, uv - vec2(cell.x, -cell.y)).a;
+    point.z += .09 * sqrt(light) * smoothstep(.96, 1., interior * sampleColor.a);
+    #else
     point.z += sampleColor.a * (.08 + .30 * sqrt(light));
+    #endif
     gl_Position = projectionMatrix * modelViewMatrix * vec4(point, 1.);
   }
 `;
@@ -22,6 +31,9 @@ const vertexShader = `
 const fragmentShader = `
   uniform sampler2D photograph;
   uniform float time;
+  #ifdef FINE_RIM_FIVE
+  uniform vec2 tilt;
+  #endif
   varying vec2 artworkUV;
   void main() {
     vec4 color = texture2D(photograph, artworkUV);
@@ -29,6 +41,10 @@ const fragmentShader = `
     float glow = smoothstep(.35, .90, max(color.r, max(color.g, color.b)));
     float sweep = sin(time * .72 + 5. * artworkUV.x) - sin(5. * artworkUV.x);
     color.rgb *= 1. + .035 * sweep * glow;
+    #ifdef FINE_RIM_FIVE
+    vec2 bevel = artworkUV - .5;
+    color.rgb *= 1. + .36 * dot(tilt, vec2(bevel.x, -bevel.y)) * glow;
+    #endif
     gl_FragColor = color;
     #include <colorspace_fragment>
   }
@@ -45,6 +61,8 @@ export function createWordmarkScene({ canvas, photographUrl, signal, onReady, on
   const camera = new THREE.OrthographicCamera(-artWidth / 2, artWidth / 2, artHeight / 2, -artHeight / 2, .1, 80);
   camera.position.z = 24;
   const lightTime = { value: 0 };
+  const tilt = new THREE.Vector2();
+  const targetTilt = new THREE.Vector2();
   let renderer, observer, intersection, motion, image, photograph;
   let maxDimension = 4096;
   let frame = 0, previousTime = 0, elapsed = 0;
@@ -106,6 +124,8 @@ export function createWordmarkScene({ canvas, photographUrl, signal, onReady, on
   function motionChange() {
     if (motion.matches) {
       elapsed = progress = pointerX = pointerY = 0;
+      targetTilt.set(0, 0);
+      tilt.set(0, 0);
       stop();
     }
     schedule();
@@ -120,10 +140,11 @@ export function createWordmarkScene({ canvas, photographUrl, signal, onReady, on
     pointerX += (targetX - pointerX) * ease;
     pointerY += (targetY - pointerY) * ease;
     progress += (targetProgress - progress) * ease;
+    tilt.lerp(targetTilt, ease);
     const pose = getGlassPose({ elapsed: elapsed * 1000, progress, pointerX, pointerY, reduced });
     model.rotation.set(
-      pose.rotation[0] - rest.rotation[0],
-      pose.rotation[1] - rest.rotation[1],
+      pose.rotation[0] - rest.rotation[0] + tilt.y * Math.PI / 10,
+      pose.rotation[1] - rest.rotation[1] + tilt.x * (35 * Math.PI / 180),
       pose.rotation[2] - rest.rotation[2],
     );
     model.position.set(...pose.position);
@@ -166,6 +187,14 @@ export function createWordmarkScene({ canvas, photographUrl, signal, onReady, on
       targetY = Number.isFinite(y) ? THREE.MathUtils.clamp(y, -1, 1) : 0;
       schedule();
     },
+    setTilt(x, y) {
+      if (!five || motion?.matches || disposed) return;
+      targetTilt.set(
+        Number.isFinite(x) ? THREE.MathUtils.clamp(x, -1, 1) : 0,
+        Number.isFinite(y) ? THREE.MathUtils.clamp(y, -1, 1) : 0,
+      );
+      schedule();
+    },
     setActive(value) {
       active = Boolean(value);
       if (active) schedule();
@@ -190,15 +219,17 @@ export function createWordmarkScene({ canvas, photographUrl, signal, onReady, on
       photograph.colorSpace = THREE.SRGBColorSpace;
       photograph.needsUpdate = true;
       const material = new THREE.ShaderMaterial({
-        uniforms: { photograph: { value: photograph }, time: lightTime },
+        uniforms: { photograph: { value: photograph }, time: lightTime, tilt: { value: tilt } },
+        defines: five ? { FINE_RIM_FIVE: 1 } : {},
         vertexShader, fragmentShader, transparent: true, depthWrite: false,
       });
       const relief = new THREE.PlaneGeometry(artWidth, artHeight, 80, 48);
       model.add(new THREE.Mesh(relief, material));
+      if (five) model.add(createCrystalSides(photograph, artWidth, artHeight));
       schedule();
     };
     image.onerror = () => { if (!disposed) fail(new Error("Brand photograph unavailable")); };
-    image.src = photographUrl || ART + (five ? "lueur-douce-cinq-1458.webp" : "nxt5-lueur-douce-1280.webp");
+    image.src = photographUrl || ART + (five ? "lueur-douce-cinq-lisere-fin-1458.webp" : "nxt5-lueur-douce-1280.webp");
     canvas.addEventListener("webglcontextlost", lost);
     canvas.addEventListener("webglcontextrestored", restored);
     document.addEventListener("visibilitychange", visibilityChange);

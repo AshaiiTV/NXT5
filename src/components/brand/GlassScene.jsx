@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
+import { attachGlassDrag } from "./glass-drag.js";
 import { subscribeGlassPointer } from "./glass-pointer.js";
 import { afterLoadAndIdle, engineConstrained, subscribeEngineConstraints } from "./glass-engine-gate.js";
 import "./glass-scene.css";
 
 const FIVE = {
   load: () => import("../../pages/home/glass-scene.js").then(module => module.createGlassScene),
-  poster: "/assets/brand/prisme/lueur-douce-cinq-729.webp",
-  srcSet: "/assets/brand/prisme/lueur-douce-cinq-729.webp 729w, /assets/brand/prisme/lueur-douce-cinq-1458.webp 1458w, /assets/brand/prisme/lueur-douce-cinq-2187.webp 2187w",
+  poster: "/assets/brand/prisme/lueur-douce-cinq-lisere-fin-729.webp",
+  srcSet: "/assets/brand/prisme/lueur-douce-cinq-lisere-fin-729.webp 729w, /assets/brand/prisme/lueur-douce-cinq-lisere-fin-1458.webp 1458w, /assets/brand/prisme/lueur-douce-cinq-lisere-fin-2187.webp 2187w",
   sizes: "(max-width: 760px) 90vw, (max-width: 1600px) 50vw, 900px",
   width: 729,
   height: 665,
@@ -34,6 +35,7 @@ export default function GlassScene({ className = "", posterClassName = "", canva
   const sceneRef = useRef(null);
   const posterRef = useRef(null);
   const canvasRef = useRef(null);
+  const gripRef = useRef(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export default function GlassScene({ className = "", posterClassName = "", canva
     let attempt = null;
     let currentRequest = null;
     let pointer = [0, 0];
+    let tilt = [0, 0];
     setReady(false);
 
     const savedLow = () => {
@@ -56,15 +59,25 @@ export default function GlassScene({ className = "", posterClassName = "", canva
       catch { return false; }
     };
     let performanceLow = savedLow();
-    const permitted = () => !disposed && !failed && motionEnabled && !reduced.matches &&
+    const permitted = () => !disposed && motionEnabled && !reduced.matches &&
       !performanceLow && !document.documentElement.classList.contains("nxt5-low-gpu");
-    const active = () => permitted() && visible && !document.hidden;
+    const inView = () => permitted() && visible && !document.hidden;
+    const active = () => inView() && !failed;
+    const poster = posterRef.current;
+    const drag = gripRef.current && attachGlassDrag(gripRef.current, (x, y) => {
+      tilt = [x, y];
+      controller?.setTilt(x, y);
+      // A deliberate drag also works before the first frame, or after a context loss.
+      if (x || y) poster.style.transform = `perspective(900px) rotateX(${-y * 18}deg) rotateY(${x * 35}deg)`;
+      else poster.style.removeProperty("transform");
+    });
     const cancelAttempt = () => attempt?.abort.abort();
 
     const update = () => {
       if (disposed) return;
       performanceLow = savedLow();
-      if (!permitted()) {
+      drag?.setEnabled(inView() && !engineConstrained());
+      if (!permitted() || failed) {
         currentRequest?.abort.abort();
         controller?.dispose();
         controller = null;
@@ -118,6 +131,7 @@ export default function GlassScene({ className = "", posterClassName = "", canva
           }
           controller = scene;
           if (pointer[0] || pointer[1]) controller.setPointer(...pointer);
+          if (tilt[0] || tilt[1]) controller.setTilt(...tilt);
           controller.setActive(true);
         })
         .catch(fallback)
@@ -168,6 +182,7 @@ export default function GlassScene({ className = "", posterClassName = "", canva
     return () => {
       disposed = true;
       currentRequest?.abort.abort();
+      drag?.dispose();
       unsubscribePointer();
       if (model === SIGNATURE) {
         element.removeEventListener("pointerdown", touchPosition);
@@ -192,6 +207,11 @@ export default function GlassScene({ className = "", posterClassName = "", canva
         width={model.width} height={model.height} alt="" decoding="async" draggable="false"
         fetchPriority={priority ? "high" : undefined} loading={priority ? "eager" : undefined} />
       <canvas ref={canvasRef} className={`nxt5-glass-canvas ${canvasClassName}`} width={model.width} height={model.height} />
+      {model === FIVE && (
+        <span className="nxt5-glass-grip-frame">
+          <span ref={gripRef} className="nxt5-glass-grip" hidden />
+        </span>
+      )}
     </div>
   );
 }

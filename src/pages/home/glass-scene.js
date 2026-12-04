@@ -3,7 +3,7 @@
  * workbench. Keep Three and the photographic model off the SSR path.
  */
 export async function createGlassScene({ canvas, photographUrl, onReady, onError, signal } = {}) {
-  const idle = { setProgress() {}, setPointer() {}, setActive() {}, resize() {}, dispose() {} };
+  const idle = { setProgress() {}, setPointer() {}, setTilt() {}, setActive() {}, resize() {}, dispose() {} };
   if (!canvas || typeof window === "undefined" || signal?.aborted) return idle;
   let cancelImport;
   try {

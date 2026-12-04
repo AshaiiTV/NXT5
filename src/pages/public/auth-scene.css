@@ -2,10 +2,10 @@
 .nxt5-auth-immersive {
   background: var(--nxt5-bg);
 }
-.nxt5-auth-immersive::before {
-  height: 58rem;
-  background: linear-gradient(180deg, #0d142438, #0d142410 42%, #0d1424 96%), linear-gradient(90deg, #0d142430, #0d142400 40%, #0d1424a8 85%), url('/assets/home-motion/atmosphere.webp') 35% 65% / cover no-repeat;
-  opacity: .95;
+.nxt5-auth-immersive > .nxt5-averse-scene {
+  --averse-shore: 65%;
+  height: min(58rem, 100svh);
+  mask-image: linear-gradient(#000 76%, transparent);
 }
 .nxt5-auth-immersive .nxt5-entry-header {
   width: min(100% - 5rem, 84rem);
@@ -29,25 +29,7 @@
   align-self: center;
 }
 .nxt5-auth-art { position: relative; width: 100%; height: clamp(19rem, 29vw, 26rem); isolation: isolate; }
-.nxt5-auth-art::before {
-  content: '';
-  position: absolute;
-  inset: 0 -12% -10%;
-  background: radial-gradient(ellipse at 50% 55%, #8b5cf63d, transparent 63%);
-  pointer-events: none;
-}
 .nxt5-auth-glass-scene { position: absolute; inset: -12% -8% -7%; }
-.nxt5-auth-horizon {
-  position: absolute;
-  z-index: -1;
-  inset: auto -15% 1%;
-  height: 22%;
-  background: radial-gradient(ellipse, #9b82f542, transparent 67%);
-  border-top: 1px solid #c4b5fd70;
-  border-radius: 50%;
-  transform: perspective(400px) rotateX(54deg);
-  mask-image: linear-gradient(90deg, transparent, #000 25% 75%, transparent);
-}
 .nxt5-auth-story-copy { position: relative; order: -1; margin-bottom: 1.1rem; }
 .nxt5-auth-immersive .nxt5-auth-story-copy .nxt5-entry-eyebrow { color: #bcb1e0; text-transform: uppercase; letter-spacing: .16em; font-size: .75rem; }
 .nxt5-auth-immersive .nxt5-auth-story h2 { margin: .85rem 0 0; font-size: clamp(2.3rem, 3.4vw, 3.15rem); letter-spacing: -.055em; line-height: 1.07; text-wrap: balance; }
@@ -84,6 +66,7 @@
 .nxt5-auth-immersive .nxt5-auth-alternative { margin-top: 1rem; padding-top: 1rem; }
 .nxt5-auth-immersive .nxt5-auth-recovery { margin-top: .6rem; }
 @media (max-width: 1023px) {
+  .nxt5-auth-immersive > .nxt5-averse-scene { --averse-shore: 11rem; height: 32rem; }
   .nxt5-auth-immersive .nxt5-auth-layout { display: flex; flex-direction: column; gap: 1.4rem; width: min(100% - 3rem, 32rem); min-height: 0; padding-block: 1.75rem 3rem; }
   .nxt5-auth-immersive .nxt5-auth-story { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; width: 100%; align-items: center; gap: 1rem; }
   .nxt5-auth-art { grid-column: 2; grid-row: 1; height: 8rem; }
@@ -112,4 +95,3 @@
   .nxt5-auth-immersive .nxt5-entry-header-link { font-size: .8125rem; text-align: center; line-height: 1.35; }
 }
 html.nxt5-low-gpu .nxt5-auth-immersive .nxt5-auth-card { box-shadow: inset 0 1px #eff3ff26; }
-html.nxt5-low-gpu .nxt5-auth-immersive::before { background: linear-gradient(115deg, #0d1424, #272044 48%, #0d1424); }

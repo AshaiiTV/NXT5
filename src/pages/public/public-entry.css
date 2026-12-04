@@ -7,7 +7,7 @@
   isolation: isolate;
   background: radial-gradient(ellipse 60rem 38rem at 88% 8%, rgba(139, 92, 246, .2), transparent 72%), var(--nxt5-bg);
 }
-.nxt5-entry-page::before {
+.nxt5-entry-page:not(:where(.nxt5-auth-immersive, .nxt5-demo-page))::before {
   content: "";
   position: absolute;
   z-index: 0;
@@ -285,7 +285,7 @@
 .nxt5-registration-confirmation { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
 .nxt5-registration-confirmation > p { color: var(--nxt5-text-secondary); font-size: var(--nxt5-font-body); line-height: 1.75; }
 .nxt5-registration-confirmation [tabindex="-1"]:focus { outline: 2px solid var(--nxt5-accent); outline-offset: 3px; }
-html.nxt5-low-gpu .nxt5-entry-page::before { bottom: 0; height: auto; background: linear-gradient(135deg, #070a14, #211d37 62%, #070a14); }
+html.nxt5-low-gpu .nxt5-entry-page:not(:where(.nxt5-auth-immersive, .nxt5-demo-page))::before { bottom: 0; height: auto; background: linear-gradient(135deg, #070a14, #211d37 62%, #070a14); }
 
 /* Keep the primary public entry action on the same row as the brand. */
 @media (max-width: 767px) {
