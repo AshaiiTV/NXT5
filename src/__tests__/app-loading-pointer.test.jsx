@@ -66,6 +66,7 @@ async function mount(props = {}) {
   await act(async () => {
     renderer = TestRenderer.create(<AppLoadingScreen {...props} />, {
       createNodeMock: node => node.type === "canvas" ? canvas
+        : node.props.className === "nxt5-glass-grip" ? { ...eventTarget(), closest: () => null }
         : node.props.className?.split(" ").includes("nxt5-glass-scene") ? sculpture : {},
     });
   });

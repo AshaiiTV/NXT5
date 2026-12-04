@@ -23,3 +23,34 @@
 }
 html.nxt5-low-gpu .nxt5-glass-poster,
 html.nxt5-low-gpu .nxt5-glass-canvas { transition: none; }
+
+.nxt5-glass-grip-frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  pointer-events: none;
+}
+.nxt5-glass-grip {
+  /* The opaque 449 × 389 mark inside the centred 729 × 665 photograph. */
+  width: min(62cqw, 68cqh);
+  height: min(53.5cqw, 58.6cqh);
+  box-sizing: content-box;
+  padding: 6px;
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.nxt5-glass-grip[data-dragging] { cursor: grabbing; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.nxt5-low-gpu) .nxt5-glass-scene:has(.nxt5-glass-grip:not([hidden])) .nxt5-glass-poster {
+    transition: opacity 550ms ease, transform 370ms cubic-bezier(.2,.75,.25,1);
+  }
+  html:not(.nxt5-low-gpu) .nxt5-glass-scene:has(.nxt5-glass-grip[data-dragging]) .nxt5-glass-poster {
+    transition-duration: 550ms, 50ms;
+  }
+}
