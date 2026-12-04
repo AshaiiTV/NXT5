@@ -97,7 +97,7 @@ export default function HomeMotion({ navigate }) {
               trigger: hero,
               start: "top top",
               end: "bottom bottom",
-              scrub: 0.7,
+              scrub: 0.32,
               invalidateOnRefresh: true,
             },
           });
@@ -107,7 +107,7 @@ export default function HomeMotion({ navigate }) {
               value: 1,
               duration: 1,
               onUpdate: () => {
-                const fading = driver.value > 0.10;
+                const fading = driver.value > 0.22;
                 if (
                   fading &&
                   !introActions.inert &&
@@ -124,31 +124,28 @@ export default function HomeMotion({ navigate }) {
             },
             0,
           );
-          // Keep the photograph and its waterline aligned as the nearer text passes them.
+          // The shore and the sculpture form one visual plane throughout the handoff.
+          const landscape = [photograph, page.querySelector(".hm-waterline")];
           timeline.to(
-            [photograph, page.querySelector(".hm-waterline")],
-            { y: () => -Math.min(48, photograph.offsetHeight * 0.09), duration: 0.60, ease: "power1.out" },
+            landscape,
+            { y: () => -Math.min(48, photograph.offsetHeight * 0.09), duration: 0.78, ease: "power1.out" },
             0,
           );
-          timeline.to(".hm-intro", { yPercent: -42, duration: 0.36, ease: "power1.out" }, 0);
-          timeline.to(photograph, { opacity: 0.22, duration: 0.52 }, 0.19);
-          timeline.to(".hm-intro, .hm-scroll-cue", { opacity: 0, duration: 0.22 }, 0.10);
+          timeline.to(".hm-intro", { yPercent: -36, duration: 0.36, ease: "power1.out" }, 0);
+          timeline.to(".hm-intro, .hm-scroll-cue", { opacity: 0, duration: 0.18 }, 0.14);
+          timeline.to(landscape, { opacity: 0.66, duration: 0.48, ease: "sine.inOut" }, 0.18);
+          timeline.to(".hm-cinematic-shade", { opacity: 0.64, duration: 0.44, ease: "sine.inOut" }, 0.23);
           timeline.fromTo(
             ".hm-manifesto-line",
-            { yPercent: 108, opacity: 0 },
-            { yPercent: 0, opacity: 1, stagger: 0.075, duration: 0.24 },
-            0.34,
+            { yPercent: 100, opacity: 0 },
+            { yPercent: 0, opacity: 1, stagger: 0.085, duration: 0.26, ease: "power2.out" },
+            0.30,
           );
           timeline.fromTo(
             ".hm-manifesto-note",
             { y: 12, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.18 },
-            0.65,
-          );
-          timeline.to(
-            ".hm-cinematic-shade",
-            { opacity: 0.88, duration: 0.4 },
-            0.3,
+            { y: 0, opacity: 1, duration: 0.18, ease: "power1.out" },
+            0.62,
           );
           gsap.fromTo(
             ".ps-chapter-panel",
@@ -293,8 +290,7 @@ export default function HomeMotion({ navigate }) {
               <div>
                 <h1 id="home-title">
                   {t("Comprends tes parties.")}
-                  <br />
-                  {t("Prépare la suite.")}
+                  {" "}<strong className="hm-title-action">{t("Prépare la suite.")}</strong>
                 </h1>
                 <p className="hm-audience">{t("Pour les équipes League of Legends.")}</p>
               </div>
