@@ -7,13 +7,41 @@
 }
 
 .nxt5-sync-screen {
-  --averse-shore: 57%;
+  --averse-shore: 54%;
+  --averse-rain-strength: .42;
+  --averse-shade: linear-gradient(90deg, #080e1a08 19%, #080e1a24 48%, #080e1aa6 79%);
+  --sync-rain-x: 32%;
   position: relative;
   isolation: isolate;
   min-height: 100svh;
   overflow: clip;
   background: var(--nxt5-bg, #070a14);
   color: var(--nxt5-text, #f1f5f9);
+}
+.nxt5-sync-screen > .nxt5-averse-scene {
+  background: linear-gradient(180deg, #080e1a, #102034 var(--averse-shore), #0b1322 83%, #070a14);
+}
+/* Anchor the photograph by its own waterline. The mist and the distant
+   ripples are part of the same exposure; only its outer edges fade away. */
+.nxt5-sync-screen > .nxt5-averse-scene::before {
+  --sync-horizon-photo: url("/assets/brand/prisme/monolithe-horizon-1664.webp");
+  left: 50%;
+  aspect-ratio: 16 / 9;
+  max-height: none;
+  transform: translate(-50%, -72%) scaleX(-1);
+  /* Cool the high mist and carry its scattered blue light down onto the
+     far ripples. The foreground keeps the colour of the original water. */
+  background-image:
+    radial-gradient(ellipse 86% 7% at 52% 74%, #273346a6, transparent),
+    linear-gradient(#283d56cd 18%, #354e6ab0 49%, #495d7a70 66%, transparent 75%),
+    var(--sync-horizon-photo);
+  background-blend-mode: normal, color, normal;
+  mask-image: linear-gradient(transparent, #000 18%, #000 83%, transparent);
+  opacity: .9;
+}
+.nxt5-sync-screen .nxt5-averse-rain {
+  mask-image: radial-gradient(ellipse at var(--sync-rain-x) 66%, #000 8%, #000a 54%, #0005),
+    linear-gradient(#000 67%, #000b 84%, transparent);
 }
 .nxt5-sync-shell { position: relative; display: flex; flex-direction: column; min-height: 100svh; width: min(100%, 1680px); margin-inline: auto; padding: 38px clamp(24px, 4.5vw, 76px) 28px; }
 .nxt5-sync-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; position: relative; z-index: 2; }
@@ -70,7 +98,7 @@
   .nxt5-sync-steps { gap: 10px 12px; }
 }
 @media (max-width: 760px) {
-  .nxt5-sync-screen { --averse-shore: 35%; --averse-shade: linear-gradient(180deg, #070d1933 24%, transparent 35%, #070d19c4 66%); }
+  .nxt5-sync-screen { --averse-shore: 35%; --sync-rain-x: 50%; --sync-portrait-scale-x: 1; --averse-shade: linear-gradient(180deg, #070d1924 10%, transparent 35%, #070d19b0 64%); }
   .nxt5-sync-shell { padding: 24px 24px 20px; }
   .nxt5-sync-wordmark { width: 106px; }
   .nxt5-sync-phase { gap: 8px; }
@@ -97,6 +125,14 @@
   .nxt5-sync-motto { font-size: 11px; }
   .nxt5-sync-signature { display: none; }
 }
+@media (orientation: portrait) {
+  .nxt5-sync-screen > .nxt5-averse-scene::before {
+    --sync-horizon-photo: url("/assets/brand/prisme/monolithe-horizon-mobile.webp");
+    width: 100%;
+    aspect-ratio: 768 / 880;
+    transform: translate(-50%, -73%) scaleX(var(--sync-portrait-scale-x, -1));
+  }
+}
 @media (max-width: 374px) {
   .nxt5-sync-shell { padding-inline: 20px; }
   .nxt5-sync-art { height: clamp(200px, 34svh, 255px); }
@@ -106,6 +142,7 @@
   .nxt5-sync-steps { column-gap: 6px; }
 }
 @media (max-width: 760px) and (max-height: 700px) {
+  .nxt5-sync-screen { --averse-shore: 32%; }
   .nxt5-sync-shell { padding-top: 20px; padding-bottom: 16px; }
   .nxt5-sync-main { padding-top: 8px; padding-bottom: 22px; }
   .nxt5-sync-art { height: 29svh; min-height: 175px; }
@@ -116,7 +153,7 @@
   .nxt5-sync-footer { padding-top: 14px; }
 }
 @media (min-width: 640px) and (max-height: 540px) {
-  .nxt5-sync-screen { --averse-shore: 65%; }
+  .nxt5-sync-screen { --averse-shore: 60%; }
   .nxt5-sync-shell { padding: 20px 28px 18px; }
   .nxt5-sync-wordmark { width: 94px; }
   .nxt5-sync-phase > span { display: none; }
