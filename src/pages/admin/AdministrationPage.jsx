@@ -7,7 +7,6 @@ import { AdminNavigationContext } from "../../components/admin/AdminNavigationCo
 import { Nxt5Wordmark } from "../../components/brand/BrandAssets.jsx";
 import { Button, PageHeader, SkeletonRows } from "../../components/ui/Core.jsx";
 import { LinkButton } from "../public/PublicPages.jsx";
-import LanguageSwitcher from "../../i18n/LanguageSwitcher.jsx";
 import "./administration-shell.css";
 import "./admin-directory.css";
 import "./admin-compact.css";
@@ -95,7 +94,7 @@ export default function AdministrationPage({ route, navigate, user, onLogout }) 
     <header className="administration-header">
       <div className="administration-brand"><a href="/admin" aria-label={t("Accueil de l’administration NXT5")} onClick={event => follow(event, "/admin")}><Nxt5Wordmark className="h-9 w-28 object-contain" /></a><h1>{t("Administration")}</h1></div>
       {page.id!=="accounts" && <form className="administration-global-search" role="search" onSubmit={event => { event.preventDefault(); go(`/admin/comptes?q=${encodeURIComponent(globalSearch.trim())}`); }}><Search size={18} aria-hidden="true" /><input aria-label={t("Rechercher un compte ou un profil")} placeholder={t("Rechercher un compte…")} value={globalSearch} onChange={event=>setGlobalSearch(event.target.value)} maxLength={120} disabled={guard.disabled} /><button type="submit" disabled={guard.disabled}>{t("Rechercher")}</button></form>}
-      <div className="administration-header-actions"><LinkButton href="/mon-equipe" aria-label={t("Retour à l’app")} navigate={go} variant="ghost" icon={ArrowLeft}><span className="administration-return-label">{t("Retour à l’app")}</span></LinkButton><LanguageSwitcher /></div>
+      <div className="administration-header-actions"><LinkButton href="/mon-equipe" aria-label={t("Retour à l’app")} navigate={go} variant="ghost" icon={ArrowLeft}><span className="administration-return-label">{t("Retour à l’app")}</span></LinkButton></div>
     </header>
     <div className="administration-layout">
       <aside className="administration-sidebar">

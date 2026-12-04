@@ -14,7 +14,7 @@ export default function NexusComingSoon({ user, navigate, verifying = false, err
     <div className="nexus-coming-art" aria-hidden="true" />
     <header className="nexus-coming-header">
       <a href="/" aria-label={t("Accueil NXT5")} className="nexus-coming-wordmark"><Nxt5Wordmark loading="eager" className="nexus-coming-logo" /></a>
-      <div className="nexus-coming-header-actions"><LanguageSwitcher />{onExitPreview && <Button variant="ghost" icon={ArrowLeft} className="nexus-preview-trigger" onClick={onExitPreview}>{t("Retour à l’espace staff")}</Button>}{!user && <Button variant="ghost" icon={LogIn} onClick={()=>navigate(buildLoginRedirect("/nexus-rising"))}>{t("Connexion NXT5")}</Button>}</div>
+      <div className="nexus-coming-header-actions">{onExitPreview && <Button variant="ghost" icon={ArrowLeft} className="nexus-preview-trigger" onClick={onExitPreview}>{t("Retour à l’espace staff")}</Button>}{!user && <Button variant="ghost" icon={LogIn} onClick={()=>navigate(buildLoginRedirect("/nexus-rising"))}>{t("Connexion NXT5")}</Button>}</div>
     </header>
     <main id="nexus-coming-content" className="nexus-coming-main" tabIndex={-1}>
       <div className="nexus-coming-copy">
@@ -27,6 +27,6 @@ export default function NexusComingSoon({ user, navigate, verifying = false, err
       </div>
       <div className="nexus-coming-edition"><span>{t("Saison I")}</span><p>{t("Janvier 2027")}</p><span>{t("Ligue amateur · EUW")}</span></div>
     </main>
-    <footer className="nexus-coming-footer"><span>{t("Nexus Rising est une ligue amateur indépendante, non affiliée à Riot Games.")}</span><a href="/confidentialite">{t("Confidentialité")}</a><a href="/contact">{t("Contact")}</a></footer>
+    <footer className="nexus-coming-footer"><span>{t("Nexus Rising est une ligue amateur indépendante, non affiliée à Riot Games.")}</span><a href="/confidentialite">{t("Confidentialité")}</a><a href="/contact">{t("Contact")}</a><LanguageSwitcher /></footer>
   </div>;
 }

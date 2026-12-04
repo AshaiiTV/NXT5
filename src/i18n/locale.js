@@ -39,14 +39,26 @@ export function setLanguage(value, { persist = true } = {}) {
   return hasLanguageMessages(next) ? commit() : loadLanguageMessages(next).then(commit);
 }
 
+function preferredLanguage(saved) {
+  if (SUPPORTED_LANGUAGES.includes(saved)) return saved;
+  const browser = globalThis.window?.navigator;
+  const preferences = browser?.languages?.length ? browser.languages : [browser?.language];
+  for (const preference of preferences) {
+    const base = preference?.toLowerCase().split("-")[0];
+    if (SUPPORTED_LANGUAGES.includes(base)) return base;
+  }
+  return "fr";
+}
+
 // Call after hydration: SSR and the first browser render both remain French.
 export function restoreLanguage() {
-  try { return setLanguage(globalThis.window?.localStorage?.getItem(LANGUAGE_STORAGE_KEY), { persist: false }); }
-  catch { return language; }
+  let saved;
+  try { saved = globalThis.window?.localStorage?.getItem(LANGUAGE_STORAGE_KEY); } catch { /* Storage may be disabled. */ }
+  return setLanguage(preferredLanguage(saved), { persist: false });
 }
 
 function receiveStorage(event) {
-  if (event.key === LANGUAGE_STORAGE_KEY || event.key === null) Promise.resolve(setLanguage(event.newValue, { persist: false })).catch(() => {});
+  if (event.key === LANGUAGE_STORAGE_KEY || event.key === null) Promise.resolve(setLanguage(preferredLanguage(event.newValue), { persist: false })).catch(() => {});
 }
 
 export function subscribeLanguage(listener) {

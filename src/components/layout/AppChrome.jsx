@@ -8,7 +8,6 @@ import { cx, profileStatusLabel } from "../../app/helpers.js";
 import { prefetchWorkspacePage } from "../../app/workspace-pages.js";
 import { BrandIcon, Nxt5Wordmark, RoleIcon, TeamAvatar } from "../brand/BrandAssets.jsx";
 import { Button, Surface } from "../ui/Core.jsx";
-import LanguageSwitcher from "../../i18n/LanguageSwitcher.jsx";
 import "./app-chrome.css";
 
 export function AmbientBackground() {
@@ -194,7 +193,7 @@ export function Topbar({ active, setOpen, currentTeam, teams, onSelectTeam, onCr
       {assistantLauncher}
       {currentTeam && !["home", "team-management"].includes(active) && <button type="button" onClick={onManageTeam} aria-label={t("Gestion de l’équipe")} title={t("Gestion de l’équipe")} className="nxt5-chrome-icon-button"><Settings size={18} aria-hidden="true" /></button>}
     </div>}
-      <LanguageSwitcher />
+
     </div>
   </header>;
 }

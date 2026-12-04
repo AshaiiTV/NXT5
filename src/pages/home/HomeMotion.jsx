@@ -8,7 +8,6 @@ import ProductStory from "./ProductStory.jsx";
 import LueurDouceScene from "./LueurDouceScene.jsx";
 import { engineConstrained, subscribeEngineConstraints } from "../../components/brand/glass-engine-gate.js";
 import { LegalLinks, PublicTextLink } from "../public/PublicChrome.jsx";
-import LanguageSwitcher from "../../i18n/LanguageSwitcher.jsx";
 
 export default function HomeMotion({ navigate }) {
   useLanguage();
@@ -277,7 +276,7 @@ export default function HomeMotion({ navigate }) {
           <PublicTextLink href="/demo" navigate={navigate} className="hm-demo-link">
             {t("Essayer la démo")} <ArrowUpRight aria-hidden="true" size={17} />
           </PublicTextLink>
-          <LanguageSwitcher />
+
         </nav>
       </header>
       <main>

@@ -11,7 +11,7 @@ const LABELS = {
 };
 
 /** A native select keeps touch, keyboard and assistive-technology behavior intact. */
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({ showLabel = false }) {
   const language = useLanguage();
   const [pending, setPending] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
@@ -29,7 +29,8 @@ export default function LanguageSwitcher() {
     <label className="nxt5-language-switcher" translate="no" aria-busy={pending}>
       <span className="nxt5-language-display" aria-hidden="true">
         <Languages size={17} />
-        <span>{language.toUpperCase()}</span>
+        {showLabel && <span>{LABELS[language]}</span>}
+        <span>{({ fr: "Français", en: "English", es: "Español" })[language]}</span>
         <ChevronDown size={13} />
       </span>
       <select
