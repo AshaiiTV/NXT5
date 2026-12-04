@@ -166,17 +166,16 @@ describe("opponent game dossiers", () => {
     expect(text(renderer.root.findByProps({ "data-result": "win" }))).toBe("Victoire");
     expect(renderer.root.findAllByType("a").some((item) => item.props.href === "/games?match=match-1")).toBe(true);
     expect(renderer.root.findAllByType("time").some((item) => item.props.dateTime === played.date.replace("Z", ".000Z"))).toBe(true);
-    expect(renderedText()).not.toContain("Jinx1 / 1");
-    await click("Champions joués");
-    expect(renderedText()).toContain("Jinx1 / 1");
+    expect(renderedText()).not.toContain("Leurs champions");
+    await selectTab("Champions");
+    expect(renderedText()).toContain("Jinx×1");
   });
 
   it("prefers played champions over linked picks and excludes unlinked draft bans", async () => {
     const unlinked = { ...storedDraft, id: "unlinked", matchId: null, snapshot: { ...snapshot, redBans: ["Lux", "Ahri", "Zed", "Shen", "Sion"] } };
     mockApi({ list: { ...list, opponentMatches: [played], drafts: [storedDraft, unlinked] } }); await mount(); await click("OPIF");
-    await selectTab("Parties");
-    await click("Champions joués");
-    expect(renderedText()).toContain("Jinx1 / 1");
+    await selectTab("Champions");
+    expect(renderedText()).toContain("Jinx×1");
     await selectTab("Drafts");
     expect(renderedText()).not.toContain("Picks non confirmés");
     expect(renderedText()).not.toContain("Yunara"); expect(renderedText()).not.toContain("Lux");
@@ -236,10 +235,9 @@ describe("opponent game dossiers", () => {
   it("deduplicates a game and preserves the dossier when refreshing new associations", async () => {
     let calls = 0;
     mockApi({ list: () => Promise.resolve(++calls === 1 ? { ...list, opponentMatches: [played, { ...played, id: "duplicate" }] } : { ...list, opponentMatches: [played, { ...played, id: "match-2", gameId: "EUW1_43" }] }) });
-    await mount(); await click("OPIF"); await selectTab("Parties");
-    await click("Champions joués");
-    expect(text(tab("Parties"))).toBe("Parties1"); expect(renderedText()).toContain("Jinx1 / 1");
-    await update({ refreshRevision: 1 }); expect(text(tab("Parties"))).toBe("Parties2"); expect(renderedText()).toContain("Jinx2 / 2");
+    await mount(); await click("OPIF"); await selectTab("Champions");
+    expect(text(tab("Parties"))).toBe("Parties1"); expect(renderedText()).toContain("Jinx×1");
+    await update({ refreshRevision: 1 }); expect(text(tab("Parties"))).toBe("Parties2"); expect(renderedText()).toContain("Jinx×2");
     expect(dossierName()).toBe("OPIF"); expect(button("Toutes les équipes")).toBeDefined();
     expect(actions("list")).toHaveLength(2);
   });
@@ -527,7 +525,7 @@ describe("opponent game dossiers", () => {
   it("opens on bans and mounts only the active accessible tab panel", async () => {
     const matches = Array.from({ length: 4 }, (_, index) => ({ ...played, id: `match-${index}`, gameId: `EUW1_${index}`, label: `Rencontre ${index + 1}`, date: `2026-10-${String(9 + index).padStart(2, "0")}T12:00:00Z` }));
     mockApi({ list: { ...list, opponentMatches: matches } }); await mount(); await click("OPIF");
-    expect(renderer.root.findAllByProps({ role: "tab" })).toHaveLength(4);
+    expect(renderer.root.findAllByProps({ role: "tab" })).toHaveLength(5);
     expect(renderer.root.findByProps({ role: "tablist" }).props["aria-label"]).toBe("Contenu de la fiche adverse");
     expect(tab("Bans").props["aria-selected"]).toBe(true);
     expect(renderedText()).not.toContain("Rencontre 1");
@@ -537,18 +535,19 @@ describe("opponent game dossiers", () => {
     expect(renderedText()).toContain("Rencontre 1");
     expect(renderer.root.findAllByProps({ className: "opponent-meeting-lineup" })).toHaveLength(4);
     expect(renderer.root.findAllByProps({ className: "opponents-frequency" })).toHaveLength(0);
-    await click("Champions joués");
-    expect(renderer.root.findAllByProps({ className: "opponents-frequency" })).toHaveLength(1);
-    expect(renderer.root.findAllByProps({ hidden: true })).toHaveLength(1);
-    await click("Retour aux parties");
-    expect(renderer.root.findAllByProps({ hidden: true })).toHaveLength(0);
-    expect(tab("Parties").props["aria-selected"]).toBe(true);
+    expect(renderedText()).not.toContain("Leurs champions");
     let panel = renderer.root.findByProps({ role: "tabpanel" });
     expect(panel.props["aria-labelledby"]).toBe(tab("Parties").props.id);
     expect(tab("Parties").props["aria-controls"]).toBe(panel.props.id);
     const preventDefault = vi.fn();
     act(() => tab("Parties").props.onKeyDown({ key: "ArrowRight", preventDefault }));
     expect(preventDefault).toHaveBeenCalledOnce();
+    expect(tab("Champions").props["aria-selected"]).toBe(true);
+    expect(renderer.root.findByProps({ role: "tabpanel" }).props["aria-labelledby"]).toBe(tab("Champions").props.id);
+    expect(renderedText()).toContain("Leurs champions");
+    expect(renderedText()).toContain("Nos champions");
+    expect(renderedText()).not.toContain("Rencontre 1");
+    act(() => tab("Champions").props.onKeyDown({ key: "ArrowRight", preventDefault }));
     expect(tab("Joueurs").props["aria-selected"]).toBe(true);
     expect(renderedText()).toContain("Aucun joueur adverse identifié");
     expect(renderer.root.findByProps({ role: "tabpanel" }).props["aria-labelledby"]).toBe(tab("Joueurs").props.id);
@@ -585,7 +584,7 @@ describe("opponent game dossiers", () => {
     expect(actions("preview")).toHaveLength(0); expect(actions("save-draft")).toHaveLength(0);
   });
 
-  it("separates unknown results from losses in the record and game filters", async () => {
+  it("keeps games without a score in the unfiltered history and labels only known results", async () => {
     mockApi({ list: { ...list, opponentMatches: [played,
       { ...played, id: "lost", gameId: "EUW1_43", label: "Partie perdue", result: "Défaite" },
       { ...played, id: "unknown", gameId: "EUW1_44", label: "Partie sans résultat", result: null },
@@ -593,7 +592,7 @@ describe("opponent game dossiers", () => {
     await mount(); await click("OPIF");
     const record = metric("Notre bilan");
     expect(record.findByType("dd").findAllByType("span").map(text)).toEqual(["1 victoire", "1 défaite"]);
-    expect(text(record)).toContain("1 résultat inconnu");
+    expect(text(record)).not.toMatch(/résultats? inconnus?/i);
     const bar = record.findByType("svg");
     expect(bar.props.viewBox).toBe("0 0 3 8");
     expect(bar.findAllByType("rect").map(({ props }) => [props.x ?? 0, props.width])).toEqual([[0, 1], [1, 1], [2, 1]]);
@@ -601,17 +600,19 @@ describe("opponent game dossiers", () => {
     change("Résultat de notre équipe", "0");
     expect(renderedText()).toContain("Partie perdue"); expect(renderedText()).not.toContain("Partie sans résultat");
     expect(renderedText()).not.toContain("Scrim OPIF");
-    change("Résultat de notre équipe", "null");
-    expect(renderedText()).toContain("Partie sans résultat"); expect(renderedText()).not.toContain("Partie perdue");
-    expect(renderer.root.findAllByProps({ "data-result": "loss" })).toHaveLength(0);
-    expect(text(renderer.root.findByProps({ "data-result": "unknown" }))).toBe("Résultat inconnu");
+    expect(renderer.root.findAllByProps({ "data-result": "unknown" })).toHaveLength(0);
+    change("Résultat de notre équipe", "all");
+    expect(renderedText()).toContain("Partie sans résultat"); expect(renderedText()).toContain("Partie perdue");
+    expect(renderedText()).not.toMatch(/résultats? inconnus?/i);
+    expect(renderer.root.findAllByProps({ value: "null" })).toHaveLength(0);
+    expect(text(renderer.root.findByProps({ "data-result": "unknown" }))).toBe("—");
   });
 
   it("leaves the record unavailable when every game result is unknown", async () => {
     mockApi({ list: { ...list, opponentMatches: [{ ...played, result: "" }] } }); await mount(); await click("OPIF");
     const record = metric("Notre bilan");
     expect(record.findByType("dd").children).toContain("—");
-    expect(text(record)).toContain("1 résultat inconnu");
+    expect(text(record)).not.toMatch(/résultats? inconnus?/i);
     expect(record.findAllByType("rect").map(({ props }) => props.width)).toEqual([0, 0, 1]);
     expect(renderer.root.findAllByProps({ "data-result": "win" })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ "data-result": "loss" })).toHaveLength(0);

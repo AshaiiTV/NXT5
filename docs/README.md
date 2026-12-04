@@ -90,6 +90,9 @@ Un nouveau rapport s’écrit dans `docs/rapports/<sujet>-AAAA-MM-JJ.md` et s’
 
 | Date | Rapport |
 | --- | --- |
+| 2026-12-04 | [Les statistiques des champions de la fiche adverse](rapports/statistiques-des-champions-fiche-adverse-2026-12-04.md) |
+| 2026-12-04 | [Les champions par poste dans la fiche adverse](rapports/champions-par-poste-fiche-adverse-2026-12-04.md) |
+| 2026-12-04 | [Les champions joués contre une équipe adverse](rapports/champions-joues-par-camp-2026-12-04.md) |
 | 2026-12-03 | [Lire la fiche adverse sur grand écran](rapports/fiche-adverse-grand-ecran-2026-12-03.md) |
 | 2026-12-03 | [L’identité « Lueur Douce » sur les supports NXT5](rapports/identite-lueur-douce-2026-12-03.md) |
 | 2026-12-03 | [Bans, rencontres et joueurs par adversaire](rapports/bans-rencontres-joueurs-adverses-2026-12-03.md) |

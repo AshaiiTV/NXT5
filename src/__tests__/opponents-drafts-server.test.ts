@@ -357,7 +357,7 @@ describe('independent opponent affiliation of played matches', () => {
     expect(await get()).toBeUndefined();
   });
 
-  it('lists the canonical known enemy champions of associated matches with explicit completeness and no draft fallback', async () => {
+  it('lists the canonical champions of each camp with independent completeness and no draft fallback', async () => {
     const opponent = await create();
     await call('set-match-opponent', { matchId, opponentId: opponent.id });
     await call('set-match-opponent', { matchId: otherMatchId, opponentId: opponent.id });
@@ -370,13 +370,50 @@ describe('independent opponent affiliation of played matches', () => {
     let listed = (await (await call('list')).json()).opponentMatches;
     expect(listed).toHaveLength(2);
     expect(listed.find(row => row.id === matchId)).toMatchObject({ opponentId: opponent.id, gameId: 'first-match', label: 'Scrim A',
-      date: '2023-11-14T22:13:20.000Z', dateSource: 'played', result: 'Victoire', enemyPicks: ['Kaisa', 'MonkeyKing'], enemyPicksComplete: false });
-    expect(listed.find(row => row.id === otherMatchId)).toMatchObject({ dateSource: 'imported', enemyPicks: [], enemyPicksComplete: false });
+      date: '2023-11-14T22:13:20.000Z', dateSource: 'played', result: 'Victoire', enemyPicks: ['Kaisa', 'MonkeyKing'], enemyPicksComplete: false,
+      allyPicks: ['Ahri'], allyPicksComplete: false, playedRolesByCamp: { enemy: {}, ally: {} } });
+    expect(listed.find(row => row.id === otherMatchId)).toMatchObject({ dateSource: 'imported', enemyPicks: [], enemyPicksComplete: false,
+      allyPicks: [], allyPicksComplete: false });
     await db.query("update match_participants set champion=case role when 'MID' then 'Ahri' when 'JUNGLE' then 'Lee Sin' when 'SUPPORT' then 'Braum' else champion end where match_id=$1 and team_key='ENEMY'", [matchId]);
     listed = (await (await call('list')).json()).opponentMatches;
-    expect(listed.find(row => row.id === matchId)).toMatchObject({ enemyPicksComplete: true });
+    expect(listed.find(row => row.id === matchId)).toMatchObject({ enemyPicksComplete: true, allyPicksComplete: false, enemyPlayers: [],
+      playedRolesByCamp: { enemy: { Kaisa: 'ADC', MonkeyKing: 'TOP', Ahri: 'MID', LeeSin: 'JGL', Braum: 'SUP' }, ally: {} } });
     await db.query("update match_participants set champion='MonkeyKing' where match_id=$1 and team_key='ENEMY' and role='SUPPORT'", [matchId]);
-    expect((await (await call('list')).json()).opponentMatches.find(row => row.id === matchId).enemyPicksComplete).toBe(false);
+    for (const [champion, role] of [['Gnar', 'TOP'], ['Xin Zhao', 'JUNGLE'], ['Jinx', 'ADC'], ['Nami', 'SUPPORT']]) {
+      await db.query("insert into match_participants(match_id,team_key,champion,role) values($1,'ALLY',$2,$3)", [matchId, champion, role]);
+    }
+    const getMatch = async () => (await (await call('list')).json()).opponentMatches.find(row => row.id === matchId);
+    expect(await getMatch()).toMatchObject({ enemyPicksComplete: false, allyPicksComplete: true, allyPicks: ['Jinx', 'XinZhao', 'Ahri', 'Nami', 'Gnar'] });
+    await db.query(`update match_participants set role=null, raw='{"participant":{"individualPosition":"UTILITY"}}' where match_id=$1 and champion='Nami'`, [matchId]);
+    await db.query(`update match_participants set role=null, raw='{"lane":"BOTTOM"}' where match_id=$1 and champion='Gnar'`, [matchId]);
+    expect((await getMatch()).playedRolesByCamp).toEqual({ enemy: {}, ally: { Gnar: 'unknown', XinZhao: 'JGL', Jinx: 'ADC', Nami: 'SUP', Ahri: 'MID' } });
+    await db.query(`update match_participants set role=null, raw='{"participant":{"timeline":{"lane":"BOTTOM","role":"DUO_SUPPORT"}}}' where match_id=$1 and champion='Nami'`, [matchId]);
+    await db.query(`update match_participants set role=null, raw='{"role":"DUO_CARRY","lane":"BOT"}' where match_id=$1 and champion='Jinx'`, [matchId]);
+    expect((await getMatch()).playedRolesByCamp.ally).toMatchObject({ Gnar: 'unknown', Nami: 'SUP', Jinx: 'ADC' });
+    await db.query("update match_participants set champion='ahri' where match_id=$1 and team_key='ALLY' and champion='Nami'", [matchId]);
+    expect((await getMatch()).allyPicksComplete).toBe(false);
+  });
+
+  it('only reports complete champion scorelines from a confirmed side, preserving recorded zeroes', async () => {
+    const opponent = await create();
+    await call('set-match-opponent', { matchId, opponentId: opponent.id });
+    const add = (camp, champion, raw, kills = 0, deaths = 0, assists = 0) => db.query(
+      'insert into match_participants(match_id,team_key,champion,raw,kills,deaths,assists) values($1,$2,$3,$4,$5,$6,$7)',
+      [matchId, camp, champion, JSON.stringify(raw), kills, deaths, assists]);
+    await add('ALLY', 'Wukong', { kills: 0, deaths: 0, assists: 0, puuid: 'private-ally-id' });
+    await add('ALLY', 'Lee Sin', { stats: { kills: 4, deaths: 0, assists: 8 } });
+    await add('ALLY', 'Ahri', { participant: { kills: 1, deaths: 2, assists: 0 } });
+    await add('ALLY', 'Jinx', { kills: 3, assists: 8 }, 3, 0, 8);
+    await add('ALLY', 'Nami', {});
+    await add('ENEMY', 'Wukong', { participant: { stats: { kills: 2, deaths: 7, assists: 3 } } });
+    await add('ENEMY', 'Lux', { kills: 1, deaths: -1, assists: 7 });
+    await add('ENEMY', 'Brand', {}, 3, 2, 4);
+    await add('ENEMY', 'Talon', { kills: '5', deaths: '1', assists: '' });
+    const readScorelines = async () => (await (await call('list')).json()).opponentMatches[0].championKdaByCamp;
+    const ally = { MonkeyKing: { kills: 0, deaths: 0, assists: 0 }, LeeSin: { kills: 4, deaths: 0, assists: 8 }, Ahri: { kills: 1, deaths: 2, assists: 0 } };
+    expect(await readScorelines()).toEqual({ enemy: {}, ally });
+    await add('ENEMY', 'Braum', { kills: null, deaths: false, assists: 3 });
+    expect(await readScorelines()).toEqual({ ally, enemy: { MonkeyKing: { kills: 2, deaths: 7, assists: 3 }, Brand: { kills: 3, deaths: 2, assists: 4 } } });
   });
 
   it('only projects named enemy participants of linked team games and scopes private identity keys to the dossier', async () => {

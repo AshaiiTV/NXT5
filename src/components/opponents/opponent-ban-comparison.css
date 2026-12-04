@@ -66,3 +66,77 @@
   box-shadow: inset 3px 0 var(--ban-accent);
   padding-inline-start: 8px;
 }
+
+.opponent-ranking-order { margin-bottom: 12px; grid-column: 1 / -1; }
+.opponent-ban-reading[data-split][data-kind="played"] { row-gap: 0; }
+.opponent-ban-comparison[data-grouped] { row-gap: 0; }
+.opponent-ban-comparison[data-grouped] > .opponent-ban-camp {
+  display: grid;
+  grid-row: span var(--opponent-position-rows);
+  grid-template-rows: subgrid;
+  align-items: start;
+}
+.opponent-champion-position { min-width: 0; padding-block: 12px 4px; }
+.opponent-champion-position h4 {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 4px;
+  color: var(--nxt5-text-secondary); font-size: 14px; font-weight: 700;
+}
+.opponent-champion-position h4 > span { display: inline-flex; flex: none; }
+.opponent-position-empty { color: var(--nxt5-muted); }
+
+.opponent-ban-ranking button[data-stats] {
+  grid-template-areas: "portrait name count arrow" "portrait stats stats arrow";
+  row-gap: 3px;
+}
+.opponent-ban-ranking [data-stats] > .opponent-ban-portrait { grid-area: portrait; }
+.opponent-ban-ranking [data-stats] > strong { grid-area: name; }
+.opponent-ban-ranking [data-stats] > .opponent-ban-count { grid-area: count; }
+.opponent-ban-ranking [data-stats] > .opponent-ban-open { grid-area: arrow; }
+.opponent-champion-row-stats {
+  grid-area: stats; display: flex; flex-wrap: wrap; gap: 2px 12px;
+  font-size: 14px; line-height: 1.3; color: var(--nxt5-text-secondary);
+}
+.opponent-champion-row-stats > span { white-space: nowrap; }
+.opponent-champion-row-stats b, .opponent-game-kda b {
+  font-weight: 600; color: var(--nxt5-text); font-variant-numeric: tabular-nums;
+}
+.opponent-champion-row-stats abbr, .opponent-game-kda abbr { text-decoration: none; }
+@container (max-width: 620px) {
+  .opponent-ban-ranking button[data-stats] {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    grid-template-areas: "portrait name count" "stats stats stats";
+    row-gap: 4px;
+  }
+  .opponent-ban-ranking [data-stats] > .opponent-ban-open { display: none; }
+}
+@container (max-width: 390px) {
+  .opponent-ban-ranking button[data-stats] {
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-areas: "portrait name" "portrait count" "stats stats";
+    row-gap: 1px;
+  }
+  .opponent-champion-row-stats {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 3px;
+  }
+  .opponent-champion-row-stats b { display: block; }
+}
+.opponent-champion-stat-summary {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px;
+  margin: 8px 0 16px; padding-block: 12px; border-block: 1px solid var(--nxt5-border);
+}
+.opponent-champion-stat-summary dt, .opponent-champion-stat-summary .opponent-stat-source, .opponent-game-kda {
+  font-size: 14px; line-height: 1.35; color: var(--nxt5-text-secondary);
+}
+.opponent-champion-stat-summary dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.opponent-champion-stat-summary dt + dd { font-size: 20px; font-weight: 650; color: var(--nxt5-text); }
+.opponent-game-kda { grid-area: score; display: inline-flex; gap: 5px; align-items: baseline; white-space: nowrap; }
+.opponent-ban-matches .opponent-meeting-row[data-champion-score] {
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  grid-template-areas: "name result arrow" "date date arrow" "score score arrow";
+}
+@container (min-width: 470px) {
+  .opponent-ban-matches .opponent-meeting-row[data-champion-score] {
+    grid-template-columns: minmax(0, 1fr) auto auto 16px;
+    grid-template-areas: "name score result arrow" "date score result arrow";
+  }
+}

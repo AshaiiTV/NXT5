@@ -56,15 +56,20 @@ async function click(label) { await act(async () => button(label).props.onClick(
 function tab(label) { return renderer.root.findAllByProps({ role: "tab" }).find((node) => node.findAllByType("span").some((span) => content(span) === label)); }
 async function selectTab(label) { await act(async () => tab(label).props.onClick()); }
 function history() { return renderer.root.findAllByType("section").find((node) => node.props.className?.split(" ").includes("opponent-history")); }
-function historyMatchIds() {
-  return history().findAllByType("a").map((node) => node.props.href).filter((href) => href?.startsWith("/games?match="))
+function matchIds(section = renderer.root.findByProps({ role: "tabpanel" })) {
+  return section.findAllByType("a").map((node) => node.props.href).filter((href) => href?.startsWith("/games?match="))
     .map((href) => new URL(href, "https://nxt5.test").searchParams.get("match"));
 }
-function frequency(title) { return renderer.root.findAllByProps({ className: "opponents-frequency" }).find((node) => content(node).startsWith(title)); }
-function championButton(title, champion) { return frequency(title)?.findAllByType("button").find((node) => node.props["aria-label"] === `Voir les parties avec ${champion}`); }
-async function chooseChampion(title, champion) {
-  if (!championButton(title, champion)) await click(title);
-  await act(async () => championButton(title, champion).props.onClick());
+function campSection(title) {
+  return renderer.root.findAllByType("section").find(section => section.findAllByType("h3").some(heading =>
+    heading.props.id === section.props["aria-labelledby"] && content(heading) === title));
+}
+function playedButton(title, champion, count = 1) {
+  const label = count === 1 ? "Voir la partie avec ce champion" : `Voir les ${count} parties avec ce champion`;
+  return campSection(title)?.findAllByType("button").find(node => node.props["aria-label"] === `${champion} · ${label}`);
+}
+async function selectPlayed(title, champion, count = 1, currentTarget = null) {
+  await act(async () => playedButton(title, champion, count).props.onClick({ currentTarget }));
 }
 async function mount(result = collection(), overrides = {}, renderOptions) {
   apiFetch.mockResolvedValue(result);
@@ -78,7 +83,7 @@ async function update(overrides) {
 
 describe("opponent scouting shortcuts", () => {
 
-  it("fits the games and champion filters to the dossier width and keeps the result on resize", async () => {
+  it("fits history and champion matches to the dossier width on resize", async () => {
     let width = 920;
     let measure;
     const node = { get clientWidth() { return width; }, focus: vi.fn(), scrollIntoView: vi.fn() };
@@ -91,21 +96,26 @@ describe("opponent scouting shortcuts", () => {
       const matches = Array.from({ length: 16 }, (_, index) => game(String(index), "aegis", "2026-10-20", { result: index < 12 ? "Victoire" : "Défaite" }));
       await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" }, { createNodeMock: () => node });
       await selectTab("Parties");
-      expect(historyMatchIds()).toHaveLength(15);
-      expect(championButton("Champions joués", "Jinx")).toBeDefined();
+      expect(matchIds()).toHaveLength(15);
+      expect(campSection("Leurs champions")).toBeUndefined();
+      expect(button("Résultats inconnus")).toBeUndefined();
       await click("Victoires");
-      expect(historyMatchIds()).toHaveLength(12);
-      await chooseChampion("Champions joués", "Jinx");
-      expect(championButton("Champions joués", "Jinx").props["aria-pressed"]).toBe(true);
+      expect(matchIds()).toHaveLength(12);
       width = 740;
       await act(async () => measure());
-      expect(historyMatchIds()).toHaveLength(10);
+      expect(matchIds()).toHaveLength(10);
       expect(field("Résultat de notre équipe").props.value).toBe("1");
       width = 350;
       await act(async () => measure());
-      expect(historyMatchIds()).toHaveLength(5);
-      expect(button("Tous les champions")).toBeDefined();
-      expect(button("Champions joués")).toBeDefined();
+      expect(matchIds()).toHaveLength(5);
+      await selectTab("Champions");
+      await selectPlayed("Leurs champions", "Jinx", 16);
+      expect(button("Retour aux champions")).toBeDefined();
+      expect(matchIds()).toHaveLength(5);
+      width = 920;
+      await act(async () => measure());
+      expect(matchIds()).toHaveLength(15);
+      expect(playedButton("Leurs champions", "Jinx", 16).props["aria-current"]).toBe("true");
     } finally {
       vi.unstubAllGlobals();
     }
@@ -206,24 +216,106 @@ describe("opponent scouting shortcuts", () => {
     expect(apiFetch).toHaveBeenCalledOnce();
   });
 
-  it("opens the games tab filtered by a played champion and describes its frequency", async () => {
-    await mount(collection(), { opponentId: "aegis" });
-    expect(championButton("Champions joués", "Jinx")).toBeUndefined();
+  it("opens matches for the same champion independently for each side", async () => {
+    const matches = [
+      game("enemy-jinx", "aegis", "2026-10-02", { allyPicks: otherPicks, allyPicksComplete: true }),
+      game("our-jinx", "aegis", "2026-10-03", { enemyPicks: otherPicks, allyPicks: picks, allyPicksComplete: true }),
+      game("unknown-allies", "aegis", "2026-10-04", { allyPicks: ["Jinx"], allyPicksComplete: false }),
+    ];
+    await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" });
     await selectTab("Parties");
-    await click("Champions joués");
-    const countId = championButton("Champions joués", "Jinx").props["aria-describedby"];
-    expect(countId).toBeTruthy();
-    expect(content(renderer.root.findByProps({ id: countId }))).toBe("1 / 2");
-    await chooseChampion("Champions joués", "Jinx");
-    expect(tab("Parties").props["aria-selected"]).toBe(true);
-    expect(historyMatchIds()).toEqual(["a1"]);
-    await click("Tous les champions");
-    expect(historyMatchIds()).toEqual(["a2", "a1"]);
-    await chooseChampion("Champions joués", "Lucian");
-    expect(historyMatchIds()).toEqual(["a2"]);
-    await click("Toutes les équipes"); await click("Zéphyr"); await selectTab("Parties");
-    expect(historyMatchIds()).toEqual(["z3", "z2", "z1"]);
-    expect(button("Tous les champions")).toBeUndefined();
+    expect(campSection("Leurs champions")).toBeUndefined();
+    expect(matchIds()).toEqual(["unknown-allies", "our-jinx", "enemy-jinx"]);
+    await selectTab("Champions");
+    expect(content(campSection("Leurs champions"))).toContain("3/3 parties documentées");
+    expect(content(campSection("Nos champions"))).toContain("2/3 parties documentées");
+    await selectPlayed("Leurs champions", "Jinx", 2);
+    expect(tab("Champions").props["aria-selected"]).toBe(true);
+    expect(matchIds()).toEqual(["unknown-allies", "enemy-jinx"]);
+    await click("Retour aux champions");
+    await selectPlayed("Nos champions", "Jinx");
+    expect(matchIds()).toEqual(["our-jinx"]);
+    await selectTab("Parties");
+    expect(matchIds()).toEqual(["unknown-allies", "our-jinx", "enemy-jinx"]);
+  });
+
+  it("separates a flex champion by played position and can show its overall frequency", async () => {
+    const enemy = { Gnar: "TOP", Viego: "JGL", Orianna: "MID", Jinx: "ADC", Nami: "SUP" };
+    const matches = [
+      game("top-one", "aegis", "2026-10-01", { playedRolesByCamp: { enemy } }),
+      game("top-two", "aegis", "2026-10-02", { playedRolesByCamp: { enemy } }),
+      game("mid", "aegis", "2026-10-03", { playedRolesByCamp: { enemy: { ...enemy, Gnar: "MID", Orianna: "TOP" } } }),
+      game("allies", "aegis", "2026-10-04", { enemyPicks: otherPicks, allyPicks: picks, allyPicksComplete: true,
+        playedRolesByCamp: { ally: enemy } }),
+    ];
+    await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" });
+    await selectTab("Champions");
+    expect(button("Par poste").props["aria-pressed"]).toBe(true);
+    const opponents = campSection("Leurs champions");
+    expect(opponents.findAllByType("h4").map(content)).toEqual(["Top", "Jungle", "Mid", "ADC", "Support", "Poste non renseigné"]);
+    const top = opponents.findByProps({ "data-role": "TOP" });
+    expect(top.findAllByType("strong").map(content)).toEqual(["Gnar", "Orianna"]);
+    const mid = opponents.findByProps({ "data-role": "MID" });
+    await act(async () => mid.findAllByType("button").find(b => b.props["aria-label"].startsWith("Gnar ·")).props.onClick({ currentTarget: null }));
+    expect(matchIds()).toEqual(["mid"]);
+    expect(renderer.root.findAllByType("h3").some(h => content(h) === "Leurs champions · Gnar · Mid")).toBe(true);
+    await click("Retour aux champions");
+    await click("Par fréquence");
+    expect(button("Par fréquence").props["aria-pressed"]).toBe(true);
+    expect(campSection("Leurs champions").findAllByType("h4")).toHaveLength(0);
+    await selectPlayed("Leurs champions", "Gnar", 3);
+    expect(matchIds()).toEqual(["mid", "top-two", "top-one"]);
+    await click("Retour aux champions");
+    await click("Par poste");
+    await selectPlayed("Nos champions", "Gnar");
+    expect(matchIds()).toEqual(["allies"]);
+  });
+
+  it("shows champion WR and KDA by position and side, with coverage and scores in the selected history", async () => {
+    const score = (kills, deaths, assists) => ({ kills, deaths, assists });
+    const top = { enemy: { Gnar: "TOP" } };
+    const enemyScores = { Gnar: score(4, 2, 4), Viego: score(6, 1, 0), Orianna: score(0, 0, 0), Jinx: score(0, 0, 0), Nami: score(0, 0, 0) };
+    const matches = [
+      game("enemy-top", "aegis", "2026-10-01", { playedRolesByCamp: top, championKdaByCamp: { enemy: enemyScores } }),
+      game("enemy-unscored", "aegis", "2026-10-02", { result: null, playedRolesByCamp: top }),
+      game("enemy-mid", "aegis", "2026-10-03", { result: "Défaite", playedRolesByCamp: { enemy: { Gnar: "MID" } },
+        championKdaByCamp: { enemy: { Gnar: score(0, 2, 0) } } }),
+      game("our-top", "aegis", "2026-10-04", { enemyPicks: otherPicks, allyPicks: picks, allyPicksComplete: true,
+        playedRolesByCamp: { ally: { Gnar: "TOP" } }, championKdaByCamp: { ally: { Gnar: score(6, 1, 1) } } }),
+    ];
+    await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" });
+    await selectTab("Champions");
+    const visibleText = node => content(node).replace(/\s+/g, " ");
+    const rowStats = row => row.findAllByType("b").map(visibleText);
+    expect(rowStats(playedButton("Leurs champions", "Gnar", 2))).toEqual(["0 %", "4,00"]);
+    expect(rowStats(playedButton("Leurs champions", "Gnar"))).toEqual(["100 %", "0,00"]);
+    expect(rowStats(playedButton("Nos champions", "Gnar"))).toEqual(["100 %", "7,00"]);
+
+    await click("Par fréquence");
+    expect(rowStats(playedButton("Leurs champions", "Gnar", 3))).toEqual(["50 %", "2,00"]);
+    await selectPlayed("Leurs champions", "Gnar", 3);
+    const details = () => renderer.root.findByProps({ "aria-label": "Statistiques du champion" });
+    const summary = () => Object.fromEntries(details().findAllByType("dt").map(term =>
+      [content(term), term.parent.findAllByType("dd").map(visibleText)]));
+    expect(summary()).toEqual({
+      "WR adverse": ["50 %", "1 V · 1 D"],
+      "Ratio KDA": ["2,00", "2/3 parties"],
+      "Fréquence de pick": ["75 %", "3/4 compositions"],
+      "Participation aux éliminations": ["80 %", "1/3 parties"],
+    });
+    const panel = renderer.root.findByProps({ role: "tabpanel" });
+    const meeting = id => panel.findAllByType("a").find(link => new URL(link.props.href, "https://nxt5.test").searchParams.get("match") === id);
+    expect(content(meeting("enemy-top"))).toContain("Notre victoire");
+    expect(content(meeting("enemy-mid"))).toContain("Notre défaite");
+    const kdaLine = id => content(meeting(id).findByProps({ className: "opponent-game-kda" }));
+    expect(kdaLine("enemy-top")).toBe("K/D/A4 / 2 / 4");
+    expect(kdaLine("enemy-unscored")).toBe("K/D/A—");
+    expect(content(panel)).not.toMatch(/résultats? inconnus?/i);
+    await click("Retour aux champions");
+    await selectPlayed("Nos champions", "Gnar");
+    expect(summary()["Notre WR"]).toEqual(["100 %", "1 V · 0 D"]);
+    expect(summary()).not.toHaveProperty("Participation aux éliminations");
+    expect(kdaLine("our-top")).toBe("K/D/A6 / 1 / 1");
   });
 
   it("lists repeated and one-off played champions with their correct denominator", async () => {
@@ -234,15 +326,14 @@ describe("opponent scouting shortcuts", () => {
       game("third", "aegis", "2026-10-04", { enemyPicks: ["Poppy", "Rell", "Syndra", "Xayah", "Pyke"] }),
     ] }), { opponentId: "aegis" });
     expect(tab("Bans").props["aria-selected"]).toBe(true);
-    expect(frequency("Champions joués")).toBeUndefined();
-    await selectTab("Parties");
-    await click("Champions joués");
-    const allPlayed = frequency("Champions joués");
+    expect(campSection("Leurs champions")).toBeUndefined();
+    await selectTab("Champions");
+    const allPlayed = campSection("Leurs champions");
     expect(allPlayed.findAllByType("button").slice(0, 3).map(node => node.props["aria-label"])).toEqual([
-      "Voir les parties avec Jinx", "Voir les parties avec Nami", "Voir les parties avec Viego",
+      "Jinx · Voir les 2 parties avec ce champion", "Nami · Voir les 2 parties avec ce champion", "Viego · Voir les 2 parties avec ce champion",
     ]);
-    expect(content(allPlayed)).toContain("Viego2 / 3");
-    expect(content(allPlayed)).toContain("Gnar1 / 3");
+    expect(content(allPlayed)).toContain("Viego×2");
+    expect(content(allPlayed)).toContain("Ahri×1");
     expect(content(allPlayed)).toContain("3/3 parties documentées");
     expect(renderer.root.findAllByType("details")).toHaveLength(0);
   });
@@ -272,12 +363,11 @@ describe("opponent scouting shortcuts", () => {
     expect(content(theirBans)).not.toContain("Ashe");
     expect(content(ours)).toContain("Ashe×2");
     expect(content(ours)).not.toContain("Zed");
-    await selectTab("Parties");
-    await click("Champions joués");
-    const played = content(frequency("Champions joués"));
+    await selectTab("Champions");
+    const played = content(campSection("Leurs champions"));
     expect(played).toContain("4/5 parties documentées");
-    expect(played).toContain("Jinx3 / 4");
-    expect(played).toContain("Nami2 / 4");
+    expect(played).toContain("Jinx×3");
+    expect(played).toContain("Nami×2");
     await selectTab("Drafts");
     expect(renderer.root.findAllByProps({ className: "opponent-draft-row" })).toHaveLength(2);
     expect(renderer.root.findAllByProps({ "data-camp": "enemy" })).toHaveLength(0);
@@ -287,73 +377,89 @@ describe("opponent scouting shortcuts", () => {
   it("keeps single sightings available in the played champions list", async () => {
     await mount(collection({ opponentMatches: [game("only", "aegis", "2026-10-02")] }), { opponentId: "aegis" });
     expect(content(renderer.root.findByProps({ "data-camp": "enemy" }))).toContain("Bans non renseignés.");
-    expect(championButton("Champions joués", "Jinx")).toBeUndefined();
-    await selectTab("Parties");
-    await click("Champions joués");
-    expect(championButton("Champions joués", "Jinx")).toBeDefined();
+    expect(campSection("Leurs champions")).toBeUndefined();
+    await selectTab("Champions");
+    expect(playedButton("Leurs champions", "Jinx")).toBeDefined();
   });
 
-  it("returns focus to the history heading after clearing a champion filter", async () => {
-    const focus = vi.fn(), scrollIntoView = vi.fn();
-    await mount(collection(), { opponentId: "aegis" }, { createNodeMock: (node) => node.type === "h3" ? { focus, scrollIntoView } : null });
-    await selectTab("Parties");
-    await chooseChampion("Champions joués", "Jinx");
-    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
-    focus.mockClear();
-    await click("Tous les champions");
-    expect(button("Tous les champions")).toBeUndefined();
-    expect(historyMatchIds()).toEqual(["a2", "a1"]);
-    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  it("returns focus to the selected champion after closing its matches", async () => {
+    const headingFocus = vi.fn();
+    const trigger = { isConnected: true, focus: vi.fn(), scrollIntoView: vi.fn() };
+    await mount(collection(), { opponentId: "aegis" }, { createNodeMock: node => node.type === "h3" ? { focus: headingFocus } : null });
+    await selectTab("Champions");
+    await selectPlayed("Leurs champions", "Jinx", 1, trigger);
+    expect(headingFocus).toHaveBeenCalledWith({ preventScroll: true });
+    await click("Retour aux champions");
+    expect(trigger.focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
-  it("preserves a champion filter across a background refresh without taking focus", async () => {
+  it("preserves the champion selection across a background refresh without taking focus", async () => {
     const focus = vi.fn(), scrollIntoView = vi.fn();
     await mount(collection(), { opponentId: "aegis" }, { createNodeMock: () => ({ focus, scrollIntoView }) });
-    await selectTab("Parties");
-    await chooseChampion("Champions joués", "Jinx");
+    await selectTab("Champions");
+    await selectPlayed("Leurs champions", "Jinx");
     focus.mockClear(); scrollIntoView.mockClear();
     apiFetch.mockResolvedValueOnce(collection({ opponentMatches: [...games, game("a3", "aegis", "2026-10-22T18:00:00Z", { enemyPicks: otherPicks })] }));
     await update({ refreshRevision: 1 });
-    expect(tab("Parties").props["aria-selected"]).toBe(true);
-    expect(historyMatchIds()).toEqual(["a1"]);
-    expect(button("Tous les champions")).toBeDefined();
+    expect(tab("Champions").props["aria-selected"]).toBe(true);
+    expect(matchIds()).toEqual(["a1"]);
+    expect(button("Retour aux champions")).toBeDefined();
     expect(focus).not.toHaveBeenCalled(); expect(scrollIntoView).not.toHaveBeenCalled();
-    await click("Tous les champions");
-    expect(historyMatchIds()).toEqual(["a3", "a2", "a1"]);
+    await click("Retour aux champions");
+    await selectTab("Parties");
+    expect(matchIds()).toEqual(["a3", "a2", "a1"]);
   });
 
-  it("combines the champion filter with the existing result filter and pagination", async () => {
+  it("paginates the history independently by result", async () => {
     const matches = Array.from({ length: 24 }, (_, index) => game(`series-${index}`, "aegis", `2026-10-${String(index + 1).padStart(2, "0")}T18:00:00Z`, { result: index % 2 ? "Défaite" : "Victoire" }));
     await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" });
     await selectTab("Parties");
     change("Résultat de notre équipe", "1");
-    await click("Page suivante");
-    await click("Champions joués");
-    await chooseChampion("Champions joués", "Jinx");
     expect(button("Page précédente").props.disabled).toBe(true);
     expect(field("Résultat de notre équipe").props.value).toBe("1");
     change("Résultat de notre équipe", "all");
-    const newest = historyMatchIds();
+    const newest = matchIds();
     expect(newest).toHaveLength(5);
     expect(button("Page précédente").props.disabled).toBe(true);
     await click("Page suivante");
-    expect(historyMatchIds()).toHaveLength(5);
-    expect(historyMatchIds()[0]).not.toBe(newest[0]);
+    expect(matchIds()).toHaveLength(5);
+    expect(matchIds()[0]).not.toBe(newest[0]);
     await click("Page précédente");
-    expect(historyMatchIds()).toEqual(newest);
+    expect(matchIds()).toEqual(newest);
     await click("Page suivante");
     change("Résultat de notre équipe", "0");
     expect(button("Page précédente").props.disabled).toBe(true);
-    const losses = [...historyMatchIds()];
+    const losses = [...matchIds()];
     await click("Page suivante");
-    losses.push(...historyMatchIds());
+    losses.push(...matchIds());
     await click("Page suivante");
-    losses.push(...historyMatchIds());
+    losses.push(...matchIds());
     expect(losses).toEqual(matches.filter((game) => game.result === "Défaite").reverse().map((game) => game.id));
     expect(button("Page suivante").props.disabled).toBe(true);
-    await click("Tous les champions");
     expect(field("Résultat de notre équipe").props.value).toBe("0");
-    expect(historyMatchIds().every((id) => Number(id.split("-")[1]) % 2 === 1)).toBe(true);
+    expect(matchIds().every((id) => Number(id.split("-")[1]) % 2 === 1)).toBe(true);
+  });
+
+  it("filters and paginates the selected side’s matches for a played champion", async () => {
+    const matches = Array.from({ length: 18 }, (_, index) => game(`round-${index}`, "aegis", `2026-10-${String(index + 1).padStart(2, "0")}`, {
+      result: index % 2 ? "Défaite" : "Victoire",
+      enemyPicks: index < 2 ? otherPicks : picks,
+    }));
+    await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" });
+    await selectTab("Champions");
+    await selectPlayed("Leurs champions", "Jinx", 16);
+    change("Résultat de notre équipe", "1");
+    const detail = renderer.root.findAllByType("section").find(node => node.findAllByType("h3").some(
+      heading => content(heading) === "Leurs champions · Jinx · Poste non renseigné") && node.findAllByType("a").length);
+    const nextPage = () => detail.findAllByType("button").find(node => node.props["aria-label"] === "Page suivante");
+    const wins = matchIds();
+    expect(wins).toHaveLength(5);
+    await act(async () => nextPage().props.onClick());
+    wins.push(...matchIds());
+    expect(wins).toEqual(["round-16", "round-14", "round-12", "round-10", "round-8", "round-6", "round-4", "round-2"]);
+    expect(nextPage().props.disabled).toBe(true);
+    change("Résultat de notre équipe", "0");
+    expect(matchIds()).toEqual(["round-17", "round-15", "round-13", "round-11", "round-9"]);
   });
 
   it("keeps draft fallback and played champions separate and never filters by a ban", async () => {
@@ -364,17 +470,18 @@ describe("opponent scouting shortcuts", () => {
       redBans: ["Zed", "Lux", "Poppy", "Thresh", "Diana"],
     } };
     await mount(collection({ opponentMatches: [...games, draftGame], drafts: [draft] }), { opponentId: "aegis" });
-    expect(button("Voir les parties avec Zed")).toBeUndefined();
-    await selectTab("Parties");
-    await chooseChampion("Champions joués", "Jinx");
-    expect(historyMatchIds()).toEqual(["a1"]);
+    expect(button("Zed · Voir la partie avec ce champion")).toBeUndefined();
+    await selectTab("Champions");
+    await selectPlayed("Leurs champions", "Jinx");
+    expect(matchIds()).toEqual(["a1"]);
     await selectTab("Bans");
     expect(content(renderer.root.findByProps({ "data-camp": "enemy" }))).toContain("Zed×1");
     expect(button("Zed · Voir la partie avec ce ban")).toBeDefined();
-    expect(button("Voir les parties avec Zed")).toBeUndefined();
+    expect(button("Zed · Voir la partie avec ce champion")).toBeUndefined();
     await selectTab("Drafts");
-    await chooseChampion("Picks non confirmés", "Jinx");
-    expect(historyMatchIds()).toEqual(["a3"]);
+    await click("Picks non confirmés");
+    await click("Voir les parties avec Jinx");
+    expect(matchIds()).toEqual(["a3"]);
     expect(content(history())).toContain("Picks non confirmés");
   });
 
@@ -382,16 +489,16 @@ describe("opponent scouting shortcuts", () => {
     await mount();
     change("Rechercher une équipe", "aeg");
     await click("Aegis");
-    await selectTab("Parties");
-    await chooseChampion("Champions joués", "Jinx");
+    await selectTab("Champions");
+    await selectPlayed("Leurs champions", "Jinx");
     apiFetch.mockResolvedValueOnce(collection({ opponents: [opponents[0]], opponentMatches: [games[0]], drafts: [] }));
     await update({ selectedTeamId: "team-2" });
     expect(field("Rechercher une équipe").props.value).toBe("");
     await click("Zéphyr");
     expect(dossierName()).toBe("Zéphyr");
     await selectTab("Parties");
-    expect(historyMatchIds()).toEqual(["z1"]);
-    expect(button("Tous les champions")).toBeUndefined();
+    expect(matchIds()).toEqual(["z1"]);
+    expect(button("Retour aux champions")).toBeUndefined();
     expect(content(renderer.root)).not.toContain("Partie a1");
     expect(JSON.parse(apiFetch.mock.calls.at(-1)[1].body)).toMatchObject({ action: "list", teamId: "team-2" });
   });

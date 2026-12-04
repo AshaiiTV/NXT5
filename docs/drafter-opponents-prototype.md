@@ -32,11 +32,19 @@ Une partie peut avoir une draft liée et une draft ne peut être liée qu’à u
 Dans **Parties → Équipes**, chercher un adversaire par son nom, puis ouvrir sa fiche. L’annuaire garde la recherche et le tri au retour. Un lien direct peut préciser l’équipe NXT5 avec le paramètre `team`. En son absence, la fiche s’ouvre dans l’équipe active.
 
 - **Bans** ouvre deux classements, **Leurs bans** et **Nos bans**. Le nombre à côté du champion indique dans combien de parties ce camp l’a banni. Sélectionner un champion affiche ces parties, leurs dates et leurs résultats. Chaque camp indique combien de rencontres ont des bans documentés et si des relevés sont partiels.
-- **Parties** présente les rencontres par ordre chronologique, les plus récentes en premier. Chaque ligne donne la date, notre résultat et la composition adverse disponible. Les cadres de séance sont ceux de l’historique **Parties**. **Infos du groupe** ouvre la séance. Une partie commune à plusieurs groupes apparaît une fois. **Champions joués** permet de filtrer sur un champion.
+- **Parties** présente les rencontres par ordre chronologique, les plus récentes en premier. Chaque ligne donne la date, notre résultat et la composition adverse disponible. Les cadres de séance sont ceux de l’historique **Parties**. **Infos du groupe** ouvre la séance. Une partie commune à plusieurs groupes apparaît une fois.
+- **Champions** compare **Leurs champions** et **Nos champions**. **Par poste** classe les champions les plus joués à chaque poste. **Par fréquence** réunit tous les postes. Choisir un portrait ouvre les rencontres de ce camp pour la sélection, avec leur date, le résultat de notre équipe et les éliminations, morts et assistances du champion.
 - **Joueurs** présente les joueurs rencontrés avec cette équipe, leurs postes, leurs champions joués et leur dernière date de jeu connue. Ouvrir un joueur affiche ses rencontres datées et donne accès à chaque partie.
 - **Drafts** réunit les drafts liées. Les portraits représentent les picks adverses. Ouvrir une ligne permet de revoir son tableau. **Picks non confirmés** rassemble les picks de draft lorsque la composition jouée est incomplète.
 
-Sur ordinateur, choisir un ban ou un joueur ouvre ses rencontres à côté de la liste. Dans **Parties**, les filtres de résultat, les champions joués et les groupes sont directement accessibles. Dans **Drafts**, la dernière draft apparaît à côté de la liste. Les listes affichent cinq, dix ou quinze entrées par page selon la place disponible. Sur téléphone, le bouton de retour ramène à la sélection.
+#### Lire les statistiques d’un champion
+
+- **WR** indique le pourcentage de victoires du camp qui a joué le champion, parmi les rencontres au résultat connu.
+- **KDA** additionne les éliminations et les assistances, puis divise cette somme par le total des morts. Le diviseur vaut 1 si le champion n’est jamais mort. Le calcul retient les parties dont les trois chiffres sont renseignés.
+- **Fréquence** indique la part des compositions documentées du camp dans lesquelles le champion apparaît. En vue **Par poste**, seules ses apparitions au poste choisi comptent au numérateur.
+- **KP** indique la participation moyenne aux éliminations de son équipe, calculée sur les rencontres où elle est mesurable.
+
+Sur ordinateur, choisir un champion joué, un ban ou un joueur ouvre ses rencontres à côté du classement ou de la liste. Dans **Parties**, les filtres de résultat et les groupes sont directement accessibles. Dans **Drafts**, la dernière draft apparaît à côté de la liste. Les listes affichent cinq, dix ou quinze entrées par page selon la place disponible. Sur téléphone, le bouton de retour ramène à la sélection.
 
 La fiche utilise les parties explicitement rattachées à l’adversaire. Quand la date de jeu manque, la date d’import porte la mention **Importée le**. Le classement des bans retient, pour chaque camp et chaque partie, la source la plus complète entre l’import de partie et sa draft liée. Un même champion compte une fois par camp et par partie. Un emplacement inconnu reste distinct d’un ban passé.
 

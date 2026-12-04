@@ -217,10 +217,22 @@ export async function listOpponents(teamId: string) {
     sql`select m.id, m.opponent_id, m.game_id, m.opponent, m.result, m.created_at,
         m.side, m.raw #> '{info,teams}' as ban_teams,
         left(m.raw->>'nxt5Label', 200) as label, nxt5_match_started_at(m.raw) as played_at,
-        (select jsonb_agg(jsonb_build_object('champion', p.champion, 'role', p.role,
-            'name', p.summoner_name, 'riotId', p.riot_id, 'puuid', p.raw->>'puuid') order by p.role, p.id)
-          from match_participants p where p.match_id = m.id and p.team_key = 'ENEMY') as enemy_participants
-      from matches m where m.team_id = ${teamId} and m.opponent_id is not null
+        lineups.enemy_participants, lineups.ally_participants
+      from matches m cross join lateral (
+        select jsonb_agg(slot || jsonb_build_object('name', p.summoner_name, 'riotId', p.riot_id, 'puuid', p.raw->>'puuid')
+            order by p.role, p.id) filter (where p.team_key = 'ENEMY') as enemy_participants,
+          jsonb_agg(slot order by p.role, p.id) filter (where p.team_key = 'ALLY') as ally_participants
+        from match_participants p cross join lateral (select jsonb_build_object(
+          'champion', p.champion, 'role', p.role,
+          'kills', coalesce(p.raw->>'kills', p.raw#>>'{stats,kills}', p.raw#>>'{participant,kills}', p.raw#>>'{participant,stats,kills}', nullif(p.kills, 0)::text),
+          'deaths', coalesce(p.raw->>'deaths', p.raw#>>'{stats,deaths}', p.raw#>>'{participant,deaths}', p.raw#>>'{participant,stats,deaths}', nullif(p.deaths, 0)::text),
+          'assists', coalesce(p.raw->>'assists', p.raw#>>'{stats,assists}', p.raw#>>'{participant,assists}', p.raw#>>'{participant,stats,assists}', nullif(p.assists, 0)::text),
+          'teamPosition', coalesce(p.raw->>'teamPosition', p.raw#>>'{participant,teamPosition}'),
+          'individualPosition', coalesce(p.raw->>'individualPosition', p.raw#>>'{participant,individualPosition}'),
+          'duoRole', coalesce(p.raw#>>'{timeline,role}', p.raw#>>'{participant,timeline,role}', p.raw->>'role', p.raw#>>'{participant,role}'),
+          'lane', coalesce(p.raw->>'lane', p.raw#>>'{participant,lane}', p.raw#>>'{timeline,lane}', p.raw#>>'{participant,timeline,lane}')
+        ) as slot) lineup where p.match_id = m.id
+      ) lineups where m.team_id = ${teamId} and m.opponent_id is not null
       order by m.created_at desc, m.id desc limit ${OPPONENT_LIMITS.opponentMatches + 1}`,
     sql`select id, name, opponent_id, match_ids, updated_at from match_archives
       where team_id = ${teamId} and opponent_id is not null
@@ -241,6 +253,42 @@ function gameChampion(value: unknown) {
   return /^(none|null|unknown|undefined|0)$/i.test(champion) ? '' : champion;
 }
 
+function playedRole(player: Record<string, unknown>) {
+  const assigned = canonicalRole(player.role) || canonicalRole(player.teamPosition) || canonicalRole(player.individualPosition);
+  if (assigned) return assigned;
+  const duo = String(player.duoRole || '').trim().toUpperCase();
+  if (duo === 'DUO_SUPPORT' || duo === 'SUPPORT') return 'SUP';
+  if (duo === 'DUO_CARRY') return 'ADC';
+  const lane = String(player.lane || '').trim().toUpperCase();
+  // A lane alone cannot distinguish the two bot-lane positions.
+  return lane === 'BOTTOM' || lane === 'BOT' ? 'unknown' : canonicalRole(lane) || 'unknown';
+}
+
+function recordedCount(value: unknown) {
+  if (typeof value !== 'string' || !/^\d{1,10}$/.test(value)) return null;
+  const number = Number(value);
+  return number <= 2147483647 ? number : null;
+}
+
+function playedLineup(participants: Record<string, unknown>[]) {
+  const picks = [...new Set(participants.map(player => gameChampion(player.champion)).filter(Boolean))];
+  const complete = participants.length === 5 && new Set(picks.map(champion => champion.toLowerCase())).size === 5;
+  const roles: Record<string, string> = {};
+  const kda: Record<string, { kills: number; deaths: number; assists: number }> = {};
+  if (complete) {
+    for (const player of participants) {
+      const champion = gameChampion(player.champion);
+      roles[champion] = playedRole(player);
+      // Stored counts default to zero. The query only treats a zero recorded in the import as evidence.
+      const kills = recordedCount(player.kills);
+      const deaths = recordedCount(player.deaths);
+      const assists = recordedCount(player.assists);
+      if (kills !== null && deaths !== null && assists !== null) kda[champion] = { kills, deaths, assists };
+    }
+  }
+  return { picks, complete, roles, kda };
+}
+
 function playerName(value: unknown) {
   const name = typeof value === 'string' ? value.trim() : '';
   return name.length <= 32 && !/^(unknown|inconnu|joueur (inconnu|supprimé)|deleted player|null|undefined)$/i.test(name)
@@ -259,11 +307,14 @@ function opponentMatchView(row, teamId: string) {
     const playerKey = puuid ? crypto.createHmac('sha256', secret()).update(JSON.stringify(['opponent-player', teamId, row.opponent_id, puuid])).digest('base64url') : '';
     return [{ name, riotId, playerKey, role: canonicalRole(player.role), champion: gameChampion(player.champion) }];
   });
-  const enemyPicks = [...new Set(participants.map(player => gameChampion(player.champion)).filter(Boolean))];
+  const enemy = playedLineup(participants);
+  const ally = playedLineup(row.ally_participants || []);
   return { id: row.id, opponentId: row.opponent_id, gameId: row.game_id, recordedBans: recordedMatchBans(row.ban_teams, row.side),
     label: row.label?.trim() || row.opponent?.trim() || row.game_id,
     date: new Date(row.played_at ?? row.created_at).toISOString(), dateSource: row.played_at ? 'played' : 'imported',
-    result: row.result, enemyPlayers, enemyPicks, enemyPicksComplete: participants.length === 5 && enemyPicks.length === 5 };
+    result: row.result, enemyPlayers, enemyPicks: enemy.picks, enemyPicksComplete: enemy.complete,
+    allyPicks: ally.picks, allyPicksComplete: ally.complete, playedRolesByCamp: { enemy: enemy.roles, ally: ally.roles },
+    championKdaByCamp: { enemy: enemy.kda, ally: ally.kda } };
 }
 
 export async function getMatchDraft(teamId: string, matchId: string) {

@@ -14,12 +14,13 @@ export const GUIDE_SECTIONS = [
   {
     id: "opponents", label: "Équipes adverses", icon: Users,
     title: "Lire la fiche d’un adversaire",
-    intro: "Retrouve les bans, les rencontres et les joueurs de chaque équipe adverse.",
+    intro: "Retrouve les parties contre un adversaire, les champions joués ou bannis et les profils des joueurs.",
     path: "/games?view=teams", action: "Ouvrir les équipes adverses",
     steps: [
       "Dans Parties > Équipes, recherche un adversaire par son nom et ouvre sa fiche. Le staff peut ajouter une équipe et des notes.",
       "Dans Bans, compare Leurs bans et Nos bans. Choisis un champion pour retrouver les parties où ce camp l’a banni.",
       "Dans Parties, repère la date et le résultat. Ouvre une partie ou choisis Infos du groupe sur le cadre de la séance.",
+      "Dans Champions, compare le taux de victoire et le KDA de Leurs champions et Nos champions par poste. Choisis un champion pour voir les parties où ce camp l’a joué à ce poste.",
       "Dans Joueurs, choisis un profil pour voir ses champions, ses postes et ses parties datées.",
       "Dans Drafts, choisis une rencontre pour revoir les picks et les bans sur le tableau de draft.",
       "Pour rattacher un résultat à la fiche, le staff choisit l’équipe adverse pendant l’import, dans la partie ou dans son groupe.",
