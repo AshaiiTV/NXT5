@@ -262,7 +262,7 @@ export const ASSISTANT_KNOWLEDGE: AssistantKnowledgeEntry[] = [
       {
         question: 'Comment parcourir le dossier d’une équipe adverse ?',
         triggers: ['parcourir le dossier', 'onglets fiche adverse', 'résultats contre un adversaire', 'drafts du dossier'],
-        answer: 'Leurs bans et Nos bans montrent les champions bannis par chaque camp. Choisis un champion pour voir les parties correspondantes. Dans Parties, retrouve les rencontres datées, leurs résultats et les cadres de séance. Dans Champions, compare Leurs champions et Nos champions par poste. Choisis un champion pour voir les parties où ce camp l’a joué à ce poste. Dans Joueurs, ouvre un profil pour lire ses champions, ses postes et ses parties. Dans Drafts, ouvre la rencontre pour revoir sa draft.'
+        answer: 'Leurs bans et Nos bans montrent les champions bannis par chaque camp. Choisis un champion pour voir les parties correspondantes. Dans Parties, retrouve les rencontres datées, leurs résultats et les cadres de séance. Dans Champions, compare le taux de victoire et le KDA de Leurs champions et Nos champions par poste. Choisis un champion pour voir les parties où ce camp l’a joué à ce poste. Dans Joueurs, ouvre un profil pour lire ses champions, ses postes et ses parties. Dans Drafts, ouvre la rencontre pour revoir sa draft.'
       }
     ]
   },

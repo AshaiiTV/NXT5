@@ -394,6 +394,28 @@ describe('independent opponent affiliation of played matches', () => {
     expect((await getMatch()).allyPicksComplete).toBe(false);
   });
 
+  it('only reports complete champion scorelines from a confirmed side, preserving recorded zeroes', async () => {
+    const opponent = await create();
+    await call('set-match-opponent', { matchId, opponentId: opponent.id });
+    const add = (camp, champion, raw, kills = 0, deaths = 0, assists = 0) => db.query(
+      'insert into match_participants(match_id,team_key,champion,raw,kills,deaths,assists) values($1,$2,$3,$4,$5,$6,$7)',
+      [matchId, camp, champion, JSON.stringify(raw), kills, deaths, assists]);
+    await add('ALLY', 'Wukong', { kills: 0, deaths: 0, assists: 0, puuid: 'private-ally-id' });
+    await add('ALLY', 'Lee Sin', { stats: { kills: 4, deaths: 0, assists: 8 } });
+    await add('ALLY', 'Ahri', { participant: { kills: 1, deaths: 2, assists: 0 } });
+    await add('ALLY', 'Jinx', { kills: 3, assists: 8 }, 3, 0, 8);
+    await add('ALLY', 'Nami', {});
+    await add('ENEMY', 'Wukong', { participant: { stats: { kills: 2, deaths: 7, assists: 3 } } });
+    await add('ENEMY', 'Lux', { kills: 1, deaths: -1, assists: 7 });
+    await add('ENEMY', 'Brand', {}, 3, 2, 4);
+    await add('ENEMY', 'Talon', { kills: '5', deaths: '1', assists: '' });
+    const readScorelines = async () => (await (await call('list')).json()).opponentMatches[0].championKdaByCamp;
+    const ally = { MonkeyKing: { kills: 0, deaths: 0, assists: 0 }, LeeSin: { kills: 4, deaths: 0, assists: 8 }, Ahri: { kills: 1, deaths: 2, assists: 0 } };
+    expect(await readScorelines()).toEqual({ enemy: {}, ally });
+    await add('ENEMY', 'Braum', { kills: null, deaths: false, assists: 3 });
+    expect(await readScorelines()).toEqual({ ally, enemy: { MonkeyKing: { kills: 2, deaths: 7, assists: 3 }, Brand: { kills: 3, deaths: 2, assists: 4 } } });
+  });
+
   it('only projects named enemy participants of linked team games and scopes private identity keys to the dossier', async () => {
     const first = await create('First'), second = await create('Second');
     const puuid = 'test-private-account-identifier-'.repeat(2);

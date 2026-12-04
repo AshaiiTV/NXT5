@@ -1,5 +1,14 @@
 // Compact scouting controls and observed results in opponent dossiers.
 export const en = {
+  "{0}/1 partie": "{0}/1 game",
+  "Statistiques du champion": "Champion stats",
+  "WR adverse": "Opponent win rate",
+  "Notre WR": "Our win rate",
+  "Fréquence de pick": "Pick rate",
+  "{0}/{1} composition": "{0}/{1} lineup",
+  "{0}/{1} compositions": "{0}/{1} lineups",
+  "Notre victoire": "Our win",
+  "Notre défaite": "Our loss",
   "Par poste": "By position",
   "Par fréquence": "By frequency",
   "Poste non renseigné": "Unspecified position",
@@ -86,6 +95,15 @@ export const en = {
 };
 
 export const es = {
+  "{0}/1 partie": "{0}/1 partida",
+  "Statistiques du champion": "Estadísticas del campeón",
+  "WR adverse": "% de victorias rival",
+  "Notre WR": "Nuestro % de victorias",
+  "Fréquence de pick": "Frecuencia de selección",
+  "{0}/{1} composition": "{0}/{1} composición",
+  "{0}/{1} compositions": "{0}/{1} composiciones",
+  "Notre victoire": "Nuestra victoria",
+  "Notre défaite": "Nuestra derrota",
   "Par poste": "Por posición",
   "Par fréquence": "Por frecuencia",
   "Poste non renseigné": "Posición sin registrar",

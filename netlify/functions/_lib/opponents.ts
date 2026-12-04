@@ -224,6 +224,9 @@ export async function listOpponents(teamId: string) {
           jsonb_agg(slot order by p.role, p.id) filter (where p.team_key = 'ALLY') as ally_participants
         from match_participants p cross join lateral (select jsonb_build_object(
           'champion', p.champion, 'role', p.role,
+          'kills', coalesce(p.raw->>'kills', p.raw#>>'{stats,kills}', p.raw#>>'{participant,kills}', p.raw#>>'{participant,stats,kills}', nullif(p.kills, 0)::text),
+          'deaths', coalesce(p.raw->>'deaths', p.raw#>>'{stats,deaths}', p.raw#>>'{participant,deaths}', p.raw#>>'{participant,stats,deaths}', nullif(p.deaths, 0)::text),
+          'assists', coalesce(p.raw->>'assists', p.raw#>>'{stats,assists}', p.raw#>>'{participant,assists}', p.raw#>>'{participant,stats,assists}', nullif(p.assists, 0)::text),
           'teamPosition', coalesce(p.raw->>'teamPosition', p.raw#>>'{participant,teamPosition}'),
           'individualPosition', coalesce(p.raw->>'individualPosition', p.raw#>>'{participant,individualPosition}'),
           'duoRole', coalesce(p.raw#>>'{timeline,role}', p.raw#>>'{participant,timeline,role}', p.raw->>'role', p.raw#>>'{participant,role}'),
@@ -261,13 +264,29 @@ function playedRole(player: Record<string, unknown>) {
   return lane === 'BOTTOM' || lane === 'BOT' ? 'unknown' : canonicalRole(lane) || 'unknown';
 }
 
+function recordedCount(value: unknown) {
+  if (typeof value !== 'string' || !/^\d{1,10}$/.test(value)) return null;
+  const number = Number(value);
+  return number <= 2147483647 ? number : null;
+}
+
 function playedLineup(participants: Record<string, unknown>[]) {
   const picks = [...new Set(participants.map(player => gameChampion(player.champion)).filter(Boolean))];
   const complete = participants.length === 5 && new Set(picks.map(champion => champion.toLowerCase())).size === 5;
-  const roles = complete ? Object.fromEntries(participants.map(player => [
-    gameChampion(player.champion), playedRole(player),
-  ])) : {};
-  return { picks, complete, roles };
+  const roles: Record<string, string> = {};
+  const kda: Record<string, { kills: number; deaths: number; assists: number }> = {};
+  if (complete) {
+    for (const player of participants) {
+      const champion = gameChampion(player.champion);
+      roles[champion] = playedRole(player);
+      // Stored counts default to zero. The query only treats a zero recorded in the import as evidence.
+      const kills = recordedCount(player.kills);
+      const deaths = recordedCount(player.deaths);
+      const assists = recordedCount(player.assists);
+      if (kills !== null && deaths !== null && assists !== null) kda[champion] = { kills, deaths, assists };
+    }
+  }
+  return { picks, complete, roles, kda };
 }
 
 function playerName(value: unknown) {
@@ -294,7 +313,8 @@ function opponentMatchView(row, teamId: string) {
     label: row.label?.trim() || row.opponent?.trim() || row.game_id,
     date: new Date(row.played_at ?? row.created_at).toISOString(), dateSource: row.played_at ? 'played' : 'imported',
     result: row.result, enemyPlayers, enemyPicks: enemy.picks, enemyPicksComplete: enemy.complete,
-    allyPicks: ally.picks, allyPicksComplete: ally.complete, playedRolesByCamp: { enemy: enemy.roles, ally: ally.roles } };
+    allyPicks: ally.picks, allyPicksComplete: ally.complete, playedRolesByCamp: { enemy: enemy.roles, ally: ally.roles },
+    championKdaByCamp: { enemy: enemy.kda, ally: ally.kda } };
 }
 
 export async function getMatchDraft(teamId: string, matchId: string) {

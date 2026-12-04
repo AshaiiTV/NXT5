@@ -20,7 +20,7 @@ export const GUIDE_SECTIONS = [
       "Dans Parties > Équipes, recherche un adversaire par son nom et ouvre sa fiche. Le staff peut ajouter une équipe et des notes.",
       "Dans Bans, compare Leurs bans et Nos bans. Choisis un champion pour retrouver les parties où ce camp l’a banni.",
       "Dans Parties, repère la date et le résultat. Ouvre une partie ou choisis Infos du groupe sur le cadre de la séance.",
-      "Dans Champions, compare Leurs champions et Nos champions par poste. Choisis un champion pour voir les parties où ce camp l’a joué à ce poste.",
+      "Dans Champions, compare le taux de victoire et le KDA de Leurs champions et Nos champions par poste. Choisis un champion pour voir les parties où ce camp l’a joué à ce poste.",
       "Dans Joueurs, choisis un profil pour voir ses champions, ses postes et ses parties datées.",
       "Dans Drafts, choisis une rencontre pour revoir les picks et les bans sur le tableau de draft.",
       "Pour rattacher un résultat à la fiche, le staff choisit l’équipe adverse pendant l’import, dans la partie ou dans son groupe.",

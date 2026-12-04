@@ -271,6 +271,53 @@ describe("opponent scouting shortcuts", () => {
     expect(matchIds()).toEqual(["allies"]);
   });
 
+  it("shows champion WR and KDA by position and side, with coverage and scores in the selected history", async () => {
+    const score = (kills, deaths, assists) => ({ kills, deaths, assists });
+    const top = { enemy: { Gnar: "TOP" } };
+    const enemyScores = { Gnar: score(4, 2, 4), Viego: score(6, 1, 0), Orianna: score(0, 0, 0), Jinx: score(0, 0, 0), Nami: score(0, 0, 0) };
+    const matches = [
+      game("enemy-top", "aegis", "2026-10-01", { playedRolesByCamp: top, championKdaByCamp: { enemy: enemyScores } }),
+      game("enemy-unscored", "aegis", "2026-10-02", { result: null, playedRolesByCamp: top }),
+      game("enemy-mid", "aegis", "2026-10-03", { result: "Défaite", playedRolesByCamp: { enemy: { Gnar: "MID" } },
+        championKdaByCamp: { enemy: { Gnar: score(0, 2, 0) } } }),
+      game("our-top", "aegis", "2026-10-04", { enemyPicks: otherPicks, allyPicks: picks, allyPicksComplete: true,
+        playedRolesByCamp: { ally: { Gnar: "TOP" } }, championKdaByCamp: { ally: { Gnar: score(6, 1, 1) } } }),
+    ];
+    await mount(collection({ opponentMatches: matches }), { opponentId: "aegis" });
+    await selectTab("Champions");
+    const visibleText = node => content(node).replace(/\s+/g, " ");
+    const rowStats = row => row.findAllByType("b").map(visibleText);
+    expect(rowStats(playedButton("Leurs champions", "Gnar", 2))).toEqual(["0 %", "4,00"]);
+    expect(rowStats(playedButton("Leurs champions", "Gnar"))).toEqual(["100 %", "0,00"]);
+    expect(rowStats(playedButton("Nos champions", "Gnar"))).toEqual(["100 %", "7,00"]);
+
+    await click("Par fréquence");
+    expect(rowStats(playedButton("Leurs champions", "Gnar", 3))).toEqual(["50 %", "2,00"]);
+    await selectPlayed("Leurs champions", "Gnar", 3);
+    const details = () => renderer.root.findByProps({ "aria-label": "Statistiques du champion" });
+    const summary = () => Object.fromEntries(details().findAllByType("dt").map(term =>
+      [content(term), term.parent.findAllByType("dd").map(visibleText)]));
+    expect(summary()).toEqual({
+      "WR adverse": ["50 %", "1 V · 1 D"],
+      "Ratio KDA": ["2,00", "2/3 parties"],
+      "Fréquence de pick": ["75 %", "3/4 compositions"],
+      "Participation aux éliminations": ["80 %", "1/3 parties"],
+    });
+    const panel = renderer.root.findByProps({ role: "tabpanel" });
+    const meeting = id => panel.findAllByType("a").find(link => new URL(link.props.href, "https://nxt5.test").searchParams.get("match") === id);
+    expect(content(meeting("enemy-top"))).toContain("Notre victoire");
+    expect(content(meeting("enemy-mid"))).toContain("Notre défaite");
+    const kdaLine = id => content(meeting(id).findByProps({ className: "opponent-game-kda" }));
+    expect(kdaLine("enemy-top")).toBe("K/D/A4 / 2 / 4");
+    expect(kdaLine("enemy-unscored")).toBe("K/D/A—");
+    expect(content(panel)).not.toMatch(/résultats? inconnus?/i);
+    await click("Retour aux champions");
+    await selectPlayed("Nos champions", "Gnar");
+    expect(summary()["Notre WR"]).toEqual(["100 %", "1 V · 0 D"]);
+    expect(summary()).not.toHaveProperty("Participation aux éliminations");
+    expect(kdaLine("our-top")).toBe("K/D/A6 / 1 / 1");
+  });
+
   it("lists repeated and one-off played champions with their correct denominator", async () => {
     const partialRepeat = ["Ornn", "Viego", "Ahri", "Jinx", "Nami"];
     await mount(collection({ opponentMatches: [

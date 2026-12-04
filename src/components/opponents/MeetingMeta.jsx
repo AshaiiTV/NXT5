@@ -10,10 +10,12 @@ export function ReferenceDate({ value, source, withTime = false }) {
   const formatted = new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeStyle: withTime && /T\d{2}:\d{2}/.test(value) ? "short" : undefined }).format(date);
   return <time dateTime={date.toISOString()}>{source === "imported" ? t("Importée le {0}", [formatted]) : formatted}</time>;
 }
-export function ResultBadge({ match }) {
+export function ResultBadge({ match, ourPerspective = false }) {
   const result = matchResult(match);
   if (result === null) return <span data-result="unknown">—</span>;
-  return <span className="opponent-result" data-result={result === 1 ? "win" : "loss"}>{t(result === 1 ? "Victoire" : "Défaite")}</span>;
+  const win = ourPerspective ? "Notre victoire" : "Victoire";
+  const loss = ourPerspective ? "Notre défaite" : "Défaite";
+  return <span className="opponent-result" data-result={result === 1 ? "win" : "loss"}>{t(result === 1 ? win : loss)}</span>;
 }
 
 export function ResultSelect({ value, onChange }) {

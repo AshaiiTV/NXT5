@@ -9,6 +9,7 @@ import { ChampionPortrait, championDisplayName } from "../../pages/workspace/wor
 import { GroupedGameList } from "../games/GroupedGameList.jsx";
 import { matchResult } from "../../utils/statistics.js";
 import { ReferenceDate, ResultBadge, ResultSelect } from "./MeetingMeta.jsx";
+import { ChampionGameScore, ChampionRowStats, ChampionStatSummary } from "./OpponentChampionStats.jsx";
 import { Button } from "../ui/Core.jsx";
 import HistoryPagination, { historyPageSize } from "./HistoryPagination.jsx";
 import "./opponent-ban-comparison.css";
@@ -28,16 +29,18 @@ const laneOrder = [...ROLES, "unknown"];
 const positionName = role => role === "unknown" ? t("Poste non renseigné") : t(roleLabel(role));
 
 function RankingList({ camp, role, labels, entries, pageSize, choice, onChoose, describedBy }) {
+  const listId = useId();
   const [rankingIndex, setRankingIndex] = useState(0);
   const pageCount = Math.max(1, Math.ceil(entries.length / pageSize));
   const page = Math.min(Math.floor(rankingIndex / pageSize) + 1, pageCount);
   const start = (page - 1) * pageSize;
   return <>
     <ol className="opponent-ban-ranking" start={start + 1}>
-      {entries.slice(start, start + pageSize).map(({ champion, count }, index) => {
+      {entries.slice(start, start + pageSize).map(({ champion, count, stats }, index) => {
         const name = championDisplayName(champion);
         const active = choice?.camp === camp && choice.champion === champion && choice.role === role;
-        return <li key={champion}><button type="button" aria-describedby={describedBy} aria-current={active ? "true" : undefined}
+        const statsId = `${listId}-stats-${start + index}`;
+        return <li key={champion}><button type="button" data-stats={stats ? true : undefined} aria-describedby={stats ? `${describedBy} ${statsId}` : describedBy} aria-current={active ? "true" : undefined}
           onClick={(event) => {
             setRankingIndex(start + index);
             onChoose({ camp, champion, role }, event.currentTarget);
@@ -45,6 +48,7 @@ function RankingList({ camp, role, labels, entries, pageSize, choice, onChoose, 
           aria-label={t(count === 1 ? labels.oneMatch : labels.manyMatches, [name, count])}>
           <span className="opponent-ban-portrait" aria-hidden="true"><ChampionPortrait champion={champion} /></span>
           <strong>{name}</strong><span className="opponent-ban-count">×{count}</span>
+          {stats && <ChampionRowStats stats={stats} id={statsId} />}
           <ChevronRight className="opponent-ban-open" size={14} aria-hidden="true" />
         </button></li>;
       })}
@@ -77,7 +81,7 @@ function CampRanking({ camp, labels, summary, roles, documented, emptyMessage, t
   </section>;
 }
 
-function ChampionMatches({ labels, choice, matches, filterResults, wide, pageSize, teamId, memberships, onOpenGroup, headingRef, onBack }) {
+function ChampionMatches({ labels, choice, entry, matches, filterResults, wide, pageSize, teamId, memberships, onOpenGroup, headingRef, onBack }) {
   const [requestedPage, setPage] = useState(1);
   const [result, setResult] = useState("all");
   const filtered = result === "all" ? matches : matches.filter(match => String(matchResult(match)) === result);
@@ -92,14 +96,16 @@ function ChampionMatches({ labels, choice, matches, filterResults, wide, pageSiz
         <X size={16} aria-hidden="true" />
       </button>}
     </div>
+    {entry?.stats && <ChampionStatSummary entry={entry} camp={choice.camp} />}
     {filterResults && (matches.length > 1 || result !== "all") && <div className="opponent-match-toolbar">
       <ResultSelect value={result} onChange={value => { setResult(value); setPage(1); }} />
     </div>}
     <GroupedGameList matches={filtered.slice(start, start + pageSize)} memberships={memberships} onOpenGroup={onOpenGroup}
-      className="opponent-match-list" renderGame={(match, otherGroupLinks) => <li key={match.id}><a className="opponent-meeting-row" href={`/games?match=${encodeURIComponent(match.id)}${teamId ? `&team=${encodeURIComponent(teamId)}` : ""}`}>
+      className="opponent-match-list" renderGame={(match, otherGroupLinks) => <li key={match.id}><a className="opponent-meeting-row" data-champion-score={filterResults || undefined} href={`/games?match=${encodeURIComponent(match.id)}${teamId ? `&team=${encodeURIComponent(teamId)}` : ""}`}>
         <strong className="opponent-meeting-name">{match.label || match.gameId || t("Partie sans nom")}</strong>
         <span className="opponent-meeting-date"><ReferenceDate value={match.date} source={match.dateSource} withTime /></span>
-        <span className="opponent-meeting-result"><ResultBadge match={match} /></span>
+        <span className="opponent-meeting-result"><ResultBadge match={match} ourPerspective={filterResults && choice.camp === "enemy"} /></span>
+        {filterResults && <ChampionGameScore score={match.championKdaByCamp?.[choice.camp]?.[choice.champion]} />}
         <ChevronRight size={16} aria-hidden="true" />
       </a>{otherGroupLinks}</li>} />
     {!filtered.length && <p>{t(matches.length ? "Aucune partie ne correspond à ces filtres." : "Aucune partie liée")}</p>}
@@ -129,6 +135,9 @@ export function OpponentChampionComparison({ kind, model, teamId, memberships, o
     returnTarget.current = button;
     setChoice(selection);
   }
+  const selectedCamp = played && choice ? model.playedPicksByCamp[choice.camp] : null;
+  const selectedEntries = choice?.role ? selectedCamp?.byRole[choice.role] : selectedCamp?.entries;
+  const entry = selectedEntries?.find(item => item.champion === choice.champion);
   const matches = choice && model.observations.filter(match => {
     if (choice.role) return match.playedRolesByCamp[choice.camp][choice.champion] === choice.role;
     const champions = played ? match.playedPicksByCamp[choice.camp] : match.banRecords[choice.camp]?.selected;
@@ -155,7 +164,7 @@ export function OpponentChampionComparison({ kind, model, teamId, memberships, o
           pageSize={pageSize} choice={choice} onChoose={choose} />;
       })}
     </div>
-    {choice && <ChampionMatches labels={labels} filterResults={played} key={[choice.camp, choice.champion, choice.role].join("-")} choice={choice} wide={wide} pageSize={pageSize} teamId={teamId} memberships={memberships} onOpenGroup={onOpenGroup} headingRef={headerRef} onBack={() => setChoice(null)}
+    {choice && <ChampionMatches labels={labels} entry={entry} filterResults={played} key={[choice.camp, choice.champion, choice.role].join("-")} choice={choice} wide={wide} pageSize={pageSize} teamId={teamId} memberships={memberships} onOpenGroup={onOpenGroup} headingRef={headerRef} onBack={() => setChoice(null)}
       matches={matches} />}
   </div>;
 }
