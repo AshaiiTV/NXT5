@@ -742,7 +742,9 @@ Sur mobile, conserver les noms et les actions entiers, permettre le retour à la
 
 ### Pages d’information et pied de page
 
-Évolution autorisée le 14 septembre 2026 : limiter le footer à trois accès textuels, sans boutons encadrés ni succession de sept titres : « Cadre légal », « Données & cookies » et « Réseaux & contact ». Aligner la petite signature et ces trois liens sur la grille de la page. « Découvrir NXT5 » regroupe les guides et destinations complémentaires dans un volet natif. La gestion des cookies et la mention de non-affiliation à Riot Games restent visibles. Sur l’accueil, les reflets de l’eau s’atténuent sous les commandes.
+Évolution autorisée le 14 septembre 2026 : limiter le footer à trois accès textuels, sans boutons encadrés ni succession de sept titres : « Cadre légal », « Données & cookies » et « Réseaux & contact ». Aligner la petite signature et ces trois liens sur la grille de la page. « Découvrir NXT5 » regroupe les guides et destinations complémentaires dans un volet natif. La gestion des cookies et la mention de non-affiliation à Riot Games restent visibles.
+
+Sur l’accueil, « Entrez à cinq. Avancez ensemble. » ouvre le pied de page avec le 5 Lueur Douce, « Créer mon espace » et l’accès à la démo. Les mêmes liens et préférences prolongent l’invitation dans une seule scène. Les reflets de l’eau s’atténuent à l’approche des commandes pour terminer la page dans le bleu nuit.
 
 - La navigation publique reprend ces trois rubriques et indique la rubrique courante. Mentions légales, CGU et règlement restent accessibles dans Cadre légal ; confidentialité et cookies partagent leur navigation. Toutes les adresses existantes restent disponibles et les textes juridiques ne sont pas modifiés par cette évolution visuelle.
 - Les documents présentent une introduction ouverte, une navigation latérale sur grand écran, un sommaire repliable et un seul `Surface` de lecture. Les sections numérotées sont séparées par des filets ; le texte courant reste à 16 px, de graisse normale, avec une longueur de ligne maîtrisée. Sur mobile, la navigation précède le document sans colonne latérale.

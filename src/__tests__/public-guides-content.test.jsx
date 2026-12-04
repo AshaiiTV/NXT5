@@ -41,6 +41,7 @@ describe("public guidance and discovery links", () => {
     expect(html).toContain('aria-label="Découvrir NXT5"');
     expect(html).toContain('aria-label="Informations et contact"');
     expect(html).toContain('aria-haspopup="dialog"');
+    expect(html).not.toContain("Entrez à cinq.");
   });
 
   it("links community readers to the full contact instructions without repeating them", () => {

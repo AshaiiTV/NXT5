@@ -1,5 +1,4 @@
 import { DraftScene, PlanningScene } from "./HomeTeamPreviews.jsx";
-import GlassScene from "../../components/brand/GlassScene.jsx";
 import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
 import React, { useState } from "react";
@@ -52,7 +51,7 @@ const CHAPTERS = [
     preview: <PlanningScene />,
   },
 ];
-export default function ProductStory({ reduced = false, motionEnabled = true, navigate }) {
+export default function ProductStory({ reduced = false, navigate }) {
   useLanguage();
   const [selected, setSelected] = useState("analyse");
   return (
@@ -100,29 +99,6 @@ export default function ProductStory({ reduced = false, motionEnabled = true, na
         <StoryLink href={demoPath("joueurs")} navigate={navigate} className="ps-text-link ps-players-link">
           {t("Voir les profils des joueurs")} <ArrowRight size={16} aria-hidden="true" />
         </StoryLink>
-      </section>
-      <section className="ps-final" aria-labelledby="ps-final-title">
-        <div className="ps-final-track" aria-hidden="true">
-          <GlassScene className="ps-final-glass" motionEnabled={motionEnabled} />
-        </div>
-        <div className="ps-final-copy">
-          <p>{t("La prochaine partie vous attend.")}</p>
-          <h2 id="ps-final-title">
-            {t("Entrez à cinq.")}
-            <br />
-            {t("Avancez ensemble.")}
-          </h2>
-        </div>
-        <div className="ps-final-actions">
-          <StoryLink className="ps-primary" href="/creer-un-compte" navigate={navigate}>
-            {t("Créer mon espace")}
-            <ArrowUpRight size={20} aria-hidden="true" />
-          </StoryLink>
-          <StoryLink className="ps-text-link" href="/demo" navigate={navigate}>
-            {t("Commencer par la démo")}
-            <ArrowRight size={17} aria-hidden="true" />
-          </StoryLink>
-        </div>
       </section>
     </div>
   );

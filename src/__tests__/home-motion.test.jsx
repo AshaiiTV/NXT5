@@ -71,6 +71,25 @@ describe("published immersive home", () => {
     expect(html).not.toContain('href="https://nxt5.org/');
   });
 
+  it("groups the closing invitation, navigation and preferences in one page footer", () => {
+    const root = mount(<HomeScreen />);
+    const footer = root.findByType("footer");
+    expect(root.findByType("main").findAllByType("footer")).toHaveLength(0);
+    expect(content(footer.findByType("h2"))).toContain("Entrez à cinq.");
+    const actions = footer.findAllByType("a").map(link => [normalizedContent(link), link.props.href]);
+    expect(actions).toEqual(expect.arrayContaining([
+      ["Créer mon espace", "/creer-un-compte"],
+      ["Commencer par la démo", "/demo"],
+      ["Cadre légal", "/mentions-legales"],
+      ["Données & cookies", "/confidentialite"],
+      ["Réseaux & contact", "/reseaux"],
+    ]));
+    expect(content(footer.findByType("summary"))).toContain("Découvrir NXT5");
+    expect(footer.findByType("select").props["aria-label"]).toBe("Langue du site");
+    expect(content(footer.findByProps({ "aria-haspopup": "dialog" }))).toBe("Gérer mes cookies");
+    expect(content(footer)).toContain("NXT5 n’est pas affilié à Riot Games.");
+  });
+
   it("goes straight from the hero to the corresponding public demo views", () => {
     const root = mount();
     expect(root.findAllByType("img").some(({ props }) => props.src?.endsWith("/lueur-douce-768.webp"))).toBe(false);

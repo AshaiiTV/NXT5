@@ -76,15 +76,18 @@ export function PublicInformationNav({ navigate, activePath }) {
   );
 }
 
-export function LegalLinks({ navigate, showDebriefGuide = true }) {
+export function LegalLinks({ navigate, showDebriefGuide = true, children }) {
   useLanguage();
   return (
     <footer className="nxt5-footer">
       <div className="nxt5-footer-inner">
+        {children}
         <div className="nxt5-footer-main">
-          <PublicTextLink href="/" navigate={navigate} aria-label={t("Accueil NXT5")} className="nxt5-footer-brand">
-            <Nxt5Wordmark className="nxt5-footer-wordmark" sizes="(max-width: 600px) 104px, 132px" />
-          </PublicTextLink>
+          {!children && (
+            <PublicTextLink href="/" navigate={navigate} aria-label={t("Accueil NXT5")} className="nxt5-footer-brand">
+              <Nxt5Wordmark className="nxt5-footer-wordmark" sizes="(max-width: 600px) 104px, 132px" />
+            </PublicTextLink>
+          )}
           <nav aria-label={t("Informations et contact")} className="nxt5-footer-information">
             {INFORMATION_GROUPS.map(({ href, label }) => (
               <PublicTextLink key={href} href={href} navigate={navigate}>
