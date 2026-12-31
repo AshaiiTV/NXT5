@@ -2,11 +2,12 @@ import { useLanguage } from "../../i18n/useLanguage.js";
 import { t } from "../../i18n/translate.js";
 import { getLocale } from "../../i18n/locale.js";
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Check, ExternalLink, Eye, Loader2, Megaphone, Plus, RefreshCw, Send } from "lucide-react";
+import { CalendarClock, Check, ExternalLink, Eye, ImagePlus, Loader2, Megaphone, Plus, RefreshCw, Send, X } from "lucide-react";
 import { apiFetch } from "../../api/client.js";
 import { ANNOUNCEMENT_API_VERSION, ANNOUNCEMENT_API_VERSION_HEADER } from "../../../shared/discord-announcements-contract.js";
 import { useAdminNavigationGuard } from "../../components/admin/AdminNavigationContext.jsx";
 import { Badge, Button, SelectInput, Surface, TextAreaInput, TextInput } from "../../components/ui/Core.jsx";
+import { parisDateTime, parseSchedule, readAnnouncementImage, scheduleLabel } from "./announcement-options.js";
 import "./community-announcements.css";
 
 const ENDPOINT = "admin-discord-announcements";
@@ -16,7 +17,7 @@ const announcementFetch = options => apiFetch(ENDPOINT, {
 });
 const MAX_CONTENT = 4096;
 const MAX_SERVERS = 10;
-const STATUS_LABELS = { sent: ["Envoyée", "green"], uncertain: ["À vérifier", "yellow"], sending: ["Envoi en cours", "cyan"], queued: ["En attente", "slate"], failed: ["Échec", "red"] };
+const STATUS_LABELS = { sent: ["Envoyée", "green"], uncertain: ["À vérifier", "yellow"], sending: ["Envoi en cours", "cyan"], queued: ["En attente", "slate"], failed: ["Échec", "red"], scheduled: ["Programmée", "cyan"], cancelled: ["Annulée", "slate"] };
 const destinationKey = values => JSON.stringify(values.map(({ guildId, channelId }) => [guildId, channelId]).sort((a, b) => a[0].localeCompare(b[0])));
 const sameDestination = (a, b) => a.guildId === b.guildId && a.channelId === b.channelId;
 const pendingResult = result => result?.results.some(item => ["uncertain", "sending", "queued"].includes(item.status));
@@ -50,12 +51,15 @@ function validData(value) {
 }
 function combinedResult(reference, results) {
   return { reference, results, status: results.every(item => item.status === "sent") ? "sent"
+    : results.every(item => item.status === "scheduled") ? "scheduled"
+    : results.every(item => item.status === "cancelled") ? "cancelled"
     : results.every(item => item.status === "failed") ? "failed"
     : results.some(item => item.status === "sent") ? "partial" : "uncertain" };
 }
 function checkedResult(value, snapshot) {
   if (!Array.isArray(value?.results) || value.results.length !== snapshot.destinations.length
     || !snapshot.destinations.every(destination => value.results.filter(item => sameDestination(item, destination)).length === 1)
+    || value.results.some(item => item.status === "scheduled" && (!snapshot.scheduledAt || Date.parse(item.scheduledAt) !== Date.parse(snapshot.scheduledAt)))
     || value.results.some(item => !STATUS_LABELS[item.status])) throw new Error("Le résultat de tous les serveurs n’a pas pu être confirmé.");
   return combinedResult(snapshot.reference, value.results.map(item => ({ ...snapshot.destinations.find(destination => sameDestination(item, destination)), ...item })));
 }
@@ -65,6 +69,17 @@ function ResultsList({ results }) {
     const [label, tone] = STATUS_LABELS[item.status] || ["État inconnu", "slate"];
     return <li key={item.guildId}><div><strong>{item.guildName || t("Serveur {0}", [item.guildId])}</strong><p>#{item.channelName || item.channelId}</p>{item.error && <p>{t(item.error)}</p>}<DiscordLink href={item.messageUrl}>{t("Voir le message Discord")}</DiscordLink></div><Badge tone={tone}>{t(label)}</Badge></li>;
   })}</ul>;
+}
+
+function CancelSchedule({ reference, scheduledAt, disabled, onCancel }) {
+  const [confirm, setConfirm] = useState(false);
+  if (!(Date.parse(scheduledAt) > Date.now())) return null;
+  return confirm ? <div className="community-announcement-actions">
+    <p>{t("Annuler l’envoi de « {0} » sur tous les serveurs concernés ?", [reference])}</p>
+    <Button type="button" variant="danger" disabled={disabled} onClick={() => onCancel(reference)}>{t("Confirmer l’annulation")}</Button>
+    <Button type="button" variant="ghost" disabled={disabled} onClick={() => setConfirm(false)}>{t("Garder la programmation")}</Button>
+  </div> : <Button type="button" variant="ghost" icon={X} disabled={disabled} onClick={() => setConfirm(true)}
+    aria-label={t("Annuler la programmation de {0}", [reference])}>{t("Annuler la programmation")}</Button>;
 }
 
 export default function CommunityAnnouncementsPanel() {
@@ -77,6 +92,9 @@ export default function CommunityAnnouncementsPanel() {
   const [destinations, setDestinations] = useState([]);
   const [reference, setReference] = useState(newReference);
   const [content, setContent] = useState("");
+  const [schedule, setSchedule] = useState(null);
+  const [image, setImage] = useState(null);
+  const [imageError, setImageError] = useState("");
   const [preview, setPreview] = useState(null);
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState("");
@@ -90,6 +108,7 @@ export default function CommunityAnnouncementsPanel() {
   const attempt = useRef(null);
   const previewRef = useRef(null);
   const resultRef = useRef(null);
+  const fileInput = useRef(null);
 
   const clearAccess = useCallback(() => {
     setData(null); setPreview(null); setResult(null); setDestinations([]);
@@ -140,8 +159,17 @@ export default function CommunityAnnouncementsPanel() {
     return !guild?.error && guild?.channels.some(channel => channel.id === destination.channelId && channel.canSend);
   });
   const configured = validDestinations && !destinationChanged;
-  const validContent = Boolean(reference.trim() && content.trim()) && content.length <= MAX_CONTENT;
-  const dirty = destinationChanged || Boolean(content.trim() && result?.status !== "sent");
+  const { scheduledAt, error: scheduleError } = schedule ? parseSchedule(schedule) : {};
+  const validContent = Boolean(reference.trim() && content.trim()) && content.length <= MAX_CONTENT && !imageError && (!schedule || Boolean(scheduledAt));
+  const hasDraft = Boolean(content.trim() || image || schedule || imageError);
+  const dirty = destinationChanged || (hasDraft && !["sent", "scheduled", "cancelled"].includes(result?.status));
+  const history = data?.announcements.filter(item => item.status !== "scheduled").slice(0, 20) || [];
+  const upcoming = new Map();
+  for (const item of data?.announcements || []) {
+    if (item.status !== "scheduled" || item.reference === result?.reference) continue;
+    if (!upcoming.has(item.reference)) upcoming.set(item.reference, []);
+    upcoming.get(item.reference).push(item);
+  }
   useAdminNavigationGuard({ dirty, disabled: Boolean(busy) });
   useEffect(() => {
     if (!dirty || typeof window === "undefined") return undefined;
@@ -154,6 +182,41 @@ export default function CommunityAnnouncementsPanel() {
 
   function change(setter, value) {
     revision.current += 1; setPreview(null); setError(""); setNotice(""); setter(value);
+  }
+  function removeImage() {
+    change(setImage, null); setImageError("");
+  }
+  async function chooseImage(event) {
+    const file = event.target.files?.[0];
+    if (!file || mutation.current || locked) return;
+    event.target.value = "";
+    mutation.current = true; setBusy("image"); removeImage();
+    try {
+      const next = await readAnnouncementImage(file);
+      if (mounted.current) setImage(next);
+    } catch (failure) {
+      if (mounted.current) setImageError(failure.message || t("Impossible de lire ce fichier PNG."));
+    } finally { mutation.current = false; if (mounted.current) setBusy(""); }
+  }
+  async function cancelSchedule(targetReference) {
+    if (mutation.current || loading) return;
+    mutation.current = true; setBusy("cancel"); setError(""); setNotice("");
+    try {
+      const next = await announcementFetch({ method: "POST", body: JSON.stringify({ action: "cancel", reference: targetReference }) });
+      if (next?.reference !== targetReference || !next.results?.length || !next.results.every(item => item.status === "cancelled")) {
+        throw new Error(t("Annulation non confirmée. Actualise les serveurs pour vérifier l’état de l’annonce."));
+      }
+      if (!mounted.current) return;
+      if (attempt.current?.reference === targetReference) setResult(checkedResult(next, attempt.current));
+      else setNotice(t("Programmation annulée pour tous les serveurs."));
+      setData(current => ({ ...current, announcements: current.announcements.map(item => item.reference === targetReference ? { ...item, status: "cancelled" } : item) }));
+      refresh();
+    } catch (failure) {
+      if (!mounted.current) return;
+      if ([401, 403].includes(failure.status)) clearAccess();
+      else refresh();
+      setError(failure.message || t("Annulation non confirmée. Actualise les serveurs pour vérifier l’état de l’annonce."));
+    } finally { mutation.current = false; if (mounted.current) setBusy(""); }
   }
   function toggleGuild(guild, checked) {
     change(setDestinations, checked ? [...destinations, { guildId: guild.id, channelId: guild.channelId || "" }] : destinations.filter(item => item.guildId !== guild.id));
@@ -176,15 +239,18 @@ export default function CommunityAnnouncementsPanel() {
   }
   async function preparePreview(event, retry = false) {
     event?.preventDefault();
-    if (mutation.current || loading || (locked && !retry) || !configured || !validContent) return;
+    if (mutation.current || loading || (locked && !retry) || !configured || !validContent || (retry && attempt.current?.scheduledAt)) return;
     mutation.current = true;
     const currentRevision = revision.current;
     setBusy("preview"); setError(""); setNotice(""); setPreview(null);
     try {
-      const next = await announcementFetch({ method: "POST", body: JSON.stringify({ action: "preview", reference, content, destinations }) });
+      const options = { ...(scheduledAt && { scheduledAt }), ...(image && { image: { dataUrl: image.dataUrl, alt: image.alt.trim() } }) };
+      const next = await announcementFetch({ method: "POST", body: JSON.stringify({ action: "preview", reference, content, destinations, ...options }) });
       if (!next?.previewToken || next.content !== content || next.reference !== reference || !Array.isArray(next.destinations)
+        || (next.scheduledAt ?? null) !== (scheduledAt ?? null)
+        || (next.imageAlt ?? null) !== (options.image?.alt ?? null)
         || destinationKey(next.destinations) !== destinationKey(destinations)) throw new Error("L’aperçu est incomplet ou les destinations ont changé. Actualise les serveurs, puis prépare un nouvel aperçu.");
-      if (mounted.current && currentRevision === revision.current) setPreview(next);
+      if (mounted.current && currentRevision === revision.current) setPreview({ ...next, ...options });
     } catch (failure) {
       if (!mounted.current) return;
       if ([401, 403].includes(failure.status)) clearAccess();
@@ -198,6 +264,7 @@ export default function CommunityAnnouncementsPanel() {
     setBusy("publish"); setError(""); setNotice("");
     try {
       const next = await announcementFetch({ method: "POST", body: JSON.stringify({ action: "publish", reference: snapshot.reference, content: snapshot.content,
+        ...(snapshot.scheduledAt && { scheduledAt: snapshot.scheduledAt }), ...(snapshot.image && { image: snapshot.image }),
         destinations: snapshot.destinations.map(({ guildId, channelId }) => ({ guildId, channelId })), previewToken: snapshot.previewToken }) });
       const confirmed = checkedResult(next, snapshot);
       if (!mounted.current) return;
@@ -236,15 +303,19 @@ export default function CommunityAnnouncementsPanel() {
   function startNew() {
     if (mutation.current || !result || pendingResult(result)) return;
     revision.current += 1; attempt.current = null;
+    setSchedule(null); setImage(null); setImageError("");
     setReference(newReference()); setContent(""); setPreview(null); setResult(null); setError(""); setNotice("");
   }
 
   async function restore(targetReference) {
-    if (mutation.current || loading || content.trim() || result) return;
+    if (mutation.current || loading || hasDraft || result) return;
     const currentRevision = revision.current;
     mutation.current = true; setBusy("restore"); setError(""); setNotice("");
     try {
       const next = await announcementFetch({ method: "POST", body: JSON.stringify({ action: "restore", reference: targetReference }) });
+      if (next?.scheduledAt || next?.results?.some(item => item.scheduledAt || ["scheduled", "cancelled"].includes(item.status))) {
+        throw new Error(t("Une annonce programmée ne peut pas être renvoyée manuellement."));
+      }
       if (next?.reference !== targetReference || typeof next.content !== "string" || !Array.isArray(next.destinations) || !next.destinations.length) throw new Error("Impossible de retrouver le texte et les destinations de cette annonce.");
       const snapshot = { ...next, destinations: next.destinations.map(item => {
         const guild = data.guilds.find(value => value.id === item.guildId);
@@ -257,6 +328,7 @@ export default function CommunityAnnouncementsPanel() {
         return;
       }
       revision.current += 1; attempt.current = snapshot;
+      setImage(next.image || null);
       setReference(next.reference); setContent(next.content); setDestinations(next.destinations.map(({ guildId, channelId }) => ({ guildId, channelId })));
       setPreview(null); setResult(restored);
       setNotice("Annonce retrouvée. Prépare un nouvel aperçu pour envoyer uniquement aux destinations en attente ou en échec.");
@@ -276,6 +348,22 @@ export default function CommunityAnnouncementsPanel() {
     {error && <div className="community-announcement-notice is-error" role="alert">{t(error)}</div>}
     {loading && !data && <p className="community-announcement-help" role="status">{t("Chargement des serveurs du bot et de leurs salons…")}</p>}
     {data && <>
+      {upcoming.size > 0 && <section className="community-announcement-upcoming" aria-labelledby={`${id}-upcoming`}>
+        <h4 id={`${id}-upcoming`}>{t("Annonces programmées")}</h4>
+        {[...upcoming.values()].map(rows => {
+          const item = rows[0];
+          return <div key={item.reference}>
+            <strong>{item.reference}</strong>
+            <p><time dateTime={item.scheduledAt}>{scheduleLabel(item.scheduledAt)}</time>{item.hasImage && t(" · Image jointe")}</p>
+            <ul>{rows.map(row => {
+              const guild = data.guilds.find(value => value.id === row.guildId);
+              const channel = guild?.channels.find(value => value.id === row.channelId);
+              return <li key={row.guildId}>{row.guildName || guild?.name || row.guildId} · #{row.channelName || channel?.name || row.channelId}</li>;
+            })}</ul>
+            <CancelSchedule reference={item.reference} scheduledAt={item.scheduledAt} disabled={loading || Boolean(busy)} onCancel={cancelSchedule} />
+          </div>;
+        })}
+      </section>}
       {!data.community?.joined && <div className="community-announcement-notice"><strong>{t("Ajoute le bot à ton serveur communauté")}</strong><p>{t("Le serveur NXT5 indiqué sur la page Contact n’accueille pas encore le bot. Invite-le, puis actualise les serveurs pour choisir son salon.")}</p><DiscordLink kind="install" href={data.community?.installUrl}>{t("Inviter le bot sur le serveur communauté")}</DiscordLink><p>{t("L’autorisation s’ouvre dans Discord et demande la permission Administrateur. Tu dois pouvoir gérer ce serveur.")}</p></div>}
       <fieldset className="community-announcement-servers" aria-describedby={`${id}-servers-help`}>
         <legend>{t("Serveurs destinataires")}</legend>
@@ -298,6 +386,7 @@ export default function CommunityAnnouncementsPanel() {
         })}
         {destinations.filter(item => !data.guilds.some(guild => guild.id === item.guildId)).map(item => <div className="community-announcement-guild" key={item.guildId}><label className="community-announcement-guild-choice"><input type="checkbox" checked onChange={() => change(setDestinations, destinations.filter(destination => destination.guildId !== item.guildId))} disabled={locked || busy === "configure"} /><span>{t("Serveur ")}{item.guildId}{t(" indisponible")}</span></label><p className="community-announcement-help">{t("Actualise les serveurs ou retire cette destination avant de continuer.")}</p></div>)}
       </fieldset>
+      {destinationChanged && upcoming.size > 0 && <p className="community-announcement-notice" role="alert">{t("Modifier les destinations bloquera les annonces déjà programmées.")}</p>}
       <div className="community-announcement-actions"><Button type="button" variant="ghost" icon={busy === "configure" ? Loader2 : Check} onClick={configure} disabled={loading || Boolean(busy) || !destinationChanged || !validDestinations}>{busy === "configure" ? t("Enregistrement…") : result ? t("Rétablir les destinations de cet envoi") : t("Enregistrer les destinations")}</Button><DiscordLink kind="install" href={data.installUrl}>{t("Ajouter le bot à un autre serveur")}</DiscordLink></div>
       <p className="community-announcement-help">{!destinations.length ? t("Sélectionne au moins un serveur pour préparer l’aperçu.") : !validDestinations ? t("Choisis un salon autorisé pour chaque serveur sélectionné.") : destinationChanged ? t("Enregistre ces destinations avant de préparer l’aperçu.") : t("{0} serveur{1} sélectionné{2}. L’envoi aura lieu uniquement après ta confirmation de l’aperçu.", [destinations.length, destinations.length > 1 ? "s" : "", destinations.length > 1 ? "s" : ""])}</p>
       {notice && <p className="community-announcement-notice" role="status">{t(notice)}</p>}
@@ -306,30 +395,83 @@ export default function CommunityAnnouncementsPanel() {
         <p className="community-announcement-help" id={`${id}-reference-help`}>{t("Conservé pour chaque serveur lors d’une vérification ou d’une reprise, afin d’éviter les doublons.")}</p>
         <TextAreaInput label={t("Texte de l’annonce (Markdown Discord)")} value={content} onChange={value => change(setContent, value)} rows={10} maxLength={MAX_CONTENT} required disabled={locked} placeholder={t("Rédige ou colle ton annonce ici…")} aria-describedby={`${id}-content-help`} />
         <div className="community-announcement-editor-meta" id={`${id}-content-help`}><p>{t("Les mentions ne déclenchent aucune notification.")}</p><span>{content.length} / {MAX_CONTENT}{t(" caractères")}</span></div>
+        {(!locked || image) && <div className="community-announcement-image">
+          {!locked && <div className="community-announcement-actions">
+            <input ref={fileInput} hidden type="file" accept="image/png" onChange={chooseImage} disabled={Boolean(busy)} />
+            <Button type="button" variant="secondary" icon={ImagePlus} disabled={Boolean(busy)} loading={busy === "image"} aria-describedby={`${id}-image-help`} onClick={() => fileInput.current?.click()}>
+              {image ? t("Changer l’image") : t("Ajouter une image")}
+            </Button>
+            {(image || imageError) && <Button type="button" variant="ghost" icon={X} disabled={Boolean(busy)} onClick={removeImage}>{t("Retirer l’image")}</Button>}
+            <p id={`${id}-image-help`}>{t("PNG · 3 Mio maximum · 4 096 px par côté")}</p>
+          </div>}
+          {imageError && <p role="alert" className="community-announcement-notice is-error">{imageError}</p>}
+          {image && <div className="community-announcement-attachment">
+            <img src={image.dataUrl} alt={image.alt || t("Image de l’annonce")} />
+            <TextInput label={t("Texte alternatif (facultatif)")} value={image.alt} maxLength={512} disabled={locked}
+              placeholder={t("Décris ce que montre l’image")} onChange={alt => change(setImage, { ...image, alt })} />
+          </div>}
+        </div>}
+        {!locked && <>
+          <div className="community-announcement-schedule">
+            <SelectInput label={t("Moment de l’envoi")} value={schedule ? "scheduled" : "now"} onChange={value => change(setSchedule, value === "scheduled" ? { date: "", time: "" } : null)}>
+              <option value="now">{t("Dès la confirmation")}</option>
+              <option value="scheduled">{t("Programmer")}</option>
+            </SelectInput>
+            {schedule && <>
+              <TextInput type="date" label={t("Date (Paris)")} value={schedule.date} required min={parisDateTime(Date.now()).date}
+                aria-invalid={Boolean(scheduleError)} aria-describedby={scheduleError ? `${id}-schedule-error` : undefined} onChange={date => change(setSchedule, { ...schedule, date })} />
+              <TextInput type="time" label={t("Heure (Paris)")} value={schedule.time} required step={60}
+                aria-invalid={Boolean(scheduleError)} aria-describedby={scheduleError ? `${id}-schedule-error` : undefined} onChange={time => change(setSchedule, { ...schedule, time })} />
+            </>}
+          </div>
+          {scheduleError && <p className="community-announcement-notice is-error" role="alert" id={`${id}-schedule-error`}>{scheduleError}</p>}
+        </>}
         {!locked && <div className="community-announcement-actions"><Button type="submit" variant={preview ? "ghost" : "primary"} icon={busy === "preview" ? Loader2 : Eye} disabled={loading || Boolean(busy) || !configured || !validContent}>{busy === "preview" ? t("Préparation de l’aperçu…") : t("Préparer l’aperçu")}</Button><p>{t("L’aperçu ne publie aucun message.")}</p></div>}
       </form>
       {preview && <section className="community-announcement-preview" aria-labelledby={`${id}-preview-title`}>
         <h4 id={`${id}-preview-title`} ref={previewRef} tabIndex={-1}>{t("Aperçu de l’annonce")}</h4>
         <ul className="community-announcement-targets">{preview.destinations.map(item => <li key={item.guildId}><strong>{item.guildName || item.guildId}</strong> · #{item.channelName || item.channelId}</li>)}</ul>
         <p className="community-announcement-help">{t("Texte exact à publier. La mise en forme Markdown sera appliquée dans Discord.")}</p><pre>{preview.content}</pre>
-        <div className="community-announcement-actions"><Button type="button" icon={busy === "publish" ? Loader2 : Send} onClick={publish} disabled={loading || Boolean(busy) || !configured}>{busy === "publish" ? t("Publication…") : result ? t("Reprendre les envois sur Discord") : t("Publier sur Discord")}</Button><p>{result ? t("Seuls les envois en attente ou en échec seront tentés. Les messages déjà envoyés ou à vérifier ne sont pas renvoyés.") : t("Cette action publie dans les {0}.", [preview.destinations.length === 1 ? t("serveur et salon indiqués") : t("{0} serveurs indiqués", [preview.destinations.length])])}</p></div>
+        {preview.image && <img className="community-announcement-preview-image" src={preview.image.dataUrl} alt={preview.image.alt || t("Image de l’annonce")} />}
+        {preview.scheduledAt && <p><strong><time dateTime={preview.scheduledAt}>{scheduleLabel(preview.scheduledAt)}</time></strong></p>}
+        <div className="community-announcement-actions">
+          <Button type="button" loading={busy === "publish"} icon={preview.scheduledAt ? CalendarClock : Send} onClick={publish} disabled={loading || Boolean(busy) || !configured || !validContent}>
+            {preview.scheduledAt ? t("Programmer sur Discord") : busy === "publish" ? t("Publication…") : result ? t("Reprendre les envois sur Discord") : t("Publier sur Discord")}
+          </Button>
+          <p>{preview.scheduledAt ? t("Le bot enverra l’annonce à l’heure indiquée, même si tu fermes cette page.") : result ? t("Seuls les envois en attente ou en échec seront tentés. Les messages déjà envoyés ou à vérifier ne sont pas renvoyés.") : t("Cette action publie dans les {0}.", [preview.destinations.length === 1 ? t("serveur et salon indiqués") : t("{0} serveurs indiqués", [preview.destinations.length])])}</p>
+        </div>
       </section>}
-      {result && <div ref={resultRef} tabIndex={-1} role="status" className={`community-announcement-notice ${result.status === "sent" ? "is-success" : "is-uncertain"}`}>
-        <strong>{result.status === "sent" ? t("Annonce publiée sur tous les serveurs sélectionnés.") : result.status === "failed" ? t("Les envois ont échoué.") : t("Publication à compléter ou à vérifier.")}</strong>
+      {result && <div ref={resultRef} tabIndex={-1} role="status" className={`community-announcement-notice ${["sent", "scheduled", "cancelled"].includes(result.status) ? "is-success" : "is-uncertain"}`}>
+        <strong>{result.status === "scheduled" ? t("Annonce programmée pour le {0}.", [scheduleLabel(result.results[0].scheduledAt)])
+          : result.status === "cancelled" ? t("Programmation annulée pour tous les serveurs.")
+          : result.status === "sent" ? t("Annonce publiée sur tous les serveurs sélectionnés.") : result.status === "failed" ? t("Les envois ont échoué.") : t("Publication à compléter ou à vérifier.")}</strong>
         <p>{t("Identifiant : ")}{result.reference}</p><ResultsList results={result.results} />
         <div className="community-announcement-actions">
           {result.results.some(item => ["sending", "uncertain"].includes(item.status)) && <Button type="button" variant="ghost" icon={busy === "recover" ? Loader2 : RefreshCw} onClick={() => recover(result.reference)} disabled={loading || Boolean(busy)}>{t("Vérifier le résultat")}</Button>}
-          {result.results.some(item => ["failed", "queued"].includes(item.status)) && !preview && <Button type="button" variant="ghost" icon={Eye} onClick={() => preparePreview(null, true)} disabled={loading || Boolean(busy) || !configured}>{t("Préparer la reprise des envois")}</Button>}
+          {result.status === "scheduled" && <CancelSchedule reference={result.reference} scheduledAt={result.results[0].scheduledAt} disabled={loading || Boolean(busy)} onCancel={cancelSchedule} />}
+          {!schedule && result.results.some(item => ["failed", "queued"].includes(item.status)) && !preview && <Button type="button" variant="ghost" icon={Eye} onClick={() => preparePreview(null, true)} disabled={loading || Boolean(busy) || !configured}>{t("Préparer la reprise des envois")}</Button>}
           {!pendingResult(result) && <Button type="button" variant="ghost" icon={Plus} onClick={startNew} disabled={Boolean(busy)}>{t("Nouvelle annonce")}</Button>}
         </div>
       </div>}
-      <details className="community-announcement-history"><summary>{t("Derniers envois · ")}{Math.min(data.announcements.length, 20)}</summary>
-        {data.announcements.length ? <ol>{data.announcements.slice(0, 20).map(item => {
+      <details className="community-announcement-history"><summary>{t("Derniers envois · ")}{history.length}</summary>
+        {history.length ? <ol>{history.map(item => {
           const [label, tone] = STATUS_LABELS[item.status] || ["État inconnu", "slate"];
           const guild = data.guilds.find(value => value.id === item.guildId);
           const name = guild?.channels.find(value => value.id === item.channelId)?.name;
           const checking = checkingReference === `${item.reference}:${item.guildId}`;
-          return <li key={item.id || `${item.reference}:${item.guildId}`}><div><strong>{item.reference}</strong><p>{item.guildName || guild?.name || t("Serveur {0}", [item.guildId])} · #{item.channelName || name || item.channelId}</p><p><time dateTime={item.createdAt || undefined}>{announcementDate(item.createdAt)}</time></p><DiscordLink href={item.messageUrl}>{t("Voir le message Discord")}</DiscordLink>{["uncertain", "sending"].includes(item.status) && <div className="community-announcement-actions"><Button type="button" variant="ghost" icon={checking ? Loader2 : RefreshCw} onClick={() => recover(item.reference, item.guildId)} disabled={loading || Boolean(busy)} aria-label={t("Vérifier {0} sur {1}", [item.reference, item.guildName || guild?.name || item.guildId])}>{checking ? t("Vérification…") : t("Vérifier cet envoi")}</Button></div>}{["queued", "failed"].includes(item.status) && <div className="community-announcement-actions"><Button type="button" variant="ghost" icon={RefreshCw} onClick={() => restore(item.reference)} disabled={loading || Boolean(busy) || Boolean(content.trim()) || Boolean(result)}>{t("Reprendre cette annonce")}</Button>{(content.trim() || result) && <p className="community-announcement-help">{t("Termine ou vide le brouillon en cours avant de reprendre cette annonce.")}</p>}</div>}</div><Badge tone={tone}>{t(label)}</Badge></li>;
+          return <li key={item.id || `${item.reference}:${item.guildId}`}><div>
+            <strong>{item.reference}</strong>
+            <p>{item.guildName || guild?.name || t("Serveur {0}", [item.guildId])} · #{item.channelName || name || item.channelId}</p>
+            <p><time dateTime={item.scheduledAt || item.createdAt || undefined}>{item.scheduledAt ? scheduleLabel(item.scheduledAt) : announcementDate(item.createdAt)}</time>{item.hasImage && t(" · Image jointe")}</p>
+            <DiscordLink href={item.messageUrl}>{t("Voir le message Discord")}</DiscordLink>
+            {["uncertain", "sending"].includes(item.status) && <div className="community-announcement-actions">
+              <Button type="button" variant="ghost" icon={checking ? Loader2 : RefreshCw} onClick={() => recover(item.reference, item.guildId)} disabled={loading || Boolean(busy)} aria-label={t("Vérifier {0} sur {1}", [item.reference, item.guildName || guild?.name || item.guildId])}>{checking ? t("Vérification…") : t("Vérifier cet envoi")}</Button>
+            </div>}
+            {!item.scheduledAt && ["queued", "failed"].includes(item.status) && <div className="community-announcement-actions">
+              <Button type="button" variant="ghost" icon={RefreshCw} onClick={() => restore(item.reference)} disabled={loading || Boolean(busy) || hasDraft || Boolean(result)}>{t("Reprendre cette annonce")}</Button>
+              {(hasDraft || result) && <p className="community-announcement-help">{t("Termine ou vide le brouillon en cours avant de reprendre cette annonce.")}</p>}
+            </div>}
+          </div><Badge tone={tone}>{t(label)}</Badge></li>;
         })}</ol> : <p className="community-announcement-help">{t("Aucune annonce enregistrée.")}</p>}
       </details>
     </>}

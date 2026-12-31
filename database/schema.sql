@@ -1,5 +1,10 @@
 create extension if not exists pgcrypto;
 
+-- Community announcement tables live in the incremental Discord migrations,
+-- outside this partial schema. The batch definition and its immutable fields
+-- are maintained in 20260925_discord_community_destinations.sql and
+-- 20261231_discord_community_schedule.sql (schedule, cancellation and PNG).
+
 create table if not exists users (
   id uuid primary key default gen_random_uuid(),
   account_name text not null unique,
