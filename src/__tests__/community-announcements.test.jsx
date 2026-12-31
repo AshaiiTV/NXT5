@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiFetch } from "../api/client.js";
 import { Button, SelectInput, TextAreaInput, TextInput } from "../components/ui/Core.jsx";
 import CommunityAnnouncementsPanel from "../pages/admin/CommunityAnnouncementsPanel.jsx";
+import { parseSchedule, readAnnouncementImage } from "../pages/admin/announcement-options.js";
 import BotPublicationsPage from "../pages/admin/BotPublicationsPage.jsx";
 
 vi.mock("../api/client.js", () => ({ apiFetch: vi.fn() }));
@@ -46,7 +47,7 @@ beforeEach(() => {
   currentState = state();
   post = vi.fn(async body => {
     if (body.action === "configure") { currentState = { ...currentState, destinations: body.destinations }; return { destinations: body.destinations }; }
-    if (body.action === "preview") return { reference: body.reference, content: body.content, destinations: body.destinations.map(describeDestination), previewToken: "signed-preview-token" };
+    if (body.action === "preview") return { reference: body.reference, content: body.content, destinations: body.destinations.map(describeDestination), previewToken: "signed-preview-token", scheduledAt: body.scheduledAt ?? null, imageAlt: body.image?.alt ?? null };
     const destinations = body.destinations || currentState.destinations.filter(item => !body.guildId || item.guildId === body.guildId);
     return response(body.reference, destinations);
   });
@@ -59,10 +60,11 @@ afterEach(() => {
   for (const [path, options] of apiFetch.mock.calls) {
     if (path !== ENDPOINT) continue;
     const headers = new Headers(options?.headers);
-    expect(headers.get("X-NXT5-Announcements-Version")).toBe("2");
+    expect(headers.get("X-NXT5-Announcements-Version")).toBe("3");
     if (options?.method === "POST") expect(headers.get("Content-Type")).toBe("application/json");
   }
   renderers.splice(0).forEach(renderer => act(() => renderer.unmount())); vi.resetAllMocks();
+  vi.useRealTimers(); vi.unstubAllGlobals();
 });
 
 async function render(element = <CommunityAnnouncementsPanel />) {
@@ -87,6 +89,103 @@ const messageLinks = renderer => renderer.root.findAllByType("a").filter(node =>
 
 // Exercise the public UI flow with simulated API responses; no Discord request or publication is made.
 describe("community Discord announcements", () => {
+  const midnight = "2026-12-31T23:00:00.000Z";
+  async function setMidnight(renderer) {
+    vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
+    await act(async () => field(renderer, SelectInput, "Moment de l’envoi").props.onChange("scheduled"));
+    await act(async () => field(renderer, TextInput, "Date (Paris)").props.onChange("2027-01-01"));
+    await act(async () => field(renderer, TextInput, "Heure (Paris)").props.onChange("00:00"));
+  }
+  const selectImage = async (renderer, file) => act(async () => renderer.root.findByProps({ type: "file" }).props.onChange({ target: { files: [file] } }));
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+  function pngFile() {
+    vi.stubGlobal("FileReader", class {
+      readAsDataURL() { this.result = "data:image/png;base64," + png; this.onload(); }
+    });
+    return new File([Buffer.from(png, "base64")], "image.png", { type: "image/png" });
+  }
+  it("uses Paris midnight and rejects both skipped and ambiguous clock times", () => {
+    const now = Date.parse("2026-12-31T12:00:00Z");
+    const date = (date, time) => parseSchedule({ date, time }, now);
+    expect(date("2027-01-01", "00:00").scheduledAt).toBe(midnight);
+    expect(date("2027-06-08", "20:30").scheduledAt).toBe("2027-06-08T18:30:00.000Z");
+    for (const day of ["2026-12-30", "2027-03-28", "2027-10-31", "2028-01-02"]) expect(date(day, "02:30").error).toBeTruthy();
+  });
+  it("keeps the PNG, alt text and exact UTC minute through confirmation, then allows a single batch cancellation", async () => {
+    const renderer = await render();
+    await fill(renderer); await setMidnight(renderer);
+    await selectImage(renderer, pngFile());
+    await preview(renderer);
+    expect(button(renderer, "Publier sur Discord")).toBeUndefined();
+    await act(async () => field(renderer, TextInput, "Texte alternatif (facultatif)").props.onChange("Vœux 2027"));
+    expect(button(renderer, "Programmer sur Discord")).toBeUndefined();
+    await preview(renderer);
+    const ref = reference(renderer).props.value;
+    const item = { ...firstDestination, reference: ref, status: "scheduled", scheduledAt: midnight, hasImage: true };
+    expect(actions("preview").at(-1)).toMatchObject({ scheduledAt: midnight, image: { dataUrl: "data:image/png;base64," + png, alt: "Vœux 2027" } });
+    expect(text(renderer)).toContain("heure de Paris");
+    expect(actions("publish")).toHaveLength(0);
+    currentState.announcements = [item];
+    post.mockResolvedValueOnce({ reference: ref, results: [item] });
+    await click(renderer, "Programmer sur Discord");
+    expect(actions("publish")[0]).toEqual({ ...actions("preview").at(-1), action: "publish", previewToken: "signed-preview-token" });
+    expect(text(renderer)).toContain("Annonce programmée pour le");
+    expect(button(renderer, "Préparer la reprise des envois")).toBeUndefined();
+    await click(renderer, "Nouvelle annonce");
+    expect(field(renderer, SelectInput, "Moment de l’envoi").props.value).toBe("now");
+    expect(renderer.root.findAllByType("img")).toHaveLength(0);
+    expect(text(renderer)).toContain("Annonces programmées");
+    await fill(renderer, "Brouillon indépendant");
+    await click(renderer, "Annuler la programmation");
+    expect(actions("cancel")).toHaveLength(0);
+    currentState.announcements = [{ ...item, status: "cancelled" }];
+    post.mockResolvedValueOnce({ reference: ref, status: "cancelled", results: currentState.announcements });
+    await click(renderer, "Confirmer l’annulation");
+    expect(actions("cancel")).toEqual([{ action: "cancel", reference: ref }]);
+    expect(editor(renderer).props.value).toBe("Brouillon indépendant");
+    expect(text(renderer)).toContain("Annulée");
+    expect(actions("publish")).toHaveLength(1);
+  });
+  it("refuses a preview that ignores the image or date and invalidates a preview on time change", async () => {
+    const renderer = await render();
+    await fill(renderer, "Message"); await setMidnight(renderer);
+    const legacy = { reference: reference(renderer).props.value, content: "Message", destinations: [firstDestination], previewToken: "legacy" };
+    post.mockResolvedValueOnce(legacy);
+    await preview(renderer);
+    expect(button(renderer, "Publier sur Discord")).toBeUndefined();
+    expect(button(renderer, "Programmer sur Discord")).toBeUndefined();
+    await preview(renderer);
+    expect(button(renderer, "Programmer sur Discord")).toBeDefined();
+    await act(async () => field(renderer, TextInput, "Heure (Paris)").props.onChange("00:01"));
+    expect(button(renderer, "Programmer sur Discord")).toBeUndefined();
+    await act(async () => field(renderer, SelectInput, "Moment de l’envoi").props.onChange("now"));
+    await selectImage(renderer, pngFile());
+    post.mockResolvedValueOnce(legacy);
+    await preview(renderer);
+    expect(button(renderer, "Publier sur Discord")).toBeUndefined();
+    await preview(renderer);
+    expect(button(renderer, "Publier sur Discord")).toBeDefined();
+    await click(renderer, "Retirer l’image");
+    expect(button(renderer, "Publier sur Discord")).toBeUndefined();
+    expect(actions("publish")).toHaveLength(0);
+  });
+  it("blocks previews after a rejected image until the image is removed or replaced", async () => {
+    const renderer = await render();
+    await fill(renderer);
+    await preview(renderer);
+    await selectImage(renderer, new File(["x".repeat(26)], "renamed.png", { type: "image/png" }));
+    expect(button(renderer, "Publier sur Discord")).toBeUndefined();
+    expect(button(renderer, "Préparer l’aperçu").props.disabled).toBe(true);
+    await expect(readAnnouncementImage({ type: "image/png", size: 3 * 1024 * 1024 + 1 })).rejects.toThrow("PNG");
+    await click(renderer, "Retirer l’image");
+    expect(button(renderer, "Préparer l’aperçu").props.disabled).toBe(false);
+  });
+  it("never offers a manual retry for a failed scheduled announcement", async () => {
+    currentState = state({ announcements: [{ reference: "deferred", ...firstDestination, status: "failed", scheduledAt: midnight }] });
+    const renderer = await render();
+    expect(button(renderer, "Reprendre cette annonce")).toBeUndefined();
+  });
+
   it("loads saved servers without publishing, leaves an unconfigured channel empty and disables forbidden salons", async () => {
     currentState = state({ destinations: [] });
     currentState.guilds[0].channelId = null;
@@ -403,7 +502,7 @@ describe("community Discord announcements", () => {
     await fill(renderer, draft);
     const originalReference = reference(renderer).props.value;
     if (action === "publish") await preview(renderer);
-    const message = "Cette page utilise une ancienne version de NXT5. Recharge la page pour accéder au choix des serveurs. Si tu as un brouillon, copie-le avant de recharger.";
+    const message = "Cette page utilise une ancienne version de NXT5. Recharge la page pour accéder aux annonces. Si tu as un brouillon, copie-le avant de recharger.";
     const callsBeforeRejection = apiFetch.mock.calls.length;
     apiFetch.mockRejectedValueOnce(Object.assign(new Error(message), { status: 409, code: "DISCORD_ANNOUNCEMENT_CLIENT_OUTDATED" }));
     if (action === "refresh") await click(renderer, "Actualiser les serveurs");

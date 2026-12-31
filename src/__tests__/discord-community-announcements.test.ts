@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { crc32 } from 'node:zlib';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,7 +13,8 @@ vi.mock('../../netlify/functions/_lib/rate-limit', () => ({ assertSubjectRateLim
 vi.mock('../../netlify/functions/_lib/discord-client', () => ({ discordRequest: state.request, getDiscordGuild: state.guild }));
 
 import endpoint from '../../netlify/functions/admin-discord-announcements';
-import { COMMUNITY_SCHEMA } from '../../netlify/functions/_lib/discord-community-announcements';
+import { COMMUNITY_SCHEMA, dispatchDueCommunityAnnouncements } from '../../netlify/functions/_lib/discord-community-announcements';
+import { withDiscordContext } from '../../netlify/functions/_lib/discord-runtime';
 
 const app = '1551574937159073792', bot = '1551574937159073793', guild = '1509552311972790332';
 const secondGuild = '1509552311972790342', thirdGuild = '1509552311972790352';
@@ -27,7 +29,7 @@ const pair = [...single, { guildId: secondGuild, channelId: secondChannel }];
 const messages: any[] = [];
 let joinedGuilds: { id: string; name: string }[] = [];
 const rows = async (query: string, params: any[] = []) => (await state.pg.query(query, params)).rows as any[];
-function request(body?: any, origin = 'https://nxt5.test', version: string | null = '2') {
+function request(body?: any, origin = 'https://nxt5.test', version: string | null = '3') {
   const headers = new Headers(version === null ? {} : { 'X-NXT5-Announcements-Version': version });
   if (body) { headers.set('Content-Type', 'application/json'); headers.set('Origin', origin); }
   return new Request('https://nxt5.test/.netlify/functions/admin-discord-announcements', body ? {
@@ -43,10 +45,11 @@ async function configure(destinations = single) {
   expect(response.status).toBe(200);
   return response.body;
 }
-async function preview(destinations = single, text = content, ref = reference) {
-  const response = await call({ action: 'preview', content: text, reference: ref, destinations });
+async function preview(destinations = single, text = content, ref = reference, options = {}) {
+  const draft = { content: text, reference: ref, destinations, ...options };
+  const response = await call({ action: 'preview', ...draft });
   expect(response.status).toBe(200);
-  return { action: 'publish', content: text, reference: ref, destinations, previewToken: response.body.previewToken };
+  return { action: 'publish', ...draft, previewToken: response.body.previewToken };
 }
 function mutations() { return state.request.mock.calls.filter(([, options]) => options?.method === 'POST'); }
 function delivery(response: any, guildId = guild) { return response.body.results.find((item: any) => item.guildId === guildId); }
@@ -54,20 +57,23 @@ function channelFromPath(path: string) { return path.match(/^\/channels\/([0-9]+
 
 beforeAll(async () => {
   state.pg = new PGlite();
-  await state.pg.exec(`create table users(id uuid primary key); create table app_schema_migrations(migration_key text primary key);
+  await state.pg.exec(`create table users(id uuid primary key, email text, email_verified boolean, suspended_at timestamptz, deleted_at timestamptz);
+    create table app_schema_migrations(migration_key text primary key);
     create table audit_logs(id uuid primary key default gen_random_uuid(), user_id uuid references users(id) on delete set null, action text not null,
       entity_type text, entity_id uuid, metadata jsonb not null default '{}'::jsonb, created_at timestamptz not null default now())`);
-  for (const file of ['20260924_discord_community_announcements.sql', '20260925_discord_community_destinations.sql']) {
+  for (const file of ['20260924_discord_community_announcements.sql', '20260925_discord_community_destinations.sql', '20261231_discord_community_schedule.sql']) {
     await state.pg.exec(readFileSync(new URL('../../database/migrations/' + file, import.meta.url), 'utf8'));
   }
   await rows('insert into app_schema_migrations values($1)', [COMMUNITY_SCHEMA]);
-  await rows('insert into users values($1)', [admin]);
+  await rows("insert into users(id,email,email_verified) values($1,'admin@nxt5.test',true)", [admin]);
 }, 30_000);
 afterAll(async () => state.pg?.close());
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 beforeEach(async () => {
   await state.pg.exec('truncate discord_community_announcements,discord_community_batches,discord_community_settings,audit_logs');
-  for (const [key, value] of Object.entries({ PUBLIC_SITE_URL: 'https://nxt5.test', DISCORD_APPLICATION_ID: app,
+  await rows('update users set suspended_at=null, deleted_at=null where id=$1', [admin]);
+  for (const [key, value] of Object.entries({ PLATFORM_ADMIN_USER_ID: admin, PLATFORM_ADMIN_EMAIL: 'admin@nxt5.test',
+    PUBLIC_SITE_URL: 'https://nxt5.test', DISCORD_APPLICATION_ID: app,
     DISCORD_BOT_TOKEN: 'test-only-token', DISCORD_PUBLIC_KEY: 'a'.repeat(64), DISCORD_WORKER_SECRET: 'b'.repeat(40),
     DISCORD_PUBLISHING_ENABLED: 'true', DISCORD_COMMUNITY_GUILD_ID: '', DISCORD_ENVIRONMENT: 'production' })) vi.stubEnv(key, value);
   messages.length = 0; state.failReceipt = false;
@@ -95,16 +101,231 @@ beforeEach(async () => {
   });
 });
 
+describe('scheduled announcements and optional images', () => {
+  const png = (size: number) => readFileSync(new URL(`../../public/assets/brand/prisme/lueur-douce-icon-${size}.png`, import.meta.url));
+  const image = { dataUrl: 'data:image/png;base64,' + png(128).toString('base64'), alt: 'Logo de la communauté' };
+  const otherImage = { ...image, dataUrl: 'data:image/png;base64,' + png(32).toString('base64') };
+  const minute = (offset: number) => new Date((Math.floor(Date.now() / 60_000) + offset) * 60_000).toISOString();
+  const dispatch = (ctx = context) => withDiscordContext(ctx, () => dispatchDueCommunityAnnouncements());
+
+  async function makeDue() {
+    // Advance only our PGlite fixture. The worker uses the database clock, not the browser clock.
+    await state.pg.exec(`begin;
+      alter table discord_community_batches disable trigger discord_community_batch_identity;
+      update discord_community_batches set scheduled_at=now()-interval '10 seconds',
+        cancelled_at=case when cancelled_at is not null then now()-interval '20 seconds' end
+        where scheduled_at is not null;
+      alter table discord_community_batches enable trigger discord_community_batch_identity;
+      commit;`);
+  }
+  async function schedule(destinations = single) {
+    await configure(destinations);
+    const scheduledAt = minute(60);
+    const payload = await preview(destinations, content, reference, { scheduledAt, image });
+    const planned = await call(payload);
+    expect(planned.status).toBe(200);
+    expect(planned.body.results).toHaveLength(destinations.length);
+    for (const target of destinations) expect(delivery(planned, target.guildId)).toMatchObject({ ...target, status: 'scheduled', scheduledAt });
+    expect(mutations()).toHaveLength(0);
+    return { payload, scheduledAt };
+  }
+
+  it('rejects invalid dates and images before recording anything', async () => {
+    await configure();
+    const draft = { action: 'preview', content, reference, destinations: single };
+    for (const scheduledAt of ['invalid', minute(-1), minute(60).replace(':00.000Z', ':30.000Z'), minute(367 * 24 * 60)]) {
+      expect((await call({ ...draft, scheduledAt })).status).toBe(400);
+    }
+    const tooWide = png(128);
+    tooWide.writeUInt32BE(4097, 16);
+    tooWide.writeUInt32BE(crc32(tooWide.subarray(12, 29)), 29);
+    const corrupted = png(128);
+    corrupted[corrupted.length - 1] ^= 1;
+    for (const invalid of [
+      { ...image, dataUrl: 'https://nxt5.test/photo.png' },
+      { ...image, dataUrl: 'data:image/png;base64,bm90LWFuLWltYWdl' },
+      { ...image, dataUrl: 'data:image/png;base64,' + tooWide.toString('base64') },
+      { ...image, dataUrl: 'data:image/png;base64,' + corrupted.toString('base64') },
+      { ...image, alt: 'x'.repeat(513) },
+      { ...image, dataUrl: image.dataUrl + 'A'.repeat(4 * 1024 * 1024) },
+    ]) {
+      expect([400, 413]).toContain((await call({ ...draft, image: invalid })).status);
+    }
+    expect(await rows('select reference from discord_community_batches')).toEqual([]);
+    expect(mutations()).toHaveLength(0);
+  });
+
+  it('does not convert an elapsed schedule into an immediate send while its preview token is still valid', async () => {
+    await configure();
+    const scheduledAt = minute(3);
+    const payload = await preview(single, content, reference, { scheduledAt });
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.parse(scheduledAt) + 1);
+    const late = await call(payload);
+    clock.mockRestore();
+    expect(late.status).toBe(400);
+    expect(await rows('select reference from discord_community_batches')).toEqual([]);
+    expect(mutations()).toHaveLength(0);
+  });
+
+  it('binds date, PNG and alt text to both the signed preview and the immutable batch', async () => {
+    await configure();
+    const payload = await preview(single, content, reference, { scheduledAt: minute(60), image });
+    const changes = [{ scheduledAt: null }, { scheduledAt: minute(90) }, { image: null }, { image: otherImage },
+      { image: { ...image, alt: 'Autre description' } }];
+    for (const change of changes) expect((await call({ ...payload, ...change })).status).toBe(409);
+    expect(await rows('select reference from discord_community_batches')).toEqual([]);
+    expect(delivery(await call(payload)).status).toBe('scheduled');
+    for (const change of changes) expect((await call({ ...payload, ...change, action: 'preview' })).status).toBe(409);
+    await expect(rows("update discord_community_batches set scheduled_at=scheduled_at+interval '1 minute'")).rejects.toThrow('immutable');
+    await expect(rows("update discord_community_batches set image_alt='Modifié'")).rejects.toThrow('immutable');
+    expect(mutations()).toHaveLength(0);
+  });
+
+  it('does not send early on confirmation, reload, recovery or a repeat request and exposes no image in the index or audit', async () => {
+    const { payload, scheduledAt } = await schedule();
+    expect(delivery(await call(payload)).status).toBe('scheduled');
+    expect(delivery(await call({ action: 'recover', reference })).status).toBe('scheduled');
+    const restored = await call({ action: 'restore', reference });
+    expect(restored.body).toMatchObject({ reference, content, destinations: single, scheduledAt, image });
+    const overview = (await call()).body;
+    expect(overview.announcements).toEqual([expect.objectContaining({ reference, scheduledAt, hasImage: true, status: 'scheduled' })]);
+    const audit = await rows('select metadata from audit_logs');
+    expect(JSON.stringify([overview, audit])).not.toMatch(/iVBORw0KGgo|Une annonce/);
+    await dispatch();
+    expect(await rows('select status from discord_community_announcements')).toEqual([{ status: 'queued' }]);
+    expect(mutations()).toHaveLength(0);
+  });
+
+  it('claims a due announcement once per destination across overlapping ticks and posts the approved file and text together', async () => {
+    await schedule(pair);
+    await makeDue();
+    await Promise.all([dispatch(), dispatch()]);
+    await dispatch();
+    expect(mutations().map(([path]) => path).sort()).toEqual([`/channels/${channel}/messages`, `/channels/${secondChannel}/messages`].sort());
+    for (const [, options] of mutations()) {
+      expect(options.files).toHaveLength(1);
+      const [{ name, bytes }] = options.files;
+      expect(Buffer.from(bytes).equals(png(128))).toBe(true);
+      expect(options.body.attachments).toEqual([expect.objectContaining({ filename: name, description: image.alt })]);
+      expect(options.body.embeds).toMatchObject([{ description: content, image: { url: 'attachment://' + name } }]);
+      expect(options.body.allowed_mentions).toEqual({ parse: [], users: [], roles: [], replied_user: false });
+      expect(options.body.enforce_nonce).toBe(true);
+    }
+    expect(await rows('select status from discord_community_announcements')).toEqual([{ status: 'sent' }, { status: 'sent' }]);
+    expect((await call({ action: 'cancel', reference })).status).toBe(409);
+  });
+
+  it('supports immediate images and scheduled text without confusing their delivery modes', async () => {
+    await configure();
+    expect((await call(await preview(single, content, 'photo', { image }))).body.status).toBe('sent');
+    expect(mutations()[0][1].files).toHaveLength(1);
+    expect((await call(await preview(single, content, 'texte', { scheduledAt: minute(60) }))).body.status).toBe('scheduled');
+    expect(mutations()).toHaveLength(1);
+    await makeDue();
+    await dispatch();
+    expect(mutations()).toHaveLength(2);
+    expect(mutations()[1][1].files?.length ?? 0).toBe(0);
+    expect(mutations()[1][1].body.embeds[0].image).toBeUndefined();
+  });
+
+  it('cancels the whole future batch and a replay cannot revive its deliveries', async () => {
+    const { payload } = await schedule(pair);
+    const cancelled = await call({ action: 'cancel', reference });
+    expect(cancelled.status).toBe(200);
+    expect(cancelled.body.results.map((item: any) => item.status)).toEqual(['cancelled', 'cancelled']);
+    await expect(rows('update discord_community_batches set cancelled_at=null')).rejects.toThrow('immutable');
+    await call(payload);
+    expect((await call()).body.announcements.map((item: any) => item.status)).toEqual(['cancelled', 'cancelled']);
+    await makeDue();
+    await dispatch();
+    expect(mutations()).toHaveLength(0);
+  });
+
+  it('keeps an interrupted in-flight delivery separate from queued destinations after restart', async () => {
+    await schedule(pair);
+    await makeDue();
+    await rows("update discord_community_announcements set status='sending' where guild_id=$1", [guild]);
+    await dispatch();
+    await dispatch();
+    expect(mutations().map(([path]) => path)).toEqual([`/channels/${secondChannel}/messages`]);
+    const recovered = await call({ action: 'recover', reference });
+    expect(delivery(recovered).status).toBe('uncertain');
+    expect(delivery(recovered, secondGuild).status).toBe('sent');
+  });
+
+  it('runs only in production with publishing enabled', async () => {
+    await schedule();
+    await makeDue();
+    state.request.mockClear();
+    await dispatch({ deploy: { context: 'deploy-preview' } });
+    vi.stubEnv('DISCORD_PUBLISHING_ENABLED', 'false');
+    await dispatch();
+    expect(state.request).not.toHaveBeenCalled();
+    vi.stubEnv('DISCORD_PUBLISHING_ENABLED', 'true');
+    await dispatch();
+    expect(mutations()).toHaveLength(1);
+  });
+
+  it.each(['administrator', 'suspension during preflight', 'deleted account', 'channel permission', 'saved destinations'])('rechecks %s at the time of delivery', async changed => {
+    await schedule();
+    await makeDue();
+    if (changed === 'administrator') vi.stubEnv('PLATFORM_ADMIN_USER_ID', '00000000-0000-4000-8000-000000000002');
+    if (changed === 'suspension during preflight') {
+      const base = state.guild.getMockImplementation()!;
+      state.guild.mockImplementationOnce(async id => {
+        await rows('update users set suspended_at=now() where id=$1', [admin]);
+        return base(id);
+      });
+    }
+    if (changed === 'deleted account') await rows('update users set deleted_at=now() where id=$1', [admin]);
+    if (changed === 'channel permission') state.guild.mockResolvedValue({ guild: { id: guild }, channels: [{ id: channel, canSend: false }] });
+    if (changed === 'saved destinations') await configure([{ guildId: guild, channelId: otherChannel }]);
+    await dispatch();
+    expect(mutations()).toHaveLength(0);
+    expect(await rows('select status from discord_community_announcements')).toEqual([{ status: 'failed' }]);
+  });
+
+  it('only retries a temporary failure that occurred before the message was claimed', async () => {
+    await schedule();
+    await makeDue();
+    state.guild.mockRejectedValueOnce(Object.assign(new Error('Unavailable'), { status: 503, code: 'DISCORD_UNAVAILABLE' }));
+    await dispatch();
+    expect(await rows('select status from discord_community_announcements')).toEqual([{ status: 'queued' }]);
+    expect(mutations()).toHaveLength(0);
+    await dispatch();
+    await dispatch();
+    expect(await rows('select status from discord_community_announcements')).toEqual([{ status: 'sent' }]);
+    expect(mutations()).toHaveLength(1);
+  });
+
+  it.each(['timeout', 'refusal', 'lost receipt'])('never posts twice after a %s', async fault => {
+    await schedule();
+    await makeDue();
+    const base = state.request.getMockImplementation()!;
+    state.failReceipt = fault === 'lost receipt';
+    state.request.mockImplementation(async (path, options) => {
+      if (options?.method === 'POST' && fault === 'timeout') throw Object.assign(new Error('Timeout'), { ambiguous: true });
+      if (options?.method === 'POST' && fault === 'refusal') throw Object.assign(new Error('Forbidden'), { status: 403, code: 'DISCORD_FORBIDDEN' });
+      return base(path, options);
+    });
+    await dispatch();
+    await dispatch();
+    const recovered = await call({ action: 'recover', reference });
+    expect(delivery(recovered).status).toBe(fault === 'lost receipt' ? 'sent' : fault === 'refusal' ? 'failed' : 'uncertain');
+    expect(mutations()).toHaveLength(1);
+  });
+});
+
 describe('multi-server announcements: real SQL, simulated Discord only', () => {
   it.each([
-    ['GET', null], ['POST', null], ['GET', '1'], ['POST', '1'], ['GET', '3'], ['POST', '3'],
+    ['GET', null], ['POST', null], ['GET', '1'], ['POST', '1'], ['GET', '2'], ['POST', '2'], ['GET', '4'], ['POST', '4'],
   ])('rejects an incompatible %s client version (%s) before database or Discord access', async (method, version) => {
     const query = vi.spyOn(state.pg, 'query');
     const response = await endpoint(request(method === 'POST' ? { action: 'publish', content, reference } : undefined, 'https://nxt5.test', version), context);
     expect(response.status).toBe(409);
     expect(await response.json()).toMatchObject({
       code: 'DISCORD_ANNOUNCEMENT_CLIENT_OUTDATED',
-      error: 'Cette page utilise une ancienne version de NXT5. Recharge la page pour accéder au choix des serveurs. Si tu as un brouillon, copie-le avant de recharger.',
+      error: 'Cette page utilise une ancienne version de NXT5. Recharge la page pour accéder aux annonces. Si tu as un brouillon, copie-le avant de recharger.',
     });
     expect(state.admin).toHaveBeenCalledOnce();
     expect(query).not.toHaveBeenCalled();
@@ -577,9 +798,11 @@ describe('multi-server announcements: real SQL, simulated Discord only', () => {
         values($1,$2,$3,$4,$5,$6,$7,'sent',$8,$9)`, [reference, app, bot, guild, channel, content, 'a'.repeat(64), '1600000000000000001', admin]);
       const original = (await legacy.query('select * from discord_community_announcements')).rows[0];
       await legacy.exec(readFileSync(new URL('../../database/migrations/20260925_discord_community_destinations.sql', import.meta.url), 'utf8'));
+      await legacy.exec(readFileSync(new URL('../../database/migrations/20261231_discord_community_schedule.sql', import.meta.url), 'utf8'));
       expect((await legacy.query('select * from discord_community_announcements')).rows).toEqual([original]);
       expect((await legacy.query('select * from discord_community_settings')).rows[0]).toMatchObject({ destinations: single, config_version: 7, updated_by: admin });
-      expect((await legacy.query('select * from discord_community_batches')).rows[0]).toMatchObject({ reference, content, application_id: app, bot_id: bot, destinations: single });
+      expect((await legacy.query('select * from discord_community_batches')).rows[0]).toMatchObject({ reference, content, application_id: app, bot_id: bot,
+        destinations: single, scheduled_at: null, cancelled_at: null, image_base64: null });
       await expect(legacy.query('update discord_community_batches set destinations=$1::jsonb where reference=$2', [JSON.stringify(pair), reference])).rejects.toThrow('immutable');
     } finally { await legacy.close(); }
   });
