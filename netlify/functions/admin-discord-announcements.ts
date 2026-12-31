@@ -6,7 +6,7 @@ import { json, readJson } from './_lib/http';
 import { assertSubjectRateLimit } from './_lib/rate-limit';
 import { MAX_IMAGE_BASE64 } from './_lib/discord-announcement-media';
 import { ANNOUNCEMENT_API_VERSION, ANNOUNCEMENT_API_VERSION_HEADER } from '../../shared/discord-announcements-contract.js';
-import { assertCommunityReady, cancelCommunityAnnouncement, communityOverview, configureCommunityChannel, previewCommunityAnnouncement, publishCommunityAnnouncement, recoverCommunityAnnouncement, restoreCommunityAnnouncement } from './_lib/discord-community-announcements';
+import { assertCommunityReady, cancelCommunityAnnouncement, communityOverview, configureCommunityChannel, previewCommunityAnnouncement, publishCommunityAnnouncement, recoverCommunityAnnouncement, restoreCommunityAnnouncement, setCommunitySignature } from './_lib/discord-community-announcements';
 
 async function handler(request: Request, context: Context) {
   try {
@@ -23,13 +23,14 @@ async function handler(request: Request, context: Context) {
     await assertSubjectRateLimit('discord-community-announcements', user.id, { limit: 15, windowSeconds: 60 });
     // Up to 3 MiB of PNG data encoded as base64, plus the signed form.
     const body = await readJson(request, MAX_IMAGE_BASE64 + 32_000);
+    if (body.action === 'signature') return json(await setCommunitySignature(body.reference, body.hideReference, user.id));
     if (body.action === 'cancel') return json(await cancelCommunityAnnouncement(body.reference, user.id));
     if (body.action === 'configure') return json(await configureCommunityChannel(body.destinations, user.id, body.reference));
     if (body.action === 'preview') return json(await previewCommunityAnnouncement(body, user.id));
     if (body.action === 'publish') return json(await publishCommunityAnnouncement(body, user.id));
     if (body.action === 'recover') return json(await recoverCommunityAnnouncement(body.reference, body.guildId));
     if (body.action === 'restore') return json(await restoreCommunityAnnouncement(body.reference));
-    throw discordError('Choisis l’action configure, preview, publish, cancel, recover ou restore.', 400, 'DISCORD_ANNOUNCEMENT_ACTION_INVALID');
+    throw discordError('Choisis l’action configure, preview, publish, signature, cancel, recover ou restore.', 400, 'DISCORD_ANNOUNCEMENT_ACTION_INVALID');
   } catch (error) { return discordResponseError(error); }
 }
 export default withDiscordRuntime(handler);

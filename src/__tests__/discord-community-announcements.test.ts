@@ -61,7 +61,8 @@ beforeAll(async () => {
     create table app_schema_migrations(migration_key text primary key);
     create table audit_logs(id uuid primary key default gen_random_uuid(), user_id uuid references users(id) on delete set null, action text not null,
       entity_type text, entity_id uuid, metadata jsonb not null default '{}'::jsonb, created_at timestamptz not null default now())`);
-  for (const file of ['20260924_discord_community_announcements.sql', '20260925_discord_community_destinations.sql', '20261231_discord_community_schedule.sql']) {
+  for (const file of ['20260924_discord_community_announcements.sql', '20260925_discord_community_destinations.sql',
+    '20261231_discord_community_schedule.sql', '20261231_discord_community_signature.sql']) {
     await state.pg.exec(readFileSync(new URL('../../database/migrations/' + file, import.meta.url), 'utf8'));
   }
   await rows('insert into app_schema_migrations values($1)', [COMMUNITY_SCHEMA]);
@@ -129,6 +130,92 @@ describe('scheduled announcements and optional images', () => {
     expect(mutations()).toHaveLength(0);
     return { payload, scheduledAt };
   }
+
+  it('changes only the signature for all future receipts and supports repeating or undoing the change', async () => {
+    const { payload, scheduledAt } = await schedule(pair);
+    const receipts = await rows('select * from discord_community_announcements order by guild_id');
+    const overview = async () => (await call()).body.announcements.map((item: any) => item.hideReference);
+    expect(await overview()).toEqual([false, false]);
+    for (const hideReference of [true, true, false]) {
+      const saved = await call({ action: 'signature', reference, hideReference });
+      expect(saved.status).toBe(200);
+      expect(saved.body).toEqual({ reference, hideReference });
+      expect(delivery(await call(payload)).status).toBe('scheduled');
+      expect(await overview()).toEqual([hideReference, hideReference]);
+    }
+    const audit = await rows("select metadata from audit_logs where action='admin.community.signature'");
+    expect(audit.map(row => row.metadata)).toEqual(expect.arrayContaining([{ reference, hideReference: true }, { reference, hideReference: false }]));
+    expect(audit).toHaveLength(2);
+    expect((await call({ action: 'restore', reference })).body).toMatchObject({ reference, content, image, scheduledAt, destinations: pair });
+    expect(await rows('select * from discord_community_announcements order by guild_id')).toEqual(receipts);
+    expect(mutations()).toHaveLength(0);
+    await makeDue();
+    await dispatch();
+    expect(messages.map(message => message.embeds[0].footer.text)).toEqual(['NXT5 · ' + reference, 'NXT5 · ' + reference]);
+  });
+
+  it('requires an explicit boolean and a valid reference to edit a signature', async () => {
+    await schedule();
+    for (const invalid of [{ reference }, { reference, hideReference: 'true' }, { reference, hideReference: 1 },
+      { reference, hideReference: null }, { reference: '../invalid', hideReference: true }, { hideReference: false }]) {
+      expect((await call({ action: 'signature', ...invalid })).status).toBe(400);
+    }
+    expect((await call()).body.announcements[0].hideReference).toBe(false);
+    expect(mutations()).toHaveLength(0);
+  });
+
+  it('refuses signatures for unknown, immediate, text-only, cancelled, started and due announcements', async () => {
+    const { scheduledAt } = await schedule(pair);
+    const edit = (ref: string) => call({ action: 'signature', reference: ref, hideReference: true });
+    expect((await edit('missing')).status).toBe(409);
+    expect((await call(await preview(pair, content, 'photo', { image }))).body.status).toBe('sent');
+    expect((await edit('photo')).status).toBe(409);
+    expect((await call(await preview(pair, content, 'texte', { scheduledAt }))).body.status).toBe('scheduled');
+    expect((await edit('texte')).status).toBe(409);
+    expect((await call(await preview(pair, content, 'annulee', { image, scheduledAt }))).body.status).toBe('scheduled');
+    expect((await call({ action: 'cancel', reference: 'annulee' })).status).toBe(200);
+    expect((await edit('annulee')).status).toBe(409);
+    expect((await call(await preview(pair, content, 'commencee', { image, scheduledAt }))).body.status).toBe('scheduled');
+    await rows("update discord_community_announcements set status='sending' where reference='commencee' and guild_id=$1", [guild]);
+    expect((await edit('commencee')).status).toBe(409);
+    await makeDue();
+    expect((await edit(reference)).status).toBe(409);
+    expect((await call()).body.announcements.every((item: any) => item.hideReference === false)).toBe(true);
+    expect(mutations()).toHaveLength(2); // Only the two immediate receipts.
+  });
+
+  it('uses the opaque attachment name to reconcile identical messages with a NXT5-only footer without sending again', async () => {
+    const { scheduledAt } = await schedule();
+    const second = 'autre-annonce';
+    expect((await call({ action: 'signature', reference, hideReference: true })).status).toBe(200);
+    await makeDue();
+    await dispatch();
+    expect(messages).toHaveLength(1);
+    expect((await call(await preview(single, content, second, { image, scheduledAt }))).body.status).toBe('scheduled');
+    expect((await call({ action: 'signature', reference: second, hideReference: true })).status).toBe(200);
+    await makeDue();
+    state.failReceipt = true;
+    await dispatch();
+    expect(messages).toHaveLength(2);
+    const names = mutations().map(([, options]) => {
+      const [{ name, bytes }] = options.files;
+      expect(name).toMatch(/^nxt5-[a-f0-9]{24}\.png$/);
+      expect(Buffer.from(bytes).equals(png(128))).toBe(true);
+      expect(options.body.attachments).toEqual([expect.objectContaining({ filename: name, description: image.alt })]);
+      expect(options.body.embeds).toMatchObject([{ description: content, footer: { text: 'NXT5' }, image: { url: 'attachment://' + name } }]);
+      expect(JSON.stringify(options.body)).not.toContain(reference);
+      expect(JSON.stringify(options.body)).not.toContain(second);
+      return name;
+    });
+    expect(names[0]).not.toBe(names[1]);
+    const lost = messages.pop();
+    const recover = () => call({ action: 'recover', reference: second });
+    expect(delivery(await recover())).toMatchObject({ status: 'uncertain', messageUrl: null });
+    messages.push(lost);
+    expect(delivery(await recover())).toMatchObject({ status: 'sent', messageUrl: `https://discord.com/channels/${guild}/${channel}/${lost.id}` });
+    await dispatch();
+    expect(mutations()).toHaveLength(2);
+  });
 
   it('rejects invalid dates and images before recording anything', async () => {
     await configure();
@@ -799,10 +886,11 @@ describe('multi-server announcements: real SQL, simulated Discord only', () => {
       const original = (await legacy.query('select * from discord_community_announcements')).rows[0];
       await legacy.exec(readFileSync(new URL('../../database/migrations/20260925_discord_community_destinations.sql', import.meta.url), 'utf8'));
       await legacy.exec(readFileSync(new URL('../../database/migrations/20261231_discord_community_schedule.sql', import.meta.url), 'utf8'));
+      await legacy.exec(readFileSync(new URL('../../database/migrations/20261231_discord_community_signature.sql', import.meta.url), 'utf8'));
       expect((await legacy.query('select * from discord_community_announcements')).rows).toEqual([original]);
       expect((await legacy.query('select * from discord_community_settings')).rows[0]).toMatchObject({ destinations: single, config_version: 7, updated_by: admin });
       expect((await legacy.query('select * from discord_community_batches')).rows[0]).toMatchObject({ reference, content, application_id: app, bot_id: bot,
-        destinations: single, scheduled_at: null, cancelled_at: null, image_base64: null });
+        destinations: single, scheduled_at: null, cancelled_at: null, image_base64: null, hide_reference: false });
       await expect(legacy.query('update discord_community_batches set destinations=$1::jsonb where reference=$2', [JSON.stringify(pair), reference])).rejects.toThrow('immutable');
     } finally { await legacy.close(); }
   });

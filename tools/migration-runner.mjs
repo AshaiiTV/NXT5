@@ -54,6 +54,7 @@ export async function loadMigrations() {
     ['draft-room-ready-20261123-v1', '../database/migrations/20261123_draft_room_ready.sql'],
     ['account-deletion-20261124-v1', '../database/migrations/20261124_account_deletion.sql'],
     ['discord-community-schedule-20261231-v1', '../database/migrations/20261231_discord_community_schedule.sql'],
+    ['discord-community-signature-20261231-v1', '../database/migrations/20261231_discord_community_signature.sql'],
   ];
   return Promise.all(definitions.map(async ([key, file]) => {
     const source = await readFile(new URL(file, import.meta.url), 'utf8');

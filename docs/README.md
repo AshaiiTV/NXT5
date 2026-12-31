@@ -90,6 +90,7 @@ Un nouveau rapport s’écrit dans `docs/rapports/<sujet>-AAAA-MM-JJ.md` et s’
 
 | Date | Rapport |
 | --- | --- |
+| 2026-12-31 | [Masquer l’identifiant d’une annonce Discord illustrée](rapports/signature-discord-2026-12-31.md) |
 | 2026-12-31 | [Programmer une annonce Discord illustrée](rapports/annonces-discord-programmees-2026-12-31.md) |
 | 2026-12-04 | [Les statistiques des champions de la fiche adverse](rapports/statistiques-des-champions-fiche-adverse-2026-12-04.md) |
 | 2026-12-04 | [Les champions par poste dans la fiche adverse](rapports/champions-par-poste-fiche-adverse-2026-12-04.md) |

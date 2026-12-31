@@ -4,6 +4,7 @@ create extension if not exists pgcrypto;
 -- outside this partial schema. The batch definition and its immutable fields
 -- are maintained in 20260925_discord_community_destinations.sql and
 -- 20261231_discord_community_schedule.sql (schedule, cancellation and PNG).
+-- 20261231_discord_community_signature.sql adds the optional brand-only footer.
 
 create table if not exists users (
   id uuid primary key default gen_random_uuid(),

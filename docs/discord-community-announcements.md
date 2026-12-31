@@ -5,7 +5,8 @@ Dans [Administration → Bot → Publications](https://nxt5.org/admin/bot-discor
 1. Rédiger l’annonce. **Ajouter une image** accepte un PNG fixe de 3 Mio au plus, limité à 4 096 pixels par côté. Le texte alternatif peut compter jusqu’à 512 caractères.
 2. Dans **Moment de l’envoi**, garder **Dès la confirmation** pour publier immédiatement ou choisir **Programmer** et saisir la date et l’heure de Paris dans les 366 prochains jours. Les heures inexistantes ou ambiguës au changement d’heure sont refusées.
 3. Cliquer sur **Préparer l’aperçu**. Relire le texte, contrôler l’image, la date et chaque salon. Confirmer avec **Publier sur Discord** ou **Programmer sur Discord** selon le mode choisi.
-4. Pour un envoi différé, vérifier sa présence dans **Annonces programmées** après actualisation. Le serveur se charge de l’envoi même lorsque le navigateur et le PC sont éteints. Pour corriger une programmation, l’annuler avant l’échéance puis créer une annonce avec une nouvelle référence.
+4. Pour un envoi différé, vérifier sa présence dans **Annonces programmées** après actualisation. Le serveur se charge de l’envoi même lorsque le navigateur et le PC sont éteints. Pour corriger le texte, l’image, la date ou les destinataires, annuler la programmation avant l’échéance puis créer une annonce avec une nouvelle référence.
+5. Pour une annonce programmée avec image, **Masquer l’identifiant** laisse uniquement **NXT5** en bas du message Discord. **Afficher l’identifiant** rétablit la signature complète. Le choix reste modifiable avant l’échéance et concerne tous les serveurs de cette annonce. L’identifiant reste disponible dans le panneau.
 
 **Attention aux changements de destinations.** Enregistrer de nouveaux réglages après la programmation bloque les envois prévus avec les anciens réglages. Le bot ne redirige aucune annonce vers un autre salon.
 
@@ -27,7 +28,8 @@ La migration `discord-community-announcements-20260924-v1` crée les réglages e
 
 La [migration du 31 décembre](../database/migrations/20261231_discord_community_schedule.sql) ajoute l’échéance, la version de configuration, l’annulation et une image par lot dans PostgreSQL. Les anciens lots conservent leur état. Le texte et l’image restent dans le lot administratif pour les reprises. Le journal d’audit contient la référence et des empreintes sans le contenu du message ni les données de l’image.
 
-- `GET` retourne les serveurs et salons, la sélection, les invitations, les programmations en attente et les 50 derniers reçus hors programmations en attente. L’historique affiche 20 reçus. L’index indique `hasImage` et `scheduledAt` sans télécharger les images.
+- `GET` retourne les serveurs et salons, la sélection, les invitations, les programmations en attente et les 50 derniers reçus hors programmations en attente. L’historique affiche 20 reçus. L’index indique `hasImage`, `hideReference` et `scheduledAt` sans télécharger les images.
+- `POST signature { reference, hideReference }` définit la visibilité de la référence pour une annonce illustrée à venir. La [migration de signature](../database/migrations/20261231_discord_community_signature.sql) conserve la présentation existante par défaut. Seuls les changements effectifs sont journalisés.
 - `POST configure { destinations, reference? }` : enregistrer la liste `{guildId, channelId}`. Pour reprendre une annonce existante, `reference` exige exactement son ensemble immuable et revalide les destinations encore à envoyer.
 - `POST preview { reference, content, destinations, scheduledAt?, image? }` renvoie un aperçu signé pour dix minutes. L’échéance UTC à la minute et le PNG avec sa description (`image.dataUrl`, `image.alt`) sont liés au même aperçu que le texte et les destinations.
 - `POST publish` reçoit les mêmes paramètres et `previewToken`. Une instruction SQL crée le lot et ses reçus. La présence d’une date future entraîne le statut `scheduled` sans envoi immédiat. Un horaire invalide ou passé est refusé pour un nouveau lot.
@@ -35,7 +37,7 @@ La [migration du 31 décembre](../database/migrations/20261231_discord_community
 - `POST recover { reference, guildId? }` : vérifier tous les reçus ou celui d’un serveur, à leur destination d’origine, même après un changement de réglages. Aucun nouvel envoi.
 - `POST restore { reference }` : retrouver le texte, les destinations immuables et leurs résultats pour reprendre une annonce après rechargement. Aucun réglage modifié ni message envoyé.
 
-Une annonce utilise un embed de 4 096 caractères maximum, avec sa référence en pied de message. Le Markdown est conservé exactement. Les mentions sont désactivées, et aucun crosspost vers les abonnés d’un salon d’annonces n’est déclenché. Les publications des équipes et leurs réglages restent indépendants.
+Une annonce utilise un embed de 4 096 caractères maximum, signé par défaut « NXT5 · référence ». Le Markdown est conservé exactement. Les mentions sont désactivées, et aucun crosspost vers les abonnés d’un salon d’annonces n’est déclenché. Les publications des équipes et leurs réglages restent indépendants.
 
 ## Livraison et vérification
 
@@ -43,6 +45,8 @@ En production, [discord-community-dispatch](../netlify/functions/discord-communi
 
 Une référence de 1 à 80 caractères (`A-Z`, `a-z`, chiffres, point, tiret, underscore) désigne un contenu et un ensemble immuables. Tous les reçus sont enregistrés avant le premier envoi. Le passage atomique `queued` ou `failed` vers `sending` empêche deux appels simultanés d’émettre le même message ; le nonce Discord complète cette protection. Un refus explicite peut être retenté, une réponse perdue reste incertaine. Une vérification cherche le même bot, la référence et l’empreinte du texte parmi les 100 derniers messages. Une absence ne prouve pas que le message n’a pas été livré.
 
-Les appels vers les serveurs sont limités en concurrence. Le budget d’envoi conserve les destinations non commencées dans l’état `queued` si la requête approche de sa limite ; elles restent reprenables. Un aperçu expiré ne permet que la réconciliation de reçus déjà tentés, jamais une nouvelle émission.
+Lorsque la signature est limitée à NXT5, le nom du PNG contient une empreinte calculée à partir de la référence et de l’empreinte de l’image. Ce nom distingue deux annonces de contenu identique sans afficher leur identifiant. Le bot vérifie également le salon, l’auteur, la signature et le texte du message.
+
+Les appels vers les serveurs sont limités en concurrence. Le budget d’envoi conserve les destinations non commencées dans l’état `queued` si la requête approche de sa limite. Elles restent reprenables. Un aperçu expiré ne permet que la réconciliation de reçus déjà tentés, jamais une nouvelle émission.
 
 Les tests utilisent PGlite et un transport Discord simulé. Le contrôle visuel utilise les vrais composants administratifs avec des données fictives, sans appel ni publication sur un serveur réel. Ces contrôles ne constituent pas un test de livraison en production.

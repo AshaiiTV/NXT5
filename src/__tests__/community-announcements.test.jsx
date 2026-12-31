@@ -90,6 +90,53 @@ const messageLinks = renderer => renderer.root.findAllByType("a").filter(node =>
 // Exercise the public UI flow with simulated API responses; no Discord request or publication is made.
 describe("community Discord announcements", () => {
   const midnight = "2026-12-31T23:00:00.000Z";
+  const scheduledImage = { ...firstDestination, reference: "voeux", status: "scheduled", scheduledAt: midnight, hasImage: true };
+  it("only updates the signature of one scheduled image batch, preserving the draft, its preview and destinations", async () => {
+    vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
+    currentState.announcements = [scheduledImage, { ...scheduledImage, ...secondDestination }];
+    const renderer = await render();
+    await fill(renderer, "Mon brouillon"); await preview(renderer);
+    expect(text(renderer)).toContain("NXT5 · voeux");
+    const pending = deferred(); post.mockReturnValueOnce(pending.promise);
+    const hide = button(renderer, "Masquer l’identifiant").props.onClick;
+    await act(async () => { hide(); hide(); });
+    expect(actions("signature")).toEqual([{ action: "signature", reference: "voeux", hideReference: true }]);
+    expect(button(renderer, "Masquer l’identifiant").props.disabled).toBe(true);
+    await act(async () => pending.resolve({ reference: "voeux", hideReference: true }));
+    expect(text(renderer)).not.toContain("NXT5 · voeux");
+    expect(renderer.root.findByProps({ className: "community-announcement-signature" }).findByType("strong").children).toEqual(["NXT5"]);
+    expect(editor(renderer).props.value).toBe("Mon brouillon");
+    expect(destination(renderer).props.value).toBe(firstChannel);
+    expect(button(renderer, "Publier sur Discord")).toBeDefined();
+    await act(async () => button(renderer, "Afficher l’identifiant").props.onClick({ detail: 2 }));
+    expect(actions("signature")).toHaveLength(1);
+    post.mockResolvedValueOnce({ reference: "voeux", hideReference: false });
+    await click(renderer, "Afficher l’identifiant");
+    expect(actions("signature").at(-1)).toEqual({ action: "signature", reference: "voeux", hideReference: false });
+    expect(text(renderer)).toContain("NXT5 · voeux");
+    expect(actions("publish")).toHaveLength(0);
+    expect(actions("configure")).toHaveLength(0);
+  });
+  it("reads a hidden reference on reload and keeps its last confirmed signature on error", async () => {
+    vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
+    currentState.announcements = [{ ...scheduledImage, hideReference: true }];
+    const renderer = await render();
+    post.mockResolvedValueOnce({ reference: "other", hideReference: false });
+    await click(renderer, "Afficher l’identifiant");
+    expect(text(renderer)).toContain("Signature non confirmée");
+    expect(button(renderer, "Afficher l’identifiant").props.disabled).toBe(false);
+    post.mockRejectedValueOnce(Object.assign(new Error("Accès refusé."), { status: 403 }));
+    await click(renderer, "Afficher l’identifiant");
+    expect(text(renderer)).toContain("Accès refusé.");
+    expect(button(renderer, "Afficher l’identifiant")).toBeUndefined();
+  });
+  it("omits signature controls for text, cancelled and due announcements", async () => {
+    vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
+    currentState.announcements = [{ ...scheduledImage, hasImage: false }, { ...scheduledImage, reference: "due", scheduledAt: "2026-12-31T12:00:00Z" },
+      { ...scheduledImage, reference: "cancelled", status: "cancelled" }];
+    const renderer = await render();
+    expect(text(renderer)).not.toContain("Signature Discord");
+  });
   async function setMidnight(renderer) {
     vi.setSystemTime(new Date("2026-12-31T12:00:00Z"));
     await act(async () => field(renderer, SelectInput, "Moment de l’envoi").props.onChange("scheduled"));
@@ -130,6 +177,7 @@ describe("community Discord announcements", () => {
     await click(renderer, "Programmer sur Discord");
     expect(actions("publish")[0]).toEqual({ ...actions("preview").at(-1), action: "publish", previewToken: "signed-preview-token" });
     expect(text(renderer)).toContain("Annonce programmée pour le");
+    expect(button(renderer, "Masquer l’identifiant")).toBeDefined();
     expect(button(renderer, "Préparer la reprise des envois")).toBeUndefined();
     await click(renderer, "Nouvelle annonce");
     expect(field(renderer, SelectInput, "Moment de l’envoi").props.value).toBe("now");
