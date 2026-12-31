@@ -8,14 +8,14 @@ import { isPlatformAdmin } from './auth';
 import { getDiscordDeployContext } from './discord-runtime';
 import { parseAnnouncementImage, storedAnnouncementImage } from './discord-announcement-media';
 
-export const COMMUNITY_SCHEMA = 'discord-community-schedule-20261231-v1';
+export const COMMUNITY_SCHEMA = 'discord-community-signature-20261231-v1';
 export const MAX_COMMUNITY_DESTINATIONS = 10;
 const DEFAULT_GUILD = '1509552311972790332';
 const PREVIEW_LIFETIME = 10 * 60 * 1000;
 type Row = Record<string, any>;
 type Destination = { guildId: string; channelId: string };
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
-const footer = (reference: string) => 'NXT5 · ' + reference;
+const footer = (row: Row) => row.hide_reference ? 'NXT5' : 'NXT5 · ' + row.reference;
 const link = (row: Row) => isDiscordId(row.message_id)
   ? `https://discord.com/channels/${row.guild_id}/${row.channel_id}/${row.message_id}` : null;
 
@@ -153,7 +153,7 @@ export async function communityOverview() {
   await liveIdentity();
   // Keep the entire pending schedule visible even after many immediate posts.
   const [guilds, setting, announcements] = await Promise.all([availableGuilds(), settings(), sql.query(`with receipts as (
-    select a.id,a.reference,a.guild_id,a.channel_id,a.status,a.message_id,a.created_at,b.scheduled_at,b.cancelled_at,b.image_hash,
+    select a.id,a.reference,a.guild_id,a.channel_id,a.status,a.message_id,a.created_at,b.scheduled_at,b.cancelled_at,b.image_hash,b.hide_reference,
       (a.status='queued' and b.scheduled_at is not null and b.cancelled_at is null) as pending
     from discord_community_announcements a join discord_community_batches b using(reference))
     (select * from receipts where pending order by scheduled_at,reference)
@@ -178,7 +178,7 @@ export async function communityOverview() {
     community: { guildId, joined: guilds.some(guild => guild.id === guildId), installUrl: communityInstall?.toString() || null },
     announcements: announcements.map(row => ({ id: row.id, reference: row.reference, guildId: row.guild_id,
       guildName: guilds.find(guild => guild.id === row.guild_id)?.name || null, channelId: row.channel_id,
-      status: displayStatus(row), scheduledAt: dateIso(row.scheduled_at), hasImage: Boolean(row.image_hash),
+      status: displayStatus(row), scheduledAt: dateIso(row.scheduled_at), hasImage: Boolean(row.image_hash), hideReference: row.hide_reference,
       messageUrl: link(row), createdAt: row.created_at })) };
 }
 export async function configureCommunityChannel(value: unknown, userId: string, reference?: unknown) {
@@ -225,11 +225,15 @@ function displayStatus(row: Row) {
   if (row.cancelled_at) return 'cancelled';
   return row.status === 'queued' && row.scheduled_at ? 'scheduled' : row.status;
 }
-const fileName = (imageHash: string) => 'nxt5-' + imageHash.slice(0, 24) + '.png';
+function fileName(row: Row) {
+  // Distinguish posts with identical text and PNG even when the visible footer is only the brand.
+  const fingerprint = row.hide_reference ? hash(row.reference + ':' + row.image_hash) : row.image_hash;
+  return 'nxt5-' + fingerprint.slice(0, 24) + '.png';
+}
 function matchingMessage(message: any, row: Row) {
   return isDiscordId(message?.id) && message.channel_id === row.channel_id && message.author?.id === row.bot_id
-    && (!row.image_hash || message.attachments?.some((image: any) => image.filename === fileName(row.image_hash)))
-    && message.embeds?.some((embed: any) => embed.footer?.text === footer(row.reference) && typeof embed.description === 'string'
+    && (!row.image_hash || message.attachments?.some((image: any) => image.filename === fileName(row)))
+    && message.embeds?.some((embed: any) => embed.footer?.text === footer(row) && typeof embed.description === 'string'
       && hash(embed.description) === row.content_hash);
 }
 function result(row: Row, verified?: boolean) {
@@ -277,9 +281,32 @@ function batchMetadata(reference: string) {
     cancelled_at,image_hash,image_alt from discord_community_batches where reference=$1`, [reference]);
 }
 function receiptsFor(reference: string) {
-  return sql.query(`select a.*,b.scheduled_at,b.cancelled_at,b.image_hash
+  return sql.query(`select a.*,b.scheduled_at,b.cancelled_at,b.image_hash,b.hide_reference
     from discord_community_announcements a join discord_community_batches b using(reference)
     where a.reference=$1 order by a.guild_id`, [reference]);
+}
+
+export async function setCommunitySignature(reference: unknown, hideReference: unknown, userId: string) {
+  if (typeof reference !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(reference) || typeof hideReference !== 'boolean') {
+    throw discordError('Référence ou choix de signature invalide.', 400, 'DISCORD_ANNOUNCEMENT_SIGNATURE_INVALID');
+  }
+  const { botId } = await liveIdentity();
+  // Lock the batch before checking the deadline. The worker claims it under the same lock.
+  const [saved] = await sql.query(`with locked as materialized (
+      select reference, hide_reference, scheduled_at from discord_community_batches
+      where reference=$1 and bot_id=$4 and application_id=$5 and cancelled_at is null and image_hash is not null for update),
+    eligible as materialized (
+      select * from locked where scheduled_at > clock_timestamp()
+        and not exists(select 1 from discord_community_announcements a where a.reference=locked.reference and a.status<>'queued')),
+    changed as (
+      update discord_community_batches b set hide_reference=$2::boolean from eligible e
+      where b.reference=e.reference and e.hide_reference<>$2::boolean returning b.reference,b.hide_reference),
+    logged as (
+      insert into audit_logs(user_id,action,entity_type,metadata)
+      select $3,'admin.community.signature','discord_announcement',jsonb_build_object('reference',reference,'hideReference',hide_reference) from changed)
+    select reference,$2::boolean as hide_reference from eligible`, [reference, hideReference, userId, botId, getDiscordConfig().applicationId]);
+  if (!saved) throw discordError('La signature de cette annonce ne peut plus être modifiée. Actualise les envois.', 409, 'DISCORD_ANNOUNCEMENT_SIGNATURE_CONFLICT');
+  return { reference: saved.reference, hideReference: saved.hide_reference };
 }
 
 export async function cancelCommunityAnnouncement(reference: unknown, userId: string) {
@@ -342,11 +369,12 @@ async function publishDestination(row: Row, setting: Row, deadline: number, batc
   if (!['queued', 'failed'].includes(row.status)) return recoverAnnouncement(row);
   const [claimed] = await sql.query(`with destination as materialized (select 1 from discord_community_settings
       where singleton=true and config_version=$2 for share),
-    approved as materialized (select 1 from discord_community_batches
+    approved as materialized (select hide_reference from discord_community_batches
       where reference=$3 and cancelled_at is null and (scheduled_at is null or scheduled_at<=now()) for share)
     update discord_community_announcements set status='sending',error_code=null,updated_at=now()
       where id=$1 and reference=$3 and (status='queued' or (status='failed' and not $4::boolean))
-        and exists(select 1 from destination) and exists(select 1 from approved) returning id`,
+        and exists(select 1 from destination) and exists(select 1 from approved)
+      returning id,(select hide_reference from approved) as hide_reference`,
     [row.id, setting.config_version, batch.reference, Boolean(batch.scheduled_at)]);
   if (!claimed) {
     if (batch.scheduled_at) return result(row); // Another tick owns this receipt.
@@ -360,16 +388,17 @@ async function publishDestination(row: Row, setting: Row, deadline: number, batc
     if (!isDiscordEnabled() || String(current?.config_version) !== String(setting.config_version)) {
       throw discordError('La sélection ou l’activation Discord a changé. Prépare à nouveau l’aperçu.', 409, 'DISCORD_ANNOUNCEMENT_PREVIEW_REQUIRED');
     }
-    const filename = batch.image_hash ? fileName(batch.image_hash) : null;
+    const delivery: Row = { ...row, hide_reference: claimed.hide_reference };
+    const filename = delivery.image_hash ? fileName(delivery) : null;
     const files = filename ? [{ name: filename, bytes: Buffer.from(batch.image_base64, 'base64') }] : undefined;
-    const payload = { embeds: [{ description: row.content, color: 0x67e8f9, footer: discordBrandFooter(footer(row.reference), getDiscordConfig().siteUrl),
+    const payload = { embeds: [{ description: row.content, color: 0x67e8f9, footer: discordBrandFooter(footer(delivery), getDiscordConfig().siteUrl),
         ...(filename ? { image: { url: 'attachment://' + filename } } : {}) }],
       ...(filename ? { attachments: [{ id: 0, filename, description: batch.image_alt || undefined }] } : {}),
       allowed_mentions: { parse: [], users: [], roles: [], replied_user: false },
       nonce: hash(`${row.application_id}:${row.guild_id}:${row.channel_id}:${row.reference}:${row.content_hash}`).slice(0, 24), enforce_nonce: true };
     attempted = true;
     const message = await discordRequest(`/channels/${row.channel_id}/messages`, { method: 'POST', body: payload, files });
-    if (!matchingMessage(message, row)) throw Object.assign(new Error('Unconfirmed Discord response'), { ambiguous: true });
+    if (!matchingMessage(message, delivery)) throw Object.assign(new Error('Unconfirmed Discord response'), { ambiguous: true });
     const [saved] = await sql.query("update discord_community_announcements set status='sent',message_id=$2,error_code=null,updated_at=now() where id=$1 returning *", [row.id, message.id]);
     return result(saved, true);
   } catch (error) {

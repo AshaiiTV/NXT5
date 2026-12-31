@@ -82,6 +82,21 @@ function CancelSchedule({ reference, scheduledAt, disabled, onCancel }) {
     aria-label={t("Annuler la programmation de {0}", [reference])}>{t("Annuler la programmation")}</Button>;
 }
 
+function ScheduledSignature({ item, loading, busy, onSave }) {
+  const id = useId();
+  if (!item?.hasImage || item.status !== "scheduled" || !(Date.parse(item.scheduledAt) > Date.now())) return null;
+  const { reference, hideReference } = item;
+  return <div className="community-announcement-signature">
+    <span id={id} role="status">{t("Signature Discord")} <strong>{hideReference ? "NXT5" : `NXT5 · ${reference}`}</strong></span>
+    <Button type="button" size="sm" variant="ghost" aria-describedby={id} disabled={loading || Boolean(busy)}
+      loading={busy === "signature:" + reference} onClick={event => {
+        if (!(event?.detail > 1)) return onSave(item);
+      }}>
+      {hideReference ? t("Afficher l’identifiant") : t("Masquer l’identifiant")}
+    </Button>
+  </div>;
+}
+
 export default function CommunityAnnouncementsPanel() {
   useLanguage();
   const id = useId();
@@ -196,6 +211,22 @@ export default function CommunityAnnouncementsPanel() {
       if (mounted.current) setImage(next);
     } catch (failure) {
       if (mounted.current) setImageError(failure.message || t("Impossible de lire ce fichier PNG."));
+    } finally { mutation.current = false; if (mounted.current) setBusy(""); }
+  }
+  async function saveSignature(item) {
+    if (mutation.current || loading || !(Date.parse(item.scheduledAt) > Date.now())) return;
+    mutation.current = true; setBusy("signature:" + item.reference); setError("");
+    const hideReference = !item.hideReference;
+    const unconfirmed = t("Signature non confirmée. Actualise les serveurs pour vérifier son état.");
+    try {
+      const next = await announcementFetch({ method: "POST", body: JSON.stringify({ action: "signature", reference: item.reference, hideReference }) });
+      if (next?.reference !== item.reference || next.hideReference !== hideReference) throw new Error(unconfirmed);
+      if (!mounted.current) return;
+      setData(current => ({ ...current, announcements: current.announcements.map(row => row.reference === item.reference ? { ...row, hideReference } : row) }));
+    } catch (failure) {
+      if (!mounted.current) return;
+      if ([401, 403].includes(failure.status)) clearAccess();
+      setError(failure.message || unconfirmed);
     } finally { mutation.current = false; if (mounted.current) setBusy(""); }
   }
   async function cancelSchedule(targetReference) {
@@ -360,6 +391,7 @@ export default function CommunityAnnouncementsPanel() {
               const channel = guild?.channels.find(value => value.id === row.channelId);
               return <li key={row.guildId}>{row.guildName || guild?.name || row.guildId} · #{row.channelName || channel?.name || row.channelId}</li>;
             })}</ul>
+            <ScheduledSignature item={item} loading={loading} busy={busy} onSave={saveSignature} />
             <CancelSchedule reference={item.reference} scheduledAt={item.scheduledAt} disabled={loading || Boolean(busy)} onCancel={cancelSchedule} />
           </div>;
         })}
@@ -446,6 +478,7 @@ export default function CommunityAnnouncementsPanel() {
           : result.status === "cancelled" ? t("Programmation annulée pour tous les serveurs.")
           : result.status === "sent" ? t("Annonce publiée sur tous les serveurs sélectionnés.") : result.status === "failed" ? t("Les envois ont échoué.") : t("Publication à compléter ou à vérifier.")}</strong>
         <p>{t("Identifiant : ")}{result.reference}</p><ResultsList results={result.results} />
+        {result.status === "scheduled" && <ScheduledSignature item={data.announcements.find(item => item.reference === result.reference)} loading={loading} busy={busy} onSave={saveSignature} />}
         <div className="community-announcement-actions">
           {result.results.some(item => ["sending", "uncertain"].includes(item.status)) && <Button type="button" variant="ghost" icon={busy === "recover" ? Loader2 : RefreshCw} onClick={() => recover(result.reference)} disabled={loading || Boolean(busy)}>{t("Vérifier le résultat")}</Button>}
           {result.status === "scheduled" && <CancelSchedule reference={result.reference} scheduledAt={result.results[0].scheduledAt} disabled={loading || Boolean(busy)} onCancel={cancelSchedule} />}

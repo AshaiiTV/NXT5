@@ -8357,5 +8357,9 @@
   "Heure (Paris)": "Time (Paris)",
   "Programmer sur Discord": "Schedule on Discord",
   "Le bot enverra l’annonce à l’heure indiquée, même si tu fermes cette page.": "The bot will post at the specified time even if you close this page.",
-  "Annonce programmée pour le {0}.": "Announcement scheduled for {0}."
+  "Annonce programmée pour le {0}.": "Announcement scheduled for {0}.",
+  "Signature Discord": "Discord signature",
+  "Afficher l’identifiant": "Show reference",
+  "Masquer l’identifiant": "Hide reference",
+  "Signature non confirmée. Actualise les serveurs pour vérifier son état.": "Signature change unconfirmed. Refresh the servers to check its status."
 }

@@ -1,5 +1,7 @@
 # Migrations de NXT5
 
+La migration [20261231_discord_community_signature.sql](migrations/20261231_discord_community_signature.sql) suit celle de programmation. Le panneau et la tâche d’envoi utilisent le marqueur `discord-community-signature-20261231-v1`. Le nouveau champ `hide_reference` vaut `false` par défaut. Il ne concerne que les annonces programmées avec image. Avant un retour à une version antérieure, vérifier les annonces à venir dont la signature doit rester limitée à NXT5. Une ancienne version afficherait à nouveau leur référence et ne reconnaîtrait pas leur nouveau nom de fichier.
+
 La migration [20261231_discord_community_schedule.sql](migrations/20261231_discord_community_schedule.sql) étend les lots des annonces communautaires. Le marqueur `discord-community-schedule-20261231-v1` est requis par le panneau v3. Les références existantes restent immédiates et sans image. Une programmation peut être annulée depuis le panneau avant son échéance. Avant tout retour à une version sans programmation, traiter les envois en attente depuis la version courante.
 
 Utiliser Node 24, installer les dépendances avec `npm ci`, puis lancer `npm run db:migrate`. La connexion vient de `MIGRATION_DATABASE_URL`, avec repli sur `DATABASE_URL`. Les valeurs restent dans l'environnement et ne doivent pas être commitées.

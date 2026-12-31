@@ -24,6 +24,8 @@
 .community-announcement-upcoming h4 { font-weight: 650; color: var(--nxt5-accent); }
 .community-announcement-upcoming > div { margin-top: 12px; padding-left: 16px; border-left: 2px solid var(--nxt5-accent-2); }
 .community-announcement-upcoming p, .community-announcement-upcoming ul { margin: 4px 0 8px; color: var(--nxt5-text-secondary); line-height: 1.65; }
+.community-announcement-signature { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 8px; font-size: var(--nxt5-font-small); color: var(--nxt5-text-secondary); }
+.community-announcement-signature strong { margin-left: 4px; color: var(--nxt5-text); overflow-wrap: anywhere; }
 .community-announcement-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
 .community-announcement-actions > p { color: var(--nxt5-muted); font-size: var(--nxt5-font-body); line-height: 1.65; }
 .community-announcement-preview { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--nxt5-border); min-width: 0; }

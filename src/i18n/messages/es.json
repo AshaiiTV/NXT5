@@ -8357,5 +8357,9 @@
   "Heure (Paris)": "Hora (París)",
   "Programmer sur Discord": "Programar en Discord",
   "Le bot enverra l’annonce à l’heure indiquée, même si tu fermes cette page.": "El bot enviará el anuncio a la hora indicada aunque cierres esta página.",
-  "Annonce programmée pour le {0}.": "Anuncio programado para el {0}."
+  "Annonce programmée pour le {0}.": "Anuncio programado para el {0}.",
+  "Signature Discord": "Firma de Discord",
+  "Afficher l’identifiant": "Mostrar identificador",
+  "Masquer l’identifiant": "Ocultar identificador",
+  "Signature non confirmée. Actualise les serveurs pour vérifier son état.": "Cambio de firma sin confirmar. Actualiza los servidores para comprobar su estado."
 }
